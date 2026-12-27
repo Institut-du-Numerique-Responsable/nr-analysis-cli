@@ -106,8 +106,8 @@ yargs(hideBin(process.argv))
                 .option('wait_until', {
                     type: 'string',
                     choices: ['load', 'domcontentloaded', 'networkidle0', 'networkidle2'],
-                    description: "Navigation condition for page.goto: 'domcontentloaded' (default, bypasses blocking scripts), 'load' (waits for all resources), 'networkidle2' (waits until ≤2 connections)",
-                    default: 'domcontentloaded',
+                    description: "When to start the audit: 'load' (default, all resources loaded, 60 s at most), 'domcontentloaded' (HTML only, faster but measures vary), 'networkidle2' (≤2 connections)",
+                    default: 'load',
                 })
                 .option('worst_pages', {
                     type: 'number',

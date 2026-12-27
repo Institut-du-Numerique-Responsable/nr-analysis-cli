@@ -94,7 +94,7 @@ Le rapport global est écrit dans `resultat/`.
 | `--mobile` | Simule une connexion mobile |
 | `--device iPhoneX` | Simule un appareil (voir `nr analyse --help`) |
 | `--country FRA` | Pays des visiteurs, pour l'intensité carbone (défaut : `FRA`) |
-| `--wait_until networkidle2` | À essayer si une page part en timeout |
+| `--wait_until domcontentloaded` | À essayer si une ressource bloque le chargement |
 | `--ci` | Sortie texte sans barre de progression |
 
 Toutes les options, les scénarios YAML (clics, saisie, défilement), l'export

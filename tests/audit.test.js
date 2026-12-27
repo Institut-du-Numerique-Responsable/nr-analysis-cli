@@ -288,6 +288,32 @@ test('page scripts cannot observe the audit', async (t) => {
     assert.equal(spied, 0);
 });
 
+test('the default waits for slow images, and a stuck one does not block the audit', async (t) => {
+    const jpeg = fs.readFileSync(path.join(root, 'docs/rapport-html-global.jpeg'));
+    const site = await listen((req, res) => {
+        if (req.url === '/stuck.jpg') return; // never answers
+        if (req.url === '/slow.jpg') return setTimeout(() => res.writeHead(200, { 'content-type': 'image/jpeg' }).end(jpeg), 1500);
+        res.writeHead(200, { 'content-type': 'text/html' }).end(`<title>Page</title><h1>x</h1><img src="${req.url}.jpg">`);
+    });
+    t.after(() => { site.close(); site.closeAllConnections?.(); });
+    const browser = await require('puppeteer').launch({ headless: true, executablePath: process.env.CHROME_BIN, args: process.env.CI ? ['--no-sandbox'] : [] });
+    t.after(() => browser.close());
+    const warn = t.mock.method(console, 'warn', () => {});
+    const { createJsonReports } = require('../cli-core/analysis');
+    const audit = async (page, extra) => {
+        const options = { timeout: 8000, max_tab: 1, retry: 0, device: 'desktop', language: 'fr', ci: true, ...extra };
+        const [report] = await createJsonReports(browser, [{ url: `http://127.0.0.1:${site.address().port}/${page}` }], options, { server: 'unused' }, undefined, translator);
+        t.after(() => fs.rmSync(options.resultsDirectory, { recursive: true, force: true }));
+        return JSON.parse(fs.readFileSync(report.path, 'utf8'));
+    };
+    const [slow, stuck] = await Promise.all([audit('slow'), audit('stuck')]);
+    assert.equal(slow.pages[0].bestPractices.OptimizeBitmapImages.complianceLevel, 'C', 'the image is measured whole');
+    assert.equal(stuck.success, true);
+    assert.equal(warn.mock.callCount(), 1, 'only the stuck page gets a warning');
+    assert.equal((await audit('stuck', { wait_until: 'domcontentloaded' })).success, true);
+    assert.equal(warn.mock.callCount(), 1, 'domcontentloaded does not wait for images');
+});
+
 test('parseSitemap writes the URL list', async (t) => {
     const dir = tempDir(t);
     const site = await listen((req, res) => res.writeHead(200, { 'content-type': 'application/xml' }).end(

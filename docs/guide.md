@@ -83,7 +83,7 @@ nr analyse \
 | `--max_pages 25` | Plafond à 25 pages analysées |
 | `--ci`           | Désactive la barre de progression (sortie texte exploitable) |
 
-Les flags `--country FRA`, `--language fr`, `--methodology negaoctet` et `--wait_until domcontentloaded` sont les valeurs par défaut.
+Les flags `--country FRA`, `--language fr`, `--methodology negaoctet` et `--wait_until load` sont les valeurs par défaut.
 
 Le rapport global sort dans `~/Downloads/<date>_<host>.html` (mode `--url`) ou `resultat/<date>_<host>_index.html` (mode fichier `urls.txt`).
 
@@ -115,7 +115,7 @@ nr analyse \
   --ci
 ```
 
-**Si timeouts persistants**, forcer `--wait_until networkidle2` (attend que le réseau se calme) ou `--wait_until load` (comportement Puppeteer natif) :
+**Si l'outil affiche `still loading`**, une ressource bloque le chargement. `--wait_until domcontentloaded` évite l'attente, mais les mesures varient d'un audit à l'autre :
 
 ```bash
 nr analyse \
@@ -123,15 +123,15 @@ nr analyse \
   --recursive \
   --depth 2 \
   --max_pages 25 \
-  --wait_until networkidle2 \
+  --wait_until domcontentloaded \
   --ci
 ```
 
 | `--wait_until`     | Quand l'utiliser |
 | ------------------ | ---------------- |
-| `domcontentloaded` | **défaut** — HTML parsé, contourne les scripts bloquants / anti-bot |
+| `load`             | **défaut** : attend toutes les ressources, 60 s au plus après l'arrivée du HTML |
+| `domcontentloaded` | HTML seul : plus rapide, mais les pages lourdes sont mesurées avant la fin du chargement |
 | `networkidle2`     | attend ≤ 2 connexions actives pendant 500 ms — bon compromis |
-| `load`             | attend que toutes les ressources soient chargées (Puppeteer natif) |
 | `networkidle0`     | attend 0 connexion — strict, peut timeout sur sites avec polling |
 
 ---

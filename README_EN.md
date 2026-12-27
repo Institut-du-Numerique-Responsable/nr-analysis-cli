@@ -92,7 +92,7 @@ The global report is written to `resultat/`.
 | `--mobile` | Simulates a mobile connection |
 | `--device iPhoneX` | Simulates a device (see `nr analyse --help`) |
 | `--country FRA` | Visitor country, for carbon intensity (default: `FRA`) |
-| `--wait_until networkidle2` | Try this when a page times out |
+| `--wait_until domcontentloaded` | Try this when a resource blocks the page |
 | `--ci` | Plain text output, no progress bar |
 
 Every option, YAML scenarios (clicks, typing, scrolling), the InfluxDB/Grafana
