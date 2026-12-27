@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ language }}">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -363,7 +363,7 @@
                         <div>{{ values.syntheticRationale }}</div>
                         <div class="text-muted small mt-2">
                             EcoIndex {{ values.syntheticComponents.ecoIndexNormalized }}/100 · SWD {{ values.syntheticComponents.swdNormalized }}/100 ·
-                            pondération {{ values.syntheticComponents.weights.ecoindex }}/{{ values.syntheticComponents.weights.co2js }}
+                            {{#t}}pondération{{/t}} {{ values.syntheticComponents.weights.ecoindex }}/{{ values.syntheticComponents.weights.co2js }}
                         </div>
                     </div>
                 </div>
@@ -386,28 +386,28 @@
                                     <div class="value">{{ values.co2PerVisit }} g</div>
                                 </div>
                                 <div>
-                                    <div class="label">Eau</div>
+                                    <div class="label">{{#t}}Eau{{/t}}</div>
                                     <div class="value">{{ values.waterClPerVisit }} cL</div>
                                 </div>
                                 <div>
-                                    <div class="label">Énergie</div>
+                                    <div class="label">{{#t}}Énergie{{/t}}</div>
                                     <div class="value">{{ values.energyWhPerVisit }} Wh</div>
                                 </div>
                             </div>
                             <div class="text-muted small mb-2">
-                                Données transférées (1<sup>er</sup> chargement, cache + SW désactivés) :
-                                <strong>{{ values.co2TransferredKb }} Ko</strong>
-                                · hébergement vert : {{#values.co2GreenHosting}}oui{{/values.co2GreenHosting}}{{^values.co2GreenHosting}}non{{/values.co2GreenHosting}}
-                                · long terme avec cache navigateur ≈ <strong>{{ values.co2CacheWeighted }} g</strong>
+                                {{#t}}Données transférées (1<sup>er</sup> chargement, cache + SW désactivés) :{{/t}}
+                                <strong>{{ values.co2TransferredKb }} {{#t}}Ko{{/t}}</strong>
+                                · {{#t}}hébergement vert :{{/t}} {{#values.co2GreenHosting}}{{#t}}oui{{/t}}{{/values.co2GreenHosting}}{{^values.co2GreenHosting}}{{#t}}non{{/t}}{{/values.co2GreenHosting}}
+                                · {{#t}}long terme avec cache navigateur{{/t}} ≈ <strong>{{ values.co2CacheWeighted }} g</strong>
                             </div>
                             <table class="table table-sm small mb-2 mt-1">
                                 <thead>
-                                    <tr><th>Segment</th><th>Pays</th><th>gCO₂/kWh</th></tr>
+                                    <tr><th>{{#t}}Segment{{/t}}</th><th>{{#t}}Pays{{/t}}</th><th>gCO₂/kWh</th></tr>
                                 </thead>
                                 <tbody>
-                                    <tr><td>Terminal (visiteur)</td><td>{{ values.co2DeviceCountry }}</td><td>{{ values.co2GridIntensityDevice }}</td></tr>
-                                    <tr><td>Datacenter (origine)</td><td>{{ values.co2DcCountry }} <span class="text-muted">({{ values.co2DcSource }})</span></td><td>{{ values.co2GridIntensityDc }}</td></tr>
-                                    <tr><td>Réseau</td><td>{{ values.co2NetworkCountry }}</td><td>{{ values.co2GridIntensityNetwork }}</td></tr>
+                                    <tr><td>{{#t}}Terminal (visiteur){{/t}}</td><td>{{ values.co2DeviceCountry }}</td><td>{{ values.co2GridIntensityDevice }}</td></tr>
+                                    <tr><td>{{#t}}Datacenter (origine){{/t}}</td><td>{{ values.co2DcCountry }} <span class="text-muted">({{ values.co2DcSource }})</span></td><td>{{ values.co2GridIntensityDc }}</td></tr>
+                                    <tr><td>{{#t}}Réseau{{/t}}</td><td>{{ values.co2NetworkCountry }}</td><td>{{ values.co2GridIntensityNetwork }}</td></tr>
                                 </tbody>
                             </table>
                             <p class="text-muted small mb-0">{{ labels.kpiReportingHelp }}</p>
@@ -429,7 +429,7 @@
                                     <div class="value">{{ values.ecoIndexCo2PerVisit }} g</div>
                                 </div>
                                 <div>
-                                    <div class="label">Eau</div>
+                                    <div class="label">{{#t}}Eau{{/t}}</div>
                                     <div class="value">{{ values.ecoIndexWaterClPerVisit }} cL</div>
                                 </div>
                             </div>
@@ -449,9 +449,9 @@
             <section class="panel mb-4">
                 <div class="section-title">{{ labels.co2Breakdown }}</div>
                 <div class="text-muted small mb-2">
-                    Modèle {{ values.co2Model.name }} v{{ values.co2Model.version }} · pays {{ values.co2Country }} ·
+                    {{#t}}Modèle{{/t}} {{ values.co2Model.name }} v{{ values.co2Model.version }} · {{#t}}pays{{/t}} {{ values.co2Country }} ·
                     {{ labels.gridIntensity }} {{ values.co2GridIntensity }} gCO₂/kWh ·
-                    hébergement vert : {{#values.co2GreenHosting}}oui{{/values.co2GreenHosting}}{{^values.co2GreenHosting}}non{{/values.co2GreenHosting}}
+                    {{#t}}hébergement vert :{{/t}} {{#values.co2GreenHosting}}{{#t}}oui{{/t}}{{/values.co2GreenHosting}}{{^values.co2GreenHosting}}{{#t}}non{{/t}}{{/values.co2GreenHosting}}
                 </div>
                 <table class="table table-sm">
                     <thead>
@@ -493,7 +493,7 @@
 
             <!-- Impact 1M visits (SWDM v4 — reporting) -->
             <section class="mb-4">
-                <div class="section-title">{{ labels.impactBlock }} <span class="text-muted small">(SWDM v4 · pour reporting GES)</span></div>
+                <div class="section-title">{{ labels.impactBlock }} <span class="text-muted small">(SWDM v4 · {{#t}}pour reporting GES{{/t}})</span></div>
                 <div class="row g-3">
                     <div class="col-md-4">
                         <div class="impact-card">
@@ -501,7 +501,7 @@
                             <div>
                                 <div class="label">{{ labels.co2Per1M }}</div>
                                 <div class="value">{{ values.co2Per1M }} {{ labels.kg }}</div>
-                                <div class="per-visit">≈ {{ values.co2PerVisit }} g / visite</div>
+                                <div class="per-visit">≈ {{ values.co2PerVisit }} g {{#t}}/ visite{{/t}}</div>
                             </div>
                         </div>
                     </div>
@@ -511,7 +511,7 @@
                             <div>
                                 <div class="label">{{ labels.waterPer1M }}</div>
                                 <div class="value">{{ values.waterPer1M }} {{ labels.litres }}</div>
-                                <div class="per-visit">≈ {{ values.waterClPerVisit }} cL / visite</div>
+                                <div class="per-visit">≈ {{ values.waterClPerVisit }} cL {{#t}}/ visite{{/t}}</div>
                             </div>
                         </div>
                     </div>
@@ -521,7 +521,7 @@
                             <div>
                                 <div class="label">{{ labels.energyPer1M }}</div>
                                 <div class="value">{{ values.energyPer1M }} {{ labels.kWh }}</div>
-                                <div class="per-visit">≈ {{ values.energyWhPerVisit }} Wh / visite</div>
+                                <div class="per-visit">≈ {{ values.energyWhPerVisit }} Wh {{#t}}/ visite{{/t}}</div>
                             </div>
                         </div>
                     </div>

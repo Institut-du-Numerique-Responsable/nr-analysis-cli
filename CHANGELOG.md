@@ -5,6 +5,28 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Attention
+
+- L'outil demande Node.js 22.12 ou plus récent. Puppeteer 26 l'impose, et
+  Node.js 18 et 20 ne reçoivent plus de correctifs.
+- La note « Optimiser les images » peut baisser : l'outil mesure maintenant les
+  images de fond CSS et celles de `srcset`. Il ne signalait que celles de plus
+  de 500 Ko.
+
+### Corrigé
+
+- Avec `--language en`, le rapport HTML est entièrement en anglais. Les
+  contrôles de sécurité et de serveur, la synthèse et les recommandations
+  restaient en français.
+- L'outil ne perd plus les dernières ressources d'une page qui finit de charger
+  au moment de l'audit.
+
+### Sécurité
+
+- Mise à jour de Puppeteer, `sitemapper`, `chrome-har` et des dépendances
+  d'`exceljs`. `npm audit` signalait 17 vulnérabilités ; il n'en signale plus.
+- Retrait de `puppeteer-har`, que son auteur ne met plus à jour.
+
 ## [1.3.1] - 2026-12-27
 
 ### Sécurité

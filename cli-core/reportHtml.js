@@ -18,10 +18,6 @@ function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]);
 }
 
-function formatNumber(n) {
-    return new Intl.NumberFormat('fr-FR').format(n);
-}
-
 const SEVERITY_LABELS = {
     critical: 'Critique',
     important: 'Important',
@@ -201,7 +197,7 @@ function readAllReports(fileList, grafanaLink, translator, reportPrefix) {
                 analyzePage.a11ySummary = page.a11ySummary || { pass: 0, warn: 0, fail: 0, total: 0 };
                 analyzePage.a11yIssues = (page.a11yIssues || []).map((iss) => ({
                     id: iss.id,
-                    description: describe(iss.id),
+                    description: describe(iss.id, translator.language),
                     examples: (iss.examples || []).map(escapeHtml),
                 }));
                 analyzePage.bestPractices = pageBestPractices;
@@ -220,11 +216,11 @@ function readAllReports(fileList, grafanaLink, translator, reportPrefix) {
             const lastPage = report_data.pages[report_data.pages.length - 1] || {};
             const buildCheck = ([id, r]) => ({
                 id,
-                comment: r.comment,
+                comment: translator.translateText(r.comment),
                 note: cssBestPractices[r.complianceLevel] || 'checkmark-success',
                 severity: getSeverity(id),
-                severityLabel: SEVERITY_LABELS[getSeverity(id)] || getSeverity(id),
-                description: describe(id),
+                severityLabel: translator.translateText(SEVERITY_LABELS[getSeverity(id)]),
+                description: describe(id, translator.language),
             });
             const securityChecks = report_data.security ? Object.entries(report_data.security).map(buildCheck) : [];
             const serverChecks = report_data.server ? Object.entries(report_data.server).map(buildCheck) : [];
@@ -258,23 +254,23 @@ function readAllReports(fileList, grafanaLink, translator, reportPrefix) {
                 waterClPerVisit: report_data.waterClPerVisit || 0,
                 energyWhPerVisit: report_data.energyWhPerVisit || 0,
                 co2Per1M: report_data.co2Per1M || 0,
-                waterPer1M: formatNumber(report_data.waterPer1M || 0),
-                energyPer1M: formatNumber(report_data.energyPer1M || 0),
+                waterPer1M: translator.formatNumber(report_data.waterPer1M || 0),
+                energyPer1M: translator.formatNumber(report_data.energyPer1M || 0),
                 ecoIndex: report_data.ecoIndex || 0,
                 ecoIndexGrade: report_data.ecoIndexGrade || 'G',
                 ecoIndexCo2PerVisit: report_data.ecoIndexCo2PerVisit || 0,
                 ecoIndexWaterClPerVisit: report_data.ecoIndexWaterClPerVisit || 0,
                 ecoIndexCo2Per1M: report_data.ecoIndexCo2Per1M || 0,
-                ecoIndexWaterPer1M: formatNumber(report_data.ecoIndexWaterPer1M || 0),
+                ecoIndexWaterPer1M: translator.formatNumber(report_data.ecoIndexWaterPer1M || 0),
                 syntheticScore: report_data.syntheticScore || 0,
                 syntheticGrade: report_data.syntheticGrade || 'G',
                 syntheticConfidence: report_data.syntheticConfidence || 'low',
                 confHigh: report_data.syntheticConfidence === 'high',
                 confMedium: report_data.syntheticConfidence === 'medium',
                 confLow: report_data.syntheticConfidence === 'low',
-                syntheticRationale: report_data.syntheticRationale || '',
+                syntheticRationale: translator.translateText(report_data.syntheticRationale || ''),
                 syntheticComponents: report_data.syntheticComponents || {},
-                recommendations: report_data.recommendations || [],
+                recommendations: (report_data.recommendations || []).map((text) => translator.translateText(text)),
                 co2Country: report_data.co2Country || '',
                 co2GridIntensity: report_data.co2GridIntensity || 0,
                 co2GreenHosting: report_data.co2GreenHosting || false,
@@ -363,8 +359,8 @@ function readGlobalReport(path, allReportsVariables, co2Total, grafanaLinkPresen
         bestSocialPages: enrichRanking(globalReport_data.bestSocialPages),
         worstSocialPages: enrichRanking(globalReport_data.worstSocialPages),
         co2Per1M: globalReport_data.co2Per1M || 0,
-        waterPer1M: formatNumber(globalReport_data.waterPer1M || 0),
-        energyPer1M: formatNumber(globalReport_data.energyPer1M || 0),
+        waterPer1M: translator.formatNumber(globalReport_data.waterPer1M || 0),
+        energyPer1M: translator.formatNumber(globalReport_data.energyPer1M || 0),
         co2PerVisit: globalReport_data.co2PerVisit || 0,
         waterClPerVisit: globalReport_data.waterClPerVisit || 0,
         energyWhPerVisit: globalReport_data.energyWhPerVisit || 0,
@@ -373,7 +369,7 @@ function readGlobalReport(path, allReportsVariables, co2Total, grafanaLinkPresen
         ecoIndexCo2PerVisit: globalReport_data.ecoIndexCo2PerVisit || 0,
         ecoIndexWaterClPerVisit: globalReport_data.ecoIndexWaterClPerVisit || 0,
         ecoIndexCo2Per1M: globalReport_data.ecoIndexCo2Per1M || 0,
-        ecoIndexWaterPer1M: formatNumber(globalReport_data.ecoIndexWaterPer1M || 0),
+        ecoIndexWaterPer1M: translator.formatNumber(globalReport_data.ecoIndexWaterPer1M || 0),
         syntheticConfidence: globalReport_data.syntheticConfidence || 'low',
         confHigh: globalReport_data.syntheticConfidence === 'high',
         confMedium: globalReport_data.syntheticConfidence === 'medium',
@@ -684,11 +680,17 @@ function buildLabels(translator, keys) {
     return out;
 }
 
+// {{#t}}French text{{/t}} in a template
+function templateHelpers(translator) {
+    return { language: translator.language, t: () => (text, render) => render(translator.translateText(text)) };
+}
+
 /**
  * Write global report from global template
  */
 function writeGlobalReport(globalReportVariables, outputFile, progressBar, translator) {
     const globalReportVariablesWithLabels = {
+        ...templateHelpers(translator),
         labels: buildLabels(translator, GLOBAL_LABEL_KEYS),
         tooltips: buildLabels(translator, GLOBAL_TOOLTIP_KEYS),
         values: globalReportVariables,
@@ -714,7 +716,7 @@ function writeAllReports(allReportsVariables, outputFolder, progressBar, transla
     const resolvedOutputFolder = path.resolve(outputFolder);
 
     allReportsVariables.forEach((reportVariables) => {
-        const rendered = Mustache.render(template, { labels, values: reportVariables });
+        const rendered = Mustache.render(template, { ...templateHelpers(translator), labels, values: reportVariables });
 
         const fullPath = path.resolve(outputFolder, reportVariables.filename);
         if (!fullPath.startsWith(resolvedOutputFolder + path.sep)) {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ language }}">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -170,9 +170,9 @@
                                 {{#values.bestEnvPages}}
                                 <li>
                                     <span class="rank-num">#{{ nb }}</span>
-                                    <span class="rank-url"><a href="{{ url }}" target="_blank" rel="noopener" title="Voir le site">{{ url }}</a></span>
+                                    <span class="rank-url"><a href="{{ url }}" target="_blank" rel="noopener" title="{{#t}}Voir le site{{/t}}">{{ url }}</a></span>
                                     <span>{{ score }} <span class="grade small {{ grade }}">{{ grade }}</span></span>
-                                    {{#detailFile}}<a href="{{ detailFile }}" class="btn btn-sm btn-outline-secondary" title="Rapport détaillé"><i class="bi bi-file-earmark-bar-graph"></i></a>{{/detailFile}}
+                                    {{#detailFile}}<a href="{{ detailFile }}" class="btn btn-sm btn-outline-secondary" title="{{#t}}Rapport détaillé{{/t}}"><i class="bi bi-file-earmark-bar-graph"></i></a>{{/detailFile}}
                                 </li>
                                 {{/values.bestEnvPages}}
                             </ul>
@@ -185,9 +185,9 @@
                                 {{#values.worstEnvPages}}
                                 <li>
                                     <span class="rank-num">#{{ nb }}</span>
-                                    <span class="rank-url"><a href="{{ url }}" target="_blank" rel="noopener" title="Voir le site">{{ url }}</a></span>
+                                    <span class="rank-url"><a href="{{ url }}" target="_blank" rel="noopener" title="{{#t}}Voir le site{{/t}}">{{ url }}</a></span>
                                     <span>{{ score }} <span class="grade small {{ grade }}">{{ grade }}</span></span>
-                                    {{#detailFile}}<a href="{{ detailFile }}" class="btn btn-sm btn-outline-secondary" title="Rapport détaillé"><i class="bi bi-file-earmark-bar-graph"></i></a>{{/detailFile}}
+                                    {{#detailFile}}<a href="{{ detailFile }}" class="btn btn-sm btn-outline-secondary" title="{{#t}}Rapport détaillé{{/t}}"><i class="bi bi-file-earmark-bar-graph"></i></a>{{/detailFile}}
                                 </li>
                                 {{/values.worstEnvPages}}
                             </ul>
@@ -200,9 +200,9 @@
                                 {{#values.bestSocialPages}}
                                 <li>
                                     <span class="rank-num">#{{ nb }}</span>
-                                    <span class="rank-url"><a href="{{ url }}" target="_blank" rel="noopener" title="Voir le site">{{ url }}</a></span>
+                                    <span class="rank-url"><a href="{{ url }}" target="_blank" rel="noopener" title="{{#t}}Voir le site{{/t}}">{{ url }}</a></span>
                                     <span>{{ score }} <span class="grade small {{ grade }}">{{ grade }}</span></span>
-                                    {{#detailFile}}<a href="{{ detailFile }}" class="btn btn-sm btn-outline-secondary" title="Rapport détaillé"><i class="bi bi-file-earmark-bar-graph"></i></a>{{/detailFile}}
+                                    {{#detailFile}}<a href="{{ detailFile }}" class="btn btn-sm btn-outline-secondary" title="{{#t}}Rapport détaillé{{/t}}"><i class="bi bi-file-earmark-bar-graph"></i></a>{{/detailFile}}
                                 </li>
                                 {{/values.bestSocialPages}}
                             </ul>
@@ -215,9 +215,9 @@
                                 {{#values.worstSocialPages}}
                                 <li>
                                     <span class="rank-num">#{{ nb }}</span>
-                                    <span class="rank-url"><a href="{{ url }}" target="_blank" rel="noopener" title="Voir le site">{{ url }}</a></span>
+                                    <span class="rank-url"><a href="{{ url }}" target="_blank" rel="noopener" title="{{#t}}Voir le site{{/t}}">{{ url }}</a></span>
                                     <span>{{ score }} <span class="grade small {{ grade }}">{{ grade }}</span></span>
-                                    {{#detailFile}}<a href="{{ detailFile }}" class="btn btn-sm btn-outline-secondary" title="Rapport détaillé"><i class="bi bi-file-earmark-bar-graph"></i></a>{{/detailFile}}
+                                    {{#detailFile}}<a href="{{ detailFile }}" class="btn btn-sm btn-outline-secondary" title="{{#t}}Rapport détaillé{{/t}}"><i class="bi bi-file-earmark-bar-graph"></i></a>{{/detailFile}}
                                 </li>
                                 {{/values.worstSocialPages}}
                             </ul>
@@ -239,32 +239,32 @@
                             </div>
                             <div class="d-flex gap-4 mb-2">
                                 <div>
-                                    <div class="label">CO₂ / visite</div>
+                                    <div class="label">{{#t}}CO₂ / visite{{/t}}</div>
                                     <div class="value">{{ values.co2PerVisit }} g</div>
                                 </div>
                                 <div>
-                                    <div class="label">Eau / visite</div>
+                                    <div class="label">{{#t}}Eau / visite{{/t}}</div>
                                     <div class="value">{{ values.waterClPerVisit }} cL</div>
                                 </div>
                                 <div>
-                                    <div class="label">Énergie / visite</div>
+                                    <div class="label">{{#t}}Énergie / visite{{/t}}</div>
                                     <div class="value">{{ values.energyWhPerVisit }} Wh</div>
                                 </div>
                             </div>
                             <div class="text-muted small mb-2">
-                                Données transférées (1<sup>er</sup> chargement, cache + SW désactivés) :
-                                <strong>{{ values.co2TransferredKb }} Ko</strong>
-                                · hébergement vert : {{#values.co2GreenHosting}}oui{{/values.co2GreenHosting}}{{^values.co2GreenHosting}}non{{/values.co2GreenHosting}}
-                                · long terme avec cache navigateur ≈ <strong>{{ values.co2CacheWeighted }} g</strong>
+                                {{#t}}Données transférées (1<sup>er</sup> chargement, cache + SW désactivés) :{{/t}}
+                                <strong>{{ values.co2TransferredKb }} {{#t}}Ko{{/t}}</strong>
+                                · {{#t}}hébergement vert :{{/t}} {{#values.co2GreenHosting}}{{#t}}oui{{/t}}{{/values.co2GreenHosting}}{{^values.co2GreenHosting}}{{#t}}non{{/t}}{{/values.co2GreenHosting}}
+                                · {{#t}}long terme avec cache navigateur{{/t}} ≈ <strong>{{ values.co2CacheWeighted }} g</strong>
                             </div>
                             <table class="table table-sm small mb-2 mt-1">
                                 <thead>
-                                    <tr><th>Segment</th><th>Pays</th><th>gCO₂/kWh</th></tr>
+                                    <tr><th>{{#t}}Segment{{/t}}</th><th>{{#t}}Pays{{/t}}</th><th>gCO₂/kWh</th></tr>
                                 </thead>
                                 <tbody>
-                                    <tr><td>Terminal (visiteur)</td><td>{{ values.co2DeviceCountry }}</td><td>{{ values.co2GridIntensityDevice }}</td></tr>
-                                    <tr><td>Datacenter (origine)</td><td>{{ values.co2DcCountry }} <span class="text-muted">({{ values.co2DcSource }})</span></td><td>{{ values.co2GridIntensityDc }}</td></tr>
-                                    <tr><td>Réseau</td><td>{{ values.co2NetworkCountry }}</td><td>{{ values.co2GridIntensityNetwork }}</td></tr>
+                                    <tr><td>{{#t}}Terminal (visiteur){{/t}}</td><td>{{ values.co2DeviceCountry }}</td><td>{{ values.co2GridIntensityDevice }}</td></tr>
+                                    <tr><td>{{#t}}Datacenter (origine){{/t}}</td><td>{{ values.co2DcCountry }} <span class="text-muted">({{ values.co2DcSource }})</span></td><td>{{ values.co2GridIntensityDc }}</td></tr>
+                                    <tr><td>{{#t}}Réseau{{/t}}</td><td>{{ values.co2NetworkCountry }}</td><td>{{ values.co2GridIntensityNetwork }}</td></tr>
                                 </tbody>
                             </table>
                             <p class="text-muted small mb-0">{{ labels.kpiReportingHelp }}</p>
@@ -282,11 +282,11 @@
                                     <div class="value">{{ values.ecoIndex }} <span class="grade small {{ values.ecoIndexGrade }}">{{ values.ecoIndexGrade }}</span></div>
                                 </div>
                                 <div>
-                                    <div class="label">CO₂ / visite</div>
+                                    <div class="label">{{#t}}CO₂ / visite{{/t}}</div>
                                     <div class="value">{{ values.ecoIndexCo2PerVisit }} g</div>
                                 </div>
                                 <div>
-                                    <div class="label">Eau / visite</div>
+                                    <div class="label">{{#t}}Eau / visite{{/t}}</div>
                                     <div class="value">{{ values.ecoIndexWaterClPerVisit }} cL</div>
                                 </div>
                             </div>
@@ -304,7 +304,7 @@
 
             <!-- Impact 1M visits (SWDM v4 — reporting) -->
             <section class="mb-4">
-                <div class="section-title">{{ labels.impactBlock }} <span class="text-muted small">(SWDM v4 · pour reporting GES)</span></div>
+                <div class="section-title">{{ labels.impactBlock }} <span class="text-muted small">(SWDM v4 · {{#t}}pour reporting GES{{/t}})</span></div>
                 <div class="row g-3">
                     <div class="col-md-4">
                         <div class="impact-card">
@@ -312,7 +312,7 @@
                             <div>
                                 <div class="label">{{ labels.co2Per1M }}</div>
                                 <div class="value">{{ values.co2Per1M }} {{ labels.kg }}</div>
-                                <div class="per-visit">≈ {{ values.co2PerVisit }} g / visite</div>
+                                <div class="per-visit">≈ {{ values.co2PerVisit }} g {{#t}}/ visite{{/t}}</div>
                             </div>
                         </div>
                     </div>
@@ -322,7 +322,7 @@
                             <div>
                                 <div class="label">{{ labels.waterPer1M }}</div>
                                 <div class="value">{{ values.waterPer1M }} {{ labels.litres }}</div>
-                                <div class="per-visit">≈ {{ values.waterClPerVisit }} cL / visite</div>
+                                <div class="per-visit">≈ {{ values.waterClPerVisit }} cL {{#t}}/ visite{{/t}}</div>
                             </div>
                         </div>
                     </div>
@@ -332,7 +332,7 @@
                             <div>
                                 <div class="label">{{ labels.energyPer1M }}</div>
                                 <div class="value">{{ values.energyPer1M }} {{ labels.kWh }}</div>
-                                <div class="per-visit">≈ {{ values.energyWhPerVisit }} Wh / visite</div>
+                                <div class="per-visit">≈ {{ values.energyWhPerVisit }} Wh {{#t}}/ visite{{/t}}</div>
                             </div>
                         </div>
                     </div>
@@ -426,7 +426,7 @@
             <ul>
                 <li>{{ labels.footerEcoIndex }} <a href="https://www.ecoindex.fr/comment-ca-marche/">ecoindex.fr</a></li>
                 <li>{{ labels.footerBestPractices }} <a href="https://github.com/cnumr/best-practices">cnumr/best-practices</a></li>
-                <li>Moteur a11y inspiré de <a href="https://gitlab.tanaguru.com/open-source/tanaguru2020-engine">Tanaguru 2020</a> · RGAA 4 / WCAG 2.1</li>
+                <li>{{#t}}Moteur a11y inspiré de{{/t}} <a href="https://gitlab.tanaguru.com/open-source/tanaguru2020-engine">Tanaguru 2020</a> · RGAA 4 / WCAG 2.1</li>
             </ul>
         </footer>
     </body>
