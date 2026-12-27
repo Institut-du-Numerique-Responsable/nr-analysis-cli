@@ -5,6 +5,14 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Modifié
+
+- L'outil attend par défaut le chargement complet de la page (`--wait_until
+  load`). Il mesurait les pages lourdes avant la fin, et leurs notes variaient
+  d'un audit à l'autre. Les poids mesurés peuvent donc augmenter.
+- Si une ressource bloque le chargement plus de 60 secondes, l'outil audite la
+  page en l'état et affiche un avertissement.
+
 ## [1.2.0] - 2026-12-27
 
 ### Attention

@@ -3,6 +3,7 @@ const PuppeteerHar = require('puppeteer-har');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { setTimeout: delay } = require('timers/promises');
 const { harFromMessages } = require('chrome-har');
 const sizes = require('../sizes.js');
 const { createProgressBar } = require('./utils');
@@ -68,7 +69,7 @@ async function analyseScenario(browser, pageInformations, options, translator, p
     const TRY_NB = options.tryNb || 1;
     const DEVICE = options.device || 'desktop';
     const PROXY = options.proxy;
-    const WAIT_UNTIL = options.waitUntil || 'domcontentloaded';
+    const WAIT_UNTIL = options.waitUntil || 'load';
     const LANGUAGE = options.language;
 
     let page;
@@ -143,7 +144,7 @@ function isValidWaitForNavigation(waitUntilParam) {
  * @param {*} translator
  * @param {string} pageLoadingLabel
  */
-async function startActions(page, pageInformations, timeout, translator, pageLoadingLabel, waitUntil = 'domcontentloaded') {
+async function startActions(page, pageInformations, timeout, translator, pageLoadingLabel, waitUntil = 'load') {
     const pptrHar = new PuppeteerHar(page);
     await pptrHar.start();
     let jsErrors = [];
@@ -222,12 +223,24 @@ async function startActions(page, pageInformations, timeout, translator, pageLoa
     return pagesResults;
 }
 
-async function doFirstAction(page, pageInformations, timeout, waitUntil = 'domcontentloaded') {
+// Longest wait for the images, scripts and styles of a page whose HTML has arrived
+const LOAD_TIMEOUT_MS = 60000;
+
+async function doFirstAction(page, pageInformations, timeout, waitUntil = 'load') {
     try {
-        const response = await page.goto(pageInformations.url, { timeout, waitUntil });
+        // A resource that never answers must not fail the audit: require the HTML, then wait for the rest
+        const loaded = waitUntil === 'load' && new Promise((resolve) => page.once('load', () => resolve(true)));
+        const response = await page.goto(pageInformations.url, {
+            timeout,
+            waitUntil: loaded ? 'domcontentloaded' : waitUntil,
+        });
         // Chrome shows its own error page when the response has no body or the proxy refuses the password
         if (page.url().startsWith('chrome-error:')) {
             throw new Error(`No page to audit: HTTP ${response?.status()}`);
+        }
+        const limit = Math.min(timeout || LOAD_TIMEOUT_MS, LOAD_TIMEOUT_MS);
+        if (loaded && !(await Promise.race([loaded, delay(limit, false, { ref: false })]))) {
+            console.warn(`${pageInformations.url} : still loading after ${limit / 1000} s, audited as is.`);
         }
         await waitPageLoading(page, pageInformations, timeout);
     } finally {
@@ -619,7 +632,7 @@ async function createJsonReports(browser, pagesInformations, options, proxy, hea
     const RETRY = options.retry;
     const DEVICE = options.device;
     const LANGUAGE = options.language;
-    const WAIT_UNTIL = options.wait_until || 'domcontentloaded';
+    const WAIT_UNTIL = options.wait_until || 'load';
 
     const progressBar = createProgressBar(options, pagesInformations.length + 2, 'Analysing', 'Analysing ...');
     const asyncFunctions = [];

@@ -83,7 +83,7 @@ nr analyse \
 | `--max_pages 25` | Caps the audit at 25 pages |
 | `--ci`           | Disables the progress bar (clean text output) |
 
-`--country FRA`, `--language fr`, `--methodology negaoctet` and `--wait_until domcontentloaded` are the default values.
+`--country FRA`, `--language fr`, `--methodology negaoctet` and `--wait_until load` are the default values.
 
 The global report is written to `~/Downloads/<date>_<host>.html` (`--url` mode) or `resultat/<date>_<host>_index.html` (`urls.txt` file mode).
 
@@ -115,7 +115,7 @@ nr analyse \
   --ci
 ```
 
-**If you keep hitting timeouts**, force `--wait_until networkidle2` (waits for network activity to settle) or `--wait_until load` (Puppeteer's native behavior):
+**If the tool prints `still loading`**, a resource blocks the page. `--wait_until domcontentloaded` skips the wait, but measures vary between audits:
 
 ```bash
 nr analyse \
@@ -123,15 +123,15 @@ nr analyse \
   --recursive \
   --depth 2 \
   --max_pages 25 \
-  --wait_until networkidle2 \
+  --wait_until domcontentloaded \
   --ci
 ```
 
 | `--wait_until`     | When to use it |
 | ------------------ | --------------- |
-| `domcontentloaded` | **default** — HTML parsed, works around blocking scripts / anti-bot checks |
+| `load`             | **default**: waits for all resources, 60 s at most once the HTML has arrived |
+| `domcontentloaded` | HTML only: faster, but heavy pages are measured before they finish loading |
 | `networkidle2`     | waits for ≤ 2 active connections for 500 ms — good trade-off |
-| `load`             | waits for all resources to load (Puppeteer native) |
 | `networkidle0`     | waits for 0 connections — strict, can time out on sites with polling |
 
 ---
@@ -486,7 +486,7 @@ nr analyse [url_input_file] [report_output_file] [options]
 | `--grid_dc_gco2`      |       | Override datacenter carbon intensity in gCO₂/kWh                          |           |
 | `--grid_network_gco2` |       | Override network carbon intensity in gCO₂/kWh                             |           |
 | `--methodology`       |       | CO₂ model: `negaoctet` (SWDM v4 + a device lifecycle overhead calibrated on French studies) or `swdm-v4` (bytes transferred only) | `negaoctet` |
-| `--wait_until`        |       | Puppeteer navigation event to wait for: `domcontentloaded`, `load`, `networkidle0`, `networkidle2` | `domcontentloaded` |
+| `--wait_until`        |       | Puppeteer navigation event to wait for: `domcontentloaded`, `load`, `networkidle0`, `networkidle2` | `load` |
 | `--grafana_link`      |       | Grafana dashboard URL (for `influxdbhtml` format)                         |           |
 | `--influxdb_hostname` |       | InfluxDB instance URL                                                     |           |
 | `--influxdb_org`      |       | InfluxDB organization name                                                |           |
