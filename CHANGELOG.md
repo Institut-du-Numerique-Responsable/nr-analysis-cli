@@ -5,6 +5,11 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Sécurité
+
+- L'outil masque aussi le mot de passe d'une URL illisible, par exemple avec un
+  `#` non encodé. Il vous indique comment encoder ces caractères.
+
 ## [1.3.0] - 2026-12-27
 
 ### Modifié
