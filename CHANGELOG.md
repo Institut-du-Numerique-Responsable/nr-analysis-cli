@@ -43,8 +43,9 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 - `--mobile` simule une connexion mobile.
 - L'outil signale une erreur quand le proxy refuse le mot de passe. Il auditait
   la page d'erreur de Chrome.
-- L'outil accepte les certificats auto-signés, sauf avec `--login` ou
-  `--headers` : un faux certificat exposerait vos secrets.
+- L'outil accepte les certificats auto-signés, sauf quand vos secrets peuvent
+  circuler : `--login`, `--headers`, mot de passe dans l'URL ou action `text`
+  dans un scénario.
 - Vous pouvez lancer deux audits en parallèle. Chacun garde ses fichiers
   temporaires dans son propre dossier.
 - Les exports InfluxDB et la commande `parseSitemap` fonctionnent de nouveau.

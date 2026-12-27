@@ -93,6 +93,18 @@ async function crawlUrls(browser, startUrl, maxDepth, maxPages, proxy, headers) 
     return result;
 }
 
+// A fake certificate would let an attacker read what we send: login, headers, URL password, typed text.
+function sendsSecrets(options, pages) {
+    return Boolean(
+        options.login ||
+            options.headers ||
+            pages.some(
+                ({ url, actions }) =>
+                    /^https?:\/\/[^/?#]*@/i.test(url) || (actions || []).some(({ type }) => type === 'text')
+            )
+    );
+}
+
 async function analyse_core(options) {
     // Resolve output file (--output overrides the positional argument)
     if (options.output) {
@@ -159,8 +171,7 @@ async function analyse_core(options) {
         args: browserArgs,
         // Keep GPU horsepower in headless mode
         ignoreDefaultArgs: ['--disable-gpu'],
-        // A fake certificate would let an attacker read the password or the headers
-        acceptInsecureCerts: !options.login && !options.headers,
+        acceptInsecureCerts: !sendsSecrets(options, pagesInformations),
     });
 
     translator.setLocale(options.language);

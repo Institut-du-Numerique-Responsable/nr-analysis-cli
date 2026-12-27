@@ -249,6 +249,21 @@ test('an invalid certificate never receives secrets', async (t) => {
     assert.equal(refused.code, 1);
     assert.match(refused.output, /ERR_CERT_/);
     assert.equal(await auditServer(url, { headers: { 'x-token': 'secret' } }), null);
+
+    // Secrets can also come from the URL or from a text typed by a scenario
+    const auditList = (name, page) => {
+        fs.writeFileSync(path.join(dir, `${name}.yml`), JSON.stringify([page]));
+        return nr(['analyse', path.join(dir, `${name}.yml`), path.join(dir, `${name}.html`), '--retry', '0', '--timeout', '15000', '--ci'],
+            process.env.CHROME_BIN && { PUPPETEER_EXECUTABLE_PATH: process.env.CHROME_BIN });
+    };
+    const others = await Promise.all([
+        auditList('userinfo', { url: url.replace('//', '//bob:secret@') }),
+        auditList('typed', { url, actions: [{ name: 'Password', type: 'text', element: 'h1', content: 'secret' }] }),
+    ]);
+    for (const { code, output } of others) {
+        assert.equal(code, 1, output);
+        assert.match(output, /ERR_CERT_/);
+    }
     assert.ok(requests.length > 0 && requests.every((token) => token === undefined));
 });
 

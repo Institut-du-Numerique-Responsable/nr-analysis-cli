@@ -418,6 +418,8 @@ Simule la saisie de texte dans un champ de formulaire.
 | `element` | string | Oui         | Sélecteur CSS du champ                 |
 | `content` | string | Oui         | Texte à saisir                         |
 
+Avec cette action, comme avec un mot de passe dans l'URL, l'outil exige un certificat HTTPS valide.
+
 ```yaml
 - name: 'Formulaire de contact'
   url: 'https://www.example.com/contact'
