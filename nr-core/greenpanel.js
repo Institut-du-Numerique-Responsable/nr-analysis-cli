@@ -22,6 +22,7 @@ let measuresAcquisition;
 let analyseBestPractices = true;
 let har;
 let resources;
+let jsErrors = [];
 
 function handleResponseFromBackground(frameMeasures) {
     if (isOldAnalyse(frameMeasures.analyseStartingTime)) {
@@ -74,6 +75,7 @@ function MeasuresAcquisition(rules) {
             renderBlockingScriptsCount: 0,
             externalIframesCount: 0,
             a11y: null,
+            jsErrors,
         };
     };
 
@@ -84,7 +86,14 @@ function MeasuresAcquisition(rules) {
 
     this.getMeasures = () => measures;
 
-    this.getBestPractices = () => Object.fromEntries(localRulesChecker.getAllRules());
+    // Unchanged defaults live on the rule prototype, which the browser drops when it serialises the result.
+    this.getBestPractices = () =>
+        Object.fromEntries(
+            [...localRulesChecker.getAllRules()].map(([id, { complianceLevel, comment, detailComment }]) => [
+                id,
+                { complianceLevel, comment, detailComment },
+            ])
+        );
 
     this.aggregateFrameMeasures = function (frameMeasures) {
         measures.domSize += frameMeasures.domSize;
@@ -158,32 +167,6 @@ function MeasuresAcquisition(rules) {
     };
 
     function getResourcesMeasure() {
-        resources.forEach((resource) => {
-            if (resource.url.startsWith('file') || resource.url.startsWith('http')) {
-                if (resource.type === 'script' || resource.type === 'stylesheet' || resource.type === 'image') {
-                    let resourceAnalyser = new ResourceAnalyser(resource);
-                    resourceAnalyser.analyse();
-                }
-            }
-        });
-    }
-
-    function ResourceAnalyser(resource) {
-        let resourceToAnalyse = resource;
-
-        this.analyse = () => resourceToAnalyse.getContent(this.analyseContent);
-
-        this.analyseContent = (code) => {
-            // exclude from analyse the injected script
-            if (resourceToAnalyse.type === 'script' && resourceToAnalyse.url.includes('script/analyseFrame.js')) return;
-
-            let resourceContent = {
-                url: resourceToAnalyse.url,
-                type: resourceToAnalyse.type,
-                content: code,
-            };
-            localRulesChecker.sendEvent('resourceContentReceived', measures, resourceContent);
-        };
+        resources.forEach((resource) => localRulesChecker.sendEvent('resourceContentReceived', measures, resource));
     }
 }
-

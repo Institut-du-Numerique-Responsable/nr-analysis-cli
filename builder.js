@@ -1,30 +1,22 @@
-const concat = require('concat-files');
-const glob = require('glob');
 const fs = require('fs');
 
-const DIR = './dist';
+const listJs = (dir) =>
+    fs
+        .readdirSync(dir)
+        .filter((file) => file.endsWith('.js'))
+        .sort()
+        .map((file) => `${dir}/${file}`);
 
-if (!fs.existsSync(DIR)) {
-    fs.mkdirSync(DIR);
-}
+const files = [
+    './nr-core/analyseFrameCore.js',
+    './nr-core/utils.js',
+    './nr-core/rulesManager.js',
+    ...listJs('./nr-core/rules'),
+    ...listJs('./nr-core/rules/wsg'),
+    ...listJs('./nr-core/a11y'),
+    './nr-core/greenpanel.js',
+];
 
-const rules = glob.sync('./nr-core/rules/*.js');
-const wsgRules = glob.sync('./nr-core/rules/wsg/*.js');
-const a11yChecks = glob.sync('./nr-core/a11y/*.js');
-
-concat(
-    [
-        './nr-core/analyseFrameCore.js',
-        './nr-core/utils.js',
-        './nr-core/rulesManager.js',
-        ...rules,
-        ...wsgRules,
-        ...a11yChecks,
-        './nr-core/greenpanel.js',
-    ],
-    './dist/nrBundle.js',
-    function (err) {
-        if (err) throw err;
-        console.log('build complete');
-    }
-);
+fs.mkdirSync('./dist', { recursive: true });
+fs.writeFileSync('./dist/nrBundle.js', files.map((file) => fs.readFileSync(file, 'utf8')).join('\n'));
+console.log('build complete');

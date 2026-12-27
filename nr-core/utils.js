@@ -17,17 +17,6 @@
  */
 
 const DEBUG = true;
-/*
-requirejs.config({
-  //By default load any module IDs from script
-  baseUrl: 'script/externalLibs',
-});
-
-// Load module require.js
-requirejs(['esprima'],
-  (esprima) => console.log("Load esprima module"));
-*/
-
 const compressibleImage = [
     /^image\/bmp(;|$)/i,
     /^image\/svg\+xml(;|$)/i,
@@ -218,11 +207,7 @@ function getDomainFromUrl(url) {
  * Count character occurences in the given string
  */
 function countChar(char, str) {
-    let total = 0;
-    str.split('').forEach((curr) => {
-        if (curr === char) total++;
-    });
-    return total;
+    return str.split(char).length - 1;
 }
 
 /**
@@ -257,23 +242,6 @@ function isNetworkResource(harEntry) {
  */
 function isDataResource(harEntry) {
     return harEntry.request.url.startsWith('data');
-}
-
-function computeNumberOfErrorsInJSCode(code, url) {
-    let errorNumber = 0;
-    try {
-        const syntax = require('esprima').parse(code, { tolerant: true, sourceType: 'script', loc: true });
-        if (syntax.errors) {
-            if (syntax.errors.length > 0) {
-                errorNumber += syntax.errors.length;
-                debug(() => `url ${url} : ${Syntax.errors.length} errors`);
-            }
-        }
-    } catch (err) {
-        errorNumber++;
-        debug(() => `url ${url} : ${err} `);
-    }
-    return errorNumber;
 }
 
 function isHttpRedirectCode(code) {

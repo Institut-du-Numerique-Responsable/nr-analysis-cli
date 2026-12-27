@@ -205,7 +205,7 @@ The fastest way to analyze a website:
 nr analyse --url https://www.example.com
 ```
 
-The HTML report is automatically saved to `~/Downloads/<hostname>.html`.
+The HTML report is automatically saved to `~/Downloads/<date>_<host>.html`, with a detail page `<date>_<host>_0.html`.
 
 Useful options with `--url`:
 
@@ -249,7 +249,7 @@ Files are prefixed with the date (`YYYYMMDDHHMM`) and the hostname of the first 
 | File | Content |
 | ---- | ------- |
 | `resultat/<date>_<host>_index.html` | Global report: environment + social + cyber + server averages, CO₂/water/energy KPIs for 1M visits, top/bottom rankings, page table |
-| `resultat/<date>_<host>_<n>.html` | Detailed report for each audited page (a11y, best practices, steps, cyber + server checks) |
+| `resultat/<date>_<host>_<n>.html` (plus `_<name>` when the scenario has a name) | Detailed report for each audited page (a11y, best practices, steps, cyber + server checks) |
 
 Example: `resultat/202605120945_isit-europe.org_index.html`
 
@@ -464,13 +464,13 @@ nr analyse [url_input_file] [report_output_file] [options]
 | `--output`            | `-o`  | Report output path (used with `--url`)                                    |           |
 | `--format`            | `-f`  | Report format: `xlsx`, `html`, `influxdb`, `influxdbhtml`                 |           |
 | `--device`            | `-d`  | Device to emulate                                                         | `desktop` |
-| `--headers`           | `-h`  | Path to a YAML file with HTTP headers                                     |           |
+| `--headers`           | `-h`  | Path to a YAML file with HTTP headers, sent to the audited site only (with or without `www`) |           |
 | `--headless`          |       | Browser headless mode (`true`/`false`)                                    | `true`    |
 | `--language`          |       | Report language (`fr`, `en`)                                              | `fr`      |
 | `--login`             | `-l`  | Path to a YAML login configuration file                                   |           |
 | `--max_tab`           |       | Number of URLs analyzed in parallel                                       | `40`      |
-| `--mobile`            |       | Mobile (`true`) or wired (`false`) connection                             | `false`   |
-| `--proxy`             | `-p`  | Path to a YAML proxy configuration file                                   |           |
+| `--mobile`            |       | Simulates a mobile connection (Puppeteer's "Slow 4G" profile)             | `false`   |
+| `--proxy`             | `-p`  | Path to a YAML proxy configuration file. The security and server axes then show `NT` (not tested) |           |
 | `--retry`             | `-r`  | Number of additional attempts on failure                                  | `2`       |
 | `--timeout`           | `-t`  | URL load timeout (ms)                                                     | `180000`  |
 | `--worst_pages`       |       | Number of priority pages shown in the summary                             | `5`       |
@@ -648,6 +648,9 @@ The four axes share the same grade scale:
 | ----- | --- | --- | --- | --- | --- | --- | ---- |
 | Grade | A | B | C | D | E | F | G |
 
+The `NT` grade (not tested) marks a server the tool could not reach. Those pages
+do not count in the average.
+
 The synthetic score uses a stricter scale, described in section 5.
 
 The environment axis also produces a per-category WSG score (`Web Development`,
@@ -812,7 +815,8 @@ The environment axis also produces a per-category WSG score (`Web Development`,
 
 The synthetic score crosses two complementary models. EcoIndex penalizes page
 complexity without looking at the grid mix. SWDM v4 weights transferred bytes by
-grid carbon intensity, hosting and cache ratio. This score has its own grade
+grid carbon intensity, hosting and cache ratio, without the fixed overhead of
+`--methodology negaoctet`. This score has its own grade
 scale, stricter than the one used for the axes:
 
 | Score | 75+ | 65+ | 50+ | 35+ | 20+ | 5+ | < 5 |

@@ -28,7 +28,7 @@ async function create_XLSX_report(reportObject, options, translator) {
         [translator.translate('connection'), globalReport_data.connection],
         [translator.translate('grade'), globalReport_data.grade],
         [translator.translate('sustainabilityScore'), globalReport_data.sustainabilityScore],
-        [translator.translate('nbPages'), globalReport_data.nbPages],
+        [translator.translate('nbPages'), globalReport_data.nbScenarios],
         [translator.translate('timeout'), globalReport_data.timeout],
         [translator.translate('nbConcAnalysis'), globalReport_data.maxTab],
         [translator.translate('nbAdditionalAttemps'), globalReport_data.retry],
@@ -69,7 +69,7 @@ async function create_XLSX_report(reportObject, options, translator) {
         let obj = JSON.parse(fs.readFileSync(file.path).toString());
 
         if (obj.pages) {
-            obj.pages.forEach((page) => {
+            obj.pages.forEach((page, pageIndex) => {
                 let sheet_data;
                 if (page.actions) {
                     // Prepare data
@@ -100,6 +100,7 @@ async function create_XLSX_report(reportObject, options, translator) {
                             translator.translate('nbInlineJs'),
                             page.actions[page.actions.length - 1].inlineJsScriptsNumber,
                         ],
+                        [translator.translate('step'), page.name],
                     ];
                 }
 
@@ -113,7 +114,8 @@ async function create_XLSX_report(reportObject, options, translator) {
                     sheet_data.push([key, page.bestPractices[key].complianceLevel || 'A']);
                 }
                 //Create sheet
-                let sheet = wb.addWorksheet(`${sheet_name} - ${page.name}`);
+                // Excel limits names to 31 characters and forbids some, so number the sheets
+                let sheet = wb.addWorksheet(`${sheet_name} - ${pageIndex + 1}`);
                 sheet.addRows(sheet_data);
                 sheet.getCell('B2').fill = {
                     type: 'pattern',

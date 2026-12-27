@@ -1,20 +1,7 @@
 const rulesConfig = require('../conf/rules');
+const { scoreToGrade } = require('./utils');
 
 const COMPLIANCE_SCORE = { A: 1.0, B: 0.6, C: 0.0 };
-
-const GRADE_THRESHOLDS = [
-    { min: 90, grade: 'A' },
-    { min: 75, grade: 'B' },
-    { min: 60, grade: 'C' },
-    { min: 45, grade: 'D' },
-    { min: 30, grade: 'E' },
-    { min: 15, grade: 'F' },
-    { min: 0,  grade: 'G' },
-];
-
-function scoreToGrade(score) {
-    return (GRADE_THRESHOLDS.find((t) => score >= t.min) || { grade: 'G' }).grade;
-}
 
 function computeScore(bestPractices) {
     const byCategory = {};
@@ -58,4 +45,4 @@ function computeScore(bestPractices) {
     };
 }
 
-module.exports = { computeScore, scoreToGrade };
+module.exports = { computeScore };

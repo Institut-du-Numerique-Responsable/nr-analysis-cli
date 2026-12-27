@@ -4,6 +4,8 @@
  * Weights mirror the WCAG criticality used by Tanaguru (perception > use > understand > robust).
  */
 
+const { scoreToGrade } = require('./utils');
+
 const CHECK_WEIGHTS = {
     ImgAlt: 5,
     DocumentLanguage: 4,
@@ -26,20 +28,6 @@ const CHECK_WEIGHTS = {
 
 const SCORE_BY_LEVEL = { A: 1.0, B: 0.5, C: 0.0 };
 
-const GRADE_THRESHOLDS = [
-    { min: 90, grade: 'A' },
-    { min: 75, grade: 'B' },
-    { min: 60, grade: 'C' },
-    { min: 45, grade: 'D' },
-    { min: 30, grade: 'E' },
-    { min: 15, grade: 'F' },
-    { min: 0, grade: 'G' },
-];
-
-function scoreToGrade(score) {
-    return (GRADE_THRESHOLDS.find((t) => score >= t.min) || { grade: 'G' }).grade;
-}
-
 function computeSocialScore(a11y) {
     if (!a11y || !a11y.checks) {
         return { score: 0, grade: 'G', summary: { pass: 0, warn: 0, fail: 0, total: 0 }, issues: [] };
@@ -60,4 +48,4 @@ function computeSocialScore(a11y) {
     };
 }
 
-module.exports = { computeSocialScore, scoreToGrade, CHECK_WEIGHTS };
+module.exports = { computeSocialScore, CHECK_WEIGHTS };

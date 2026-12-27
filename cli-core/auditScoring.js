@@ -2,6 +2,8 @@
  * Generic weighted scoring for the server-audit categories (security + server perf).
  */
 
+const { scoreToGrade } = require('./utils');
+
 const SECURITY_WEIGHTS = {
     Tls: 5,
     Hsts: 4,
@@ -31,22 +33,8 @@ const SERVER_WEIGHTS = {
 
 const SCORE_BY_LEVEL = { A: 1.0, B: 0.5, C: 0.0 };
 
-const GRADE_THRESHOLDS = [
-    { min: 90, grade: 'A' },
-    { min: 75, grade: 'B' },
-    { min: 60, grade: 'C' },
-    { min: 45, grade: 'D' },
-    { min: 30, grade: 'E' },
-    { min: 15, grade: 'F' },
-    { min: 0, grade: 'G' },
-];
-
-function scoreToGrade(score) {
-    return (GRADE_THRESHOLDS.find((t) => score >= t.min) || { grade: 'G' }).grade;
-}
-
 function score(checks, weights) {
-    if (!checks) return { score: 0, grade: 'G', summary: emptySummary(), issues: [] };
+    if (!checks) return { score: null, grade: null, summary: emptySummary(), issues: [] };
     let weighted = 0;
     let total = 0;
     const summary = emptySummary();
@@ -71,4 +59,4 @@ function emptySummary() { return { pass: 0, warn: 0, fail: 0, total: 0 }; }
 function computeSecurityScore(checks) { return score(checks, SECURITY_WEIGHTS); }
 function computeServerScore(checks) { return score(checks, SERVER_WEIGHTS); }
 
-module.exports = { computeSecurityScore, computeServerScore, scoreToGrade };
+module.exports = { computeSecurityScore, computeServerScore };

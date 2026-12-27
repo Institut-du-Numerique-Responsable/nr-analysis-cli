@@ -205,7 +205,7 @@ La manière la plus rapide d'analyser un site :
 nr analyse --url https://www.example.com
 ```
 
-Le rapport HTML est automatiquement enregistré dans `~/Downloads/<hostname>.html`.
+Le rapport HTML est automatiquement enregistré dans `~/Downloads/<date>_<host>.html`, avec une page de détail `<date>_<host>_0.html`.
 
 Options utiles en mode `--url` :
 
@@ -249,7 +249,7 @@ Les fichiers sont préfixés par la date (`YYYYMMDDHHMM`) et le hostname du prem
 | Fichier | Contenu |
 | ------- | ------- |
 | `resultat/<date>_<host>_index.html` | Rapport global : moyennes env + social + cyber + serveur, KPIs CO₂ / eau / énergie pour 1 M visites, classements top/flop, table des pages |
-| `resultat/<date>_<host>_<n>.html` | Rapport détaillé de chaque page auditée (a11y, bonnes pratiques, étapes, contrôles cyber + serveur) |
+| `resultat/<date>_<host>_<n>.html` (`_<nom>` en plus si le scénario a un nom) | Rapport détaillé de chaque page auditée (a11y, bonnes pratiques, étapes, contrôles cyber + serveur) |
 
 Exemple : `resultat/202605120945_isit-europe.org_index.html`
 
@@ -464,13 +464,13 @@ nr analyse [url_input_file] [report_output_file] [options]
 | `--output`            | `-o`  | Chemin du rapport (utilisé avec `--url`)                                  |           |
 | `--format`            | `-f`  | Format du rapport : `xlsx`, `html`, `influxdb`, `influxdbhtml`            |           |
 | `--device`            | `-d`  | Terminal à émuler                                                         | `desktop` |
-| `--headers`           | `-h`  | Chemin vers un fichier YAML de headers HTTP                               |           |
+| `--headers`           | `-h`  | Chemin vers un fichier YAML de headers HTTP, envoyés au seul site audité (avec ou sans `www`) |           |
 | `--headless`          |       | Mode headless du navigateur (`true`/`false`)                              | `true`    |
 | `--language`          |       | Langue du rapport (`fr`, `en`)                                            | `fr`      |
 | `--login`             | `-l`  | Chemin vers un fichier YAML de configuration de login                     |           |
 | `--max_tab`           |       | Nombre d'URL analysées en parallèle                                       | `40`      |
-| `--mobile`            |       | Connexion mobile (`true`) ou filaire (`false`)                            | `false`   |
-| `--proxy`             | `-p`  | Chemin vers un fichier YAML de configuration du proxy                     |           |
+| `--mobile`            |       | Simule une connexion mobile (profil « Slow 4G » de Puppeteer)             | `false`   |
+| `--proxy`             | `-p`  | Chemin vers un fichier YAML de configuration du proxy. Les axes sécurité et serveur affichent alors `NT` (non testé) |           |
 | `--retry`             | `-r`  | Nombre d'essais supplémentaires en cas d'échec                            | `2`       |
 | `--timeout`           | `-t`  | Timeout de chargement d'une URL (ms)                                      | `180000`  |
 | `--worst_pages`       |       | Nombre de pages prioritaires dans le résumé                               | `5`       |
@@ -647,6 +647,9 @@ Les quatre axes partagent le même barème de grade :
 | ----- | --- | --- | --- | --- | --- | --- | ---- |
 | Grade | A | B | C | D | E | F | G |
 
+Le grade `NT` (non testé) signale un serveur que l'outil n'a pas pu interroger.
+Ces pages ne comptent pas dans la moyenne.
+
 Le score de synthèse suit un barème plus sévère, décrit à la section 5.
 
 L'axe environnement produit aussi un score par catégorie WSG (`Web Development`,
@@ -812,7 +815,7 @@ L'axe environnement produit aussi un score par catégorie WSG (`Web Development`
 Le score de synthèse croise deux modèles complémentaires. L'EcoIndex pénalise la
 complexité de la page sans regarder le mix électrique. SWDM v4 pondère les
 octets transférés par l'intensité carbone du réseau, l'hébergement et le taux de
-cache. Barème de grade propre à ce score, plus sévère que celui des axes :
+cache, sans le forfait fixe de `--methodology negaoctet`. Barème de grade propre à ce score, plus sévère que celui des axes :
 
 | Score | 75+ | 65+ | 50+ | 35+ | 20+ | 5+ | < 5 |
 | ----- | --- | --- | --- | --- | -- | --- | --- |
