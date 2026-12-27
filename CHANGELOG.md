@@ -13,6 +13,14 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 - Si une ressource bloque le chargement plus de 60 secondes, l'outil audite la
   page en l'état et affiche un avertissement.
 
+### Sécurité
+
+- Les messages de l'outil n'affichent plus le mot de passe ni les paramètres
+  d'une URL. Ils pouvaient finir dans vos journaux de CI.
+- Les rapports HTML, Excel et InfluxDB ne contiennent plus l'identifiant ni le
+  mot de passe d'une URL. Si vous avez partagé un tel rapport, changez le mot de
+  passe.
+
 ## [1.2.0] - 2026-12-27
 
 ### Attention

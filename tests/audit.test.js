@@ -314,6 +314,39 @@ test('the default waits for slow images, and a stuck one does not block the audi
     assert.equal(warn.mock.callCount(), 1, 'domcontentloaded does not wait for images');
 });
 
+test('messages and reports never show the password of a URL', async (t) => {
+    const dir = tempDir(t);
+    const site = await listen((req, res) => {
+        if (req.url === '/stuck.jpg') return; // never answers
+        res.writeHead(200, { 'content-type': 'text/html' }).end('<title>Page</title><a href="/x"></a><img src="/stuck.jpg">');
+    });
+    t.after(() => { site.close(); site.closeAllConnections?.(); });
+    const audit = (port, name) => nr(
+        ['analyse', '--url', `http://bob:hunter2@127.0.0.1:${port}/page?token=hunter3`, '--output', path.join(dir, name), '--retry', '0', '--timeout', '3000', '--ci'],
+        process.env.CHROME_BIN && { PUPPETEER_EXECUTABLE_PATH: process.env.CHROME_BIN }
+    );
+    const [stuck, down] = await Promise.all([audit(site.address().port, 'stuck.html'), audit(1, 'down.html')]);
+    assert.match(stuck.output, /127\.0\.0\.1:\d+\/page : still loading/);
+    assert.match(down.output, /Error while analyzing URL http:\/\/127\.0\.0\.1:1\/page/);
+    for (const { output } of [stuck, down]) assert.doesNotMatch(output, /hunter/, 'the query can hold a token');
+
+    const reports = fs.readdirSync(dir).filter((file) => file.endsWith('.html'));
+    assert.ok(reports.length >= 3);
+    for (const file of reports) assert.doesNotMatch(fs.readFileSync(path.join(dir, file), 'utf8'), /hunter2/, file);
+    assert.match(fs.readFileSync(path.join(dir, 'stuck.html'), 'utf8'), /token/, 'the query still tells pages apart');
+
+    // The Excel and InfluxDB exports read the same raw results.
+    const browser = await require('puppeteer').launch({ headless: true, executablePath: process.env.CHROME_BIN, args: process.env.CI ? ['--no-sandbox'] : [] });
+    t.after(() => browser.close());
+    const options = { timeout: 3000, max_tab: 1, retry: 0, device: 'desktop', language: 'fr', ci: true, wait_until: 'domcontentloaded' };
+    const [raw] = await require('../cli-core/analysis').createJsonReports(browser, [{ url: `http:/bob:hunter2"é@127.0.0.1:${site.address().port}/page` }], options, { server: 'unused' }, undefined, translator);
+    t.after(() => fs.rmSync(options.resultsDirectory, { recursive: true, force: true }));
+    const content = fs.readFileSync(raw.path, 'utf8');
+    assert.equal(JSON.parse(content).success, true);
+    assert.doesNotMatch(content, /hunter2/);
+    assert.equal(JSON.parse(content).pageInformations.url, `http://127.0.0.1:${site.address().port}/page`);
+});
+
 test('parseSitemap writes the URL list', async (t) => {
     const dir = tempDir(t);
     const site = await listen((req, res) => res.writeHead(200, { 'content-type': 'application/xml' }).end(

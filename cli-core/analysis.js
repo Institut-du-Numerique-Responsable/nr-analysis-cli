@@ -60,6 +60,36 @@ async function preparePage(page, url, proxy, headers = {}) {
     await client.send('Fetch.enable', { handleAuthRequests: true });
 }
 
+// Messages end up in CI logs: drop the password and the query, which can hold a token.
+function hideSecrets(message, url) {
+    let safe = '[invalid URL]';
+    let normalized = url;
+    try {
+        const { href, origin, pathname } = new URL(url);
+        normalized = href;
+        safe = origin + pathname;
+    } catch {
+        // keep the placeholder
+    }
+    return message.replaceAll(url, safe).replaceAll(normalized, safe);
+}
+
+// Chrome repeats the `user:password@` of a page in the URL of its links and images: remove it from all the results.
+function serializeWithoutCredentials(results) {
+    let url;
+    try {
+        url = new URL(results.url);
+    } catch {
+        const safe = String(results.url).replace(/^[^?#]*@/, '');
+        return JSON.stringify({ ...results, url: safe, pageInformations: { ...results.pageInformations, url: safe } });
+    }
+    if (!url.username && !url.password) return JSON.stringify(results);
+    const credentials = `${url.username}${url.password && `:${url.password}`}@`;
+    // The user may have typed the address in another form than Chrome's
+    const pageInformations = { ...results.pageInformations, url: url.href };
+    return JSON.stringify({ ...results, url: url.href, pageInformations }).replaceAll(`//${credentials}`, '//');
+}
+
 //Analyse a scenario
 async function analyseScenario(browser, pageInformations, options, translator, pageLoadingLabel) {
     let scenarioResult = {};
@@ -98,7 +128,7 @@ async function analyseScenario(browser, pageInformations, options, translator, p
         scenarioResult.success = true;
         scenarioResult.nbBestPracticesToCorrect = 0;
     } catch (error) {
-        console.error(`Error while analyzing URL ${pageInformations.url} : `, error);
+        console.error(hideSecrets(`Error while analyzing URL ${pageInformations.url} : ${error?.stack ?? error}`, pageInformations.url));
         scenarioResult.success = false;
     } finally {
         await page?.close().catch(() => {});
@@ -240,7 +270,9 @@ async function doFirstAction(page, pageInformations, timeout, waitUntil = 'load'
         }
         const limit = Math.min(timeout || LOAD_TIMEOUT_MS, LOAD_TIMEOUT_MS);
         if (loaded && !(await Promise.race([loaded, delay(limit, false, { ref: false })]))) {
-            console.warn(`${pageInformations.url} : still loading after ${limit / 1000} s, audited as is.`);
+            console.warn(
+                hideSecrets(`${pageInformations.url} : still loading after ${limit / 1000} s, audited as is.`, pageInformations.url)
+            );
         }
         await waitPageLoading(page, pageInformations, timeout);
     } finally {
@@ -712,7 +744,7 @@ async function createJsonReports(browser, pagesInformations, options, proxy, hea
         await enrichResultsWithScoring(browser, results, options, proxy, headers);
 
         const filePath = path.join(resultsDirectory, `${resultId}.json`);
-        writeList.push(fs.promises.writeFile(filePath, JSON.stringify(results)));
+        writeList.push(fs.promises.writeFile(filePath, serializeWithoutCredentials(results)));
         reports.push({ name: `${resultId}`, path: filePath });
         if (progressBar) {
             progressBar.tick();
