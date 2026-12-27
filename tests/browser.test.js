@@ -16,13 +16,11 @@ test('strict CSP allows the audit while continuing to block page scripts', async
     const puppeteer = require('puppeteer');
     const browser = await puppeteer.launch({ headless: true, executablePath: process.env.CHROME_BIN, args: process.env.CI ? ['--no-sandbox'] : [] });
     try {
-        const { doAnalysis } = internals('cli-core/analysis.js', 'doAnalysis');
+        const { doAnalysis, recordNetwork } = internals('cli-core/analysis.js', 'doAnalysis, recordNetwork');
         const page = await browser.newPage();
         const catalog = JSON.parse(fs.readFileSync(path.join(root, 'locales/fr.json'), 'utf8'));
         const url = 'data:text/html,' + encodeURIComponent('<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \'none\'"><title>Static page</title><h1>Audit</h1><script>document.body.dataset.executed="yes"</script>');
-        const Har = require('puppeteer-har');
-        const har = new Har(page);
-        await har.start();
+        const har = await recordNetwork(page);
         await page.goto(url);
         assert.equal(await page.evaluate(() => document.body.dataset.executed), undefined);
         for (let i = 0; i < 2; i++) {

@@ -372,6 +372,48 @@ test('an unreadable URL or a $& in the path does not reveal the password', async
     for (const file of reports) assert.doesNotMatch(fs.readFileSync(path.join(dir, file), 'utf8'), /ter2/, file);
 });
 
+test('OptimizeBitmapImages measures CSS backgrounds and srcset images', async (t) => {
+    const { imageSize } = require('../cli-core/imageSize');
+    // 100 x 100 pixels in 30 KB: too heavy, but far below 500 KB
+    const bmp = Buffer.alloc(30054);
+    bmp.write('BM');
+    bmp.writeUInt32LE(bmp.length, 2);
+    bmp.writeUInt32LE(54, 10);
+    bmp.writeUInt32LE(40, 14);
+    bmp.writeInt32LE(100, 18);
+    bmp.writeInt32LE(-100, 22);
+    bmp.writeUInt16LE(1, 26);
+    bmp.writeUInt16LE(24, 28);
+    const site = await listen((req, res) => {
+        if (req.url.endsWith('.bmp')) return res.writeHead(200, { 'content-type': 'image/bmp' }).end(bmp);
+        res.writeHead(200, { 'content-type': 'text/html' });
+        res.end(req.url === '/css' ? '<title>P</title><div style="background:url(/a.bmp);height:50px">x</div>' : '<title>P</title><img alt="" srcset="/b.bmp 2x">');
+    });
+    t.after(() => site.close());
+    const browser = await require('puppeteer').launch({ headless: true, executablePath: process.env.CHROME_BIN, args: process.env.CI ? ['--no-sandbox'] : [] });
+    t.after(() => browser.close());
+
+    const page = await browser.newPage();
+    await page.setContent('<h1>x</h1>');
+    for (const type of ['png', 'jpeg']) {
+        const data = await page.screenshot({ type, clip: { x: 0, y: 0, width: 120, height: 80 } });
+        assert.deepEqual(imageSize(Buffer.from(data)), { width: 120, height: 80 }, type);
+    }
+    assert.deepEqual(imageSize(Buffer.from('GIF89a\x78\x00\x50\x00'.padEnd(30, '\0'), 'latin1')), { width: 120, height: 80 });
+    for (const broken of ['', 'x'.repeat(40), '\xff\xd8' + '\xff'.repeat(40)]) assert.equal(imageSize(Buffer.from(broken, 'latin1')), null);
+
+    const options = { timeout: 20000, max_tab: 2, retry: 0, device: 'desktop', language: 'fr', ci: true };
+    const base = `http://127.0.0.1:${site.address().port}`;
+    const { createJsonReports } = require('../cli-core/analysis');
+    const reports = await createJsonReports(browser, [{ url: `${base}/css` }, { url: `${base}/srcset` }], options, { server: 'unused' }, undefined, translator);
+    t.after(() => fs.rmSync(options.resultsDirectory, { recursive: true, force: true }));
+    for (const report of reports) {
+        const { url, pages } = JSON.parse(fs.readFileSync(report.path, 'utf8'));
+        assert.equal(pages[0].bestPractices.OptimizeBitmapImages.complianceLevel, 'B', url);
+        assert.match(pages[0].bestPractices.OptimizeBitmapImages.detailComment, /100x100/);
+    }
+});
+
 test('parseSitemap writes the URL list', async (t) => {
     const dir = tempDir(t);
     const site = await listen((req, res) => res.writeHead(200, { 'content-type': 'application/xml' }).end(

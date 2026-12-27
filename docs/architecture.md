@@ -48,7 +48,7 @@ nr analyse --url https://exemple.fr
        ├─ ouvre un onglet, applique --device, --headers, --proxy
        ├─ désactive cache et service worker (sinon le poids transféré est faussé)
        ├─ joue les actions du scénario YAML (click, text, scroll, select, press)
-       ├─ capture le HAR (puppeteer-har) et l'arbre de ressources (CDP)
+       ├─ capture le HAR (événements CDP, `chrome-har`) et l'arbre de ressources (CDP)
        ├─ injecte un faux objet `chrome.i18n` alimenté par le catalogue de traduction
        ├─ injecte dist/nrBundle.js, appelle launchAnalyse(), retire le script
        ├─ interroge les services externes : co2Client.js, geoLookup.js
@@ -215,16 +215,12 @@ Le rapport sort alors dans `resultat/` à la racine du dépôt.
   4 espaces, guillemets simples, point-virgules, virgule finale en mode `es5`.
 - `.editorconfig` fixe l'encodage UTF-8, l'indentation de 4 espaces (2 pour le
   YAML) et une longueur de ligne de 120 caractères.
-- CommonJS partout, pas d'ESM. Node 18 ou plus récent.
+- CommonJS partout, pas d'ESM. Node 22.12 ou plus récent.
 - Les en-têtes de copyright AGPL présents dans `nr-core/` proviennent de
   GreenIT-Analysis et d'EcoMeter. Ils doivent être conservés en l'état.
 
 ## 8. Pièges connus
 
-- Le bundle injecté s'appelle `dist/nrBundle.js`, mais le filtre qui écarte les
-  requêtes réseau générées par l'analyse elle-même, dans
-  `isNetworkEventGeneratedByAnalysis` (`cli-core/analysis.js`), teste encore le
-  nom historique `greenItBundle.js`. Le filtre ne retire donc plus rien.
 - Puppeteer est lancé avec `--no-sandbox`, nécessaire pour tourner en conteneur.
   C'est un compromis de sécurité assumé, à ne pas reproduire sur des pages non
   fiables hors environnement isolé.

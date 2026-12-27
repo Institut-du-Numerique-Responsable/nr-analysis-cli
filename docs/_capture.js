@@ -10,7 +10,7 @@ const path = require('path');
         process.exit(1);
     }
     const width = parseInt(widthArg || '1280', 10);
-    const browser = await puppeteer.launch({ headless: 'new' });
+    const browser = await puppeteer.launch({ headless: true });
     const page = await browser.newPage();
     await page.setViewport({ width, height: 900, deviceScaleFactor: 1 });
     await page.goto('file://' + path.resolve(report), { waitUntil: 'networkidle0' });

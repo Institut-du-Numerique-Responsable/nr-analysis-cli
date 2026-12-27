@@ -155,7 +155,7 @@ nr-fr-crawl --url https://www.example.com     # crawl 25 pages, depth 2
 
 ## Prerequisites
 
-- **[Node.js](https://nodejs.org/) 18 or later** (LTS recommended). Check with `node -v`.
+- **[Node.js](https://nodejs.org/) 22.12 or later** (LTS recommended). Check with `node -v`.
 - **npm** (bundled with Node.js). Check with `npm -v`.
 - **git** to clone the repository.
 - An internet connection (the tool downloads Chromium on first `npm install`).

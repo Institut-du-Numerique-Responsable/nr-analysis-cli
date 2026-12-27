@@ -5,7 +5,7 @@
 [![Tests](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/actions/workflows/test.yml/badge.svg)](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/actions/workflows/test.yml)
 [![Version](https://img.shields.io/github/v/release/Institut-du-Numerique-Responsable/nr-analysis-cli?label=version)](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/releases)
 [![Licence AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue)](./LICENSE)
-[![Node.js ≥ 18](https://img.shields.io/badge/node-%E2%89%A5%2018-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js ≥ 22.12](https://img.shields.io/badge/node-%E2%89%A5%2022.12-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![RGESN](https://img.shields.io/badge/r%C3%A9f%C3%A9rentiel-RGESN%20%C2%B7%20WSG%20%C2%B7%20RGAA-2e7d32)](./docs/guide.md#référentiel-des-règles-évaluées)
 
 Outil en ligne de commande qui audite des pages web et mesure leur niveau de
@@ -34,7 +34,7 @@ Le rapport donne aussi l'EcoIndex, le CO₂, l'eau et l'énergie par visite
 
 ## Installation
 
-Prérequis : [Node.js](https://nodejs.org/) 18 ou plus récent, et git. Chrome
+Prérequis : [Node.js](https://nodejs.org/) 22.12 ou plus récent, et git. Chrome
 n'est pas nécessaire : Puppeteer télécharge son propre Chromium (~150 Mo) au
 premier `npm install`.
 
