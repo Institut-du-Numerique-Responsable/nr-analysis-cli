@@ -1,5 +1,7 @@
+const { PredefinedNetworkConditions } = require('puppeteer');
 const PuppeteerHar = require('puppeteer-har');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { harFromMessages } = require('chrome-har');
 const sizes = require('../sizes.js');
@@ -14,7 +16,48 @@ const { computeSecurityScore, computeServerScore } = require('./auditScoring');
 
 let runBrowserAudit;
 
-const SUBRESULTS_DIRECTORY = path.join(__dirname, '../results');
+// True when `target` is on the audited site: same host (with or without www), and no downgrade to HTTP.
+function isSameSite(target, audited) {
+    const a = new URL(target);
+    const b = new URL(audited);
+    const host = (url) => url.host.replace(/^www\./, '');
+    return host(a) === host(b) && (a.protocol === b.protocol || a.protocol === 'https:');
+}
+
+// Apply proxy credentials and custom headers to a tab. Puppeteer's page.authenticate would also give the
+// proxy password to a site that answers 401, and setExtraHTTPHeaders would send the headers to third parties.
+async function preparePage(page, url, proxy, headers = {}) {
+    const custom = Object.entries(headers).map(([name, value]) => ({ name, value: String(value) }));
+    if (!proxy?.user && custom.length === 0) return;
+
+    const client = await page.createCDPSession();
+    // The tab may close while a request is pending
+    const send = (method, params) => client.send(method, params).catch(() => {});
+    const answered = new Set();
+
+    client.on('Fetch.requestPaused', ({ requestId, request }) => {
+        if (custom.length === 0) return send('Fetch.continueRequest', { requestId });
+        const sameSite = isSameSite(request.url, url);
+        // Off the audited site, remove our headers in case a redirect carried them over
+        const kept = Object.entries(request.headers)
+            .map(([name, value]) => ({ name, value }))
+            .filter((sent) => !custom.some(({ name, value }) =>
+                name.toLowerCase() === sent.name.toLowerCase() && (sameSite || value === sent.value)));
+        return send('Fetch.continueRequest', { requestId, headers: sameSite ? [...kept, ...custom] : kept });
+    });
+    client.on('Fetch.authRequired', ({ requestId, authChallenge }) => {
+        // A second challenge for the same request means that the proxy refused the password
+        const accept = proxy?.user && authChallenge.source === 'Proxy' && !answered.has(requestId);
+        answered.add(requestId);
+        return send('Fetch.continueWithAuth', {
+            requestId,
+            authChallengeResponse: accept
+                ? { response: 'ProvideCredentials', username: String(proxy.user), password: String(proxy.password) }
+                : { response: 'CancelAuth' },
+        });
+    });
+    await client.send('Fetch.enable', { handleAuthRequests: true });
+}
 
 //Analyse a scenario
 async function analyseScenario(browser, pageInformations, options, translator, pageLoadingLabel) {
@@ -28,17 +71,12 @@ async function analyseScenario(browser, pageInformations, options, translator, p
     const WAIT_UNTIL = options.waitUntil || 'domcontentloaded';
     const LANGUAGE = options.language;
 
+    let page;
     try {
-        const page = await browser.newPage();
-
-        // configure proxy in page browser
-        if (PROXY) {
-            await page.authenticate({ username: PROXY.user, password: PROXY.password });
-        }
-
-        // configure headers http
-        if (options.headers) {
-            await page.setExtraHTTPHeaders(options.headers);
+        page = await browser.newPage();
+        await preparePage(page, pageInformations.url, PROXY, options.headers);
+        if (options.mobile) {
+            await page.emulateNetworkConditions(PredefinedNetworkConditions['Slow 4G']);
         }
 
         await page.setViewport(sizes[DEVICE]);
@@ -61,6 +99,8 @@ async function analyseScenario(browser, pageInformations, options, translator, p
     } catch (error) {
         console.error(`Error while analyzing URL ${pageInformations.url} : `, error);
         scenarioResult.success = false;
+    } finally {
+        await page?.close().catch(() => {});
     }
     const date = new Date();
     scenarioResult.date = `${date.toLocaleDateString(LANGUAGE)} ${date.toLocaleTimeString(LANGUAGE)}`;
@@ -106,14 +146,17 @@ function isValidWaitForNavigation(waitUntilParam) {
 async function startActions(page, pageInformations, timeout, translator, pageLoadingLabel, waitUntil = 'domcontentloaded') {
     const pptrHar = new PuppeteerHar(page);
     await pptrHar.start();
+    let jsErrors = [];
+    page.on('pageerror', (error) => jsErrors.push(String(error?.message ?? error)));
 
     // Navigate to the URL then take the initial snapshot
     await doFirstAction(page, pageInformations, timeout, waitUntil);
-    let actionResult = await doAnalysis(page, pptrHar, pageLoadingLabel, translator);
+    let actionResult = await doAnalysis(page, pptrHar, pageLoadingLabel, translator, jsErrors);
 
     let actionsResultsForAPage = [actionResult];
     let currentPage = {
         name: actionResult.name,
+        landingUrl: page.url(), // after redirects
         bestPractices: actionResult.bestPractices,
         nbRequest: actionResult.nbRequest,
         responsesSize: actionResult.responsesSize,
@@ -148,6 +191,7 @@ async function startActions(page, pageInformations, timeout, translator, pageLoa
             // Clean up HAR history
             pptrHar.network_events = [];
             pptrHar.response_body_promises = [];
+            jsErrors = [];
         }
 
         try {
@@ -158,7 +202,7 @@ async function startActions(page, pageInformations, timeout, translator, pageLoa
             }
         }
 
-        actionResult = await doAnalysis(page, pptrHar, actionName, translator);
+        actionResult = await doAnalysis(page, pptrHar, actionName, translator, jsErrors);
 
         // Statistics of current page = statistics of last action (e.g. sum over all actions)
         currentPage.bestPractices = actionResult.bestPractices;
@@ -174,14 +218,17 @@ async function startActions(page, pageInformations, timeout, translator, pageLoa
     pagesResults.push(currentPage);
 
     await pptrHar.stop();
-    page.close();
 
     return pagesResults;
 }
 
 async function doFirstAction(page, pageInformations, timeout, waitUntil = 'domcontentloaded') {
     try {
-        await page.goto(pageInformations.url, { timeout, waitUntil });
+        const response = await page.goto(pageInformations.url, { timeout, waitUntil });
+        // Chrome shows its own error page when the response has no body or the proxy refuses the password
+        if (page.url().startsWith('chrome-error:')) {
+            throw new Error(`No page to audit: HTTP ${response?.status()}`);
+        }
         await waitPageLoading(page, pageInformations, timeout);
     } finally {
         // Take screenshot even if the page fails to load
@@ -222,7 +269,33 @@ function isNetworkEventGeneratedByAnalysis(initiator) {
     );
 }
 
-async function doAnalysis(page, pptrHar, name, translator) {
+const TEXT_RESOURCE_TYPES = ['Script', 'Stylesheet'];
+
+// Read the source of the scripts, stylesheets and SVG images loaded by the main frame.
+async function readResources(client, { frame, resources }) {
+    const wanted = resources.filter(
+        ({ url, type, mimeType }) =>
+            url.startsWith('http') &&
+            (TEXT_RESOURCE_TYPES.includes(type) || (type === 'Image' && mimeType === 'image/svg+xml'))
+    );
+    const contents = await Promise.all(
+        wanted.map(async ({ url, type }) => {
+            try {
+                const { content, base64Encoded } = await client.send('Page.getResourceContent', { frameId: frame.id, url });
+                return {
+                    url,
+                    type: type.toLowerCase(),
+                    content: base64Encoded ? Buffer.from(content, 'base64').toString('utf8') : content,
+                };
+            } catch {
+                return null; // the browser no longer holds this resource
+            }
+        })
+    );
+    return contents.filter(Boolean);
+}
+
+async function doAnalysis(page, pptrHar, name, translator, jsErrors = []) {
     // Drop network events produced by the analysis itself (scripts from greenItBundle.js)
     pptrHar.network_events = pptrHar.network_events.filter(
         (network_event) => !isNetworkEventGeneratedByAnalysis(network_event?.params?.initiator)
@@ -230,22 +303,27 @@ async function doAnalysis(page, pptrHar, name, translator) {
 
     const harObj = await harStatus(pptrHar);
     const client = await page.createCDPSession();
-    const ressourceTree = await client.send('Page.getResourceTree');
+    await client.send('Page.enable');
+    const { frameTree } = await client.send('Page.getResourceTree');
+    const resources = await readResources(client, frameTree);
     await client.detach();
 
-    await injectChromeObjectInPage(page, translator);
+    // Page scripts cannot read or alter what runs in Puppeteer's isolated world
+    const realm = page.mainFrame().isolatedRealm();
+    await injectChromeObject(realm, translator);
 
     // DevTools evaluation runs the trusted audit without disabling the page's CSP.
     // A fresh function scope also allows repeated audits on the same document.
     if (!runBrowserAudit) {
         const bundle = fs.readFileSync(path.join(__dirname, '../dist/nrBundle.js'), 'utf8');
-        runBrowserAudit = new Function('harData', 'resourceData', `${bundle}
+        runBrowserAudit = new Function('harData', 'resourceData', 'jsErrorData', `${bundle}
             har = harData;
             resources = resourceData;
+            jsErrors = jsErrorData;
             return launchAnalyse();
         `);
     }
-    const result = await page.evaluate(runBrowserAudit, harObj.log, ressourceTree.frameTree.resources);
+    const result = await realm.evaluate(runBrowserAudit, harObj.log, resources, jsErrors);
     if (name) {
         result.name = name;
     }
@@ -253,9 +331,9 @@ async function doAnalysis(page, pptrHar, name, translator) {
     return result;
 }
 
-async function injectChromeObjectInPage(page, translator) {
+async function injectChromeObject(realm, translator) {
     // Replace chrome.i18n.getMessage by a custom implementation using the translator catalog
-    await page.evaluate(
+    await realm.evaluate(
         (language_array) =>
             (chrome = {
                 i18n: {
@@ -311,9 +389,18 @@ async function takeScreenshot(page, screenshotPath) {
     await page.screenshot({ path: screenshotPath });
 }
 
-async function login(browser, loginInformations, options) {
+async function login(browser, loginInformations, options, proxy) {
     // Reuse the tab opened by the browser
     const page = (await browser.pages())[0];
+    await preparePage(page, loginInformations.url, proxy);
+
+    // Servers set the session cookie once: keep it for the cookie check of the server audit
+    const loginCookies = new Map();
+    options.loginCookies = loginCookies;
+    page.on('response', (response) => {
+        const lines = response.headers()['set-cookie']?.split('\n') || [];
+        lines.forEach((line) => loginCookies.set(line.split('=')[0], { url: response.url(), line }));
+    });
 
     await page.goto(loginInformations.url);
     await page.waitForSelector(loginInformations.loginButtonSelector);
@@ -335,20 +422,88 @@ async function login(browser, loginInformations, options) {
     await waitPageLoading(page, loginInformations, options.timeout);
 }
 
-async function enrichResultsWithScoring(results, options = {}) {
+// Scores of the last action, repeated on its page and on the whole scenario.
+const SCORE_FIELDS = [
+    'sustainabilityScore',
+    'sustainabilityGrade',
+    'scoreByCategory',
+    'co2PerVisit',
+    'co2Per1M',
+    'waterPer1M',
+    'energyPer1M',
+    'waterClPerVisit',
+    'energyWhPerVisit',
+    'ecoIndex',
+    'ecoIndexGrade',
+    'ecoIndexCo2PerVisit',
+    'ecoIndexWaterClPerVisit',
+    'ecoIndexCo2Per1M',
+    'ecoIndexWaterPer1M',
+    'syntheticScore',
+    'syntheticGrade',
+    'syntheticConfidence',
+    'syntheticRationale',
+    'syntheticComponents',
+    'recommendations',
+    'co2Country',
+    'co2GridIntensity',
+    'co2GreenHosting',
+    'co2Breakdown',
+    'co2Model',
+    'co2Methodology',
+    'co2MethodologyLabel',
+    'co2FirstVisit',
+    'co2CacheWeighted',
+    'co2TransferredKb',
+    'co2DeviceCountry',
+    'co2DcCountry',
+    'co2DcSource',
+    'co2NetworkCountry',
+    'co2GridIntensityDevice',
+    'co2GridIntensityDc',
+    'co2GridIntensityNetwork',
+    'socialScore',
+    'socialGrade',
+    'a11ySummary',
+    'a11yIssues',
+];
+
+function copyScores(from, to) {
+    for (const field of SCORE_FIELDS) to[field] = from[field];
+}
+
+// What the server probe needs to see the same page as the browser.
+async function getSession(browser, results, auditedUrl, options, headers) {
+    const session = { headers: isSameSite(auditedUrl, results.pageInformations.url) ? { ...headers } : {} };
+    if (options.login) {
+        const [tab] = await browser.pages();
+        const cookies = await tab.cookies(auditedUrl);
+        if (cookies.length) session.headers.Cookie = cookies.map(({ name, value }) => `${name}=${value}`).join('; ');
+        session.setCookies = [...options.loginCookies.values()]
+            .filter(({ url }) => isSameSite(auditedUrl, url))
+            .map(({ line }) => line);
+    }
+    return session;
+}
+
+async function enrichResultsWithScoring(browser, results, options = {}, proxy, headers) {
     if (!results.success) return;
     const deviceCountry = (options.country || 'FRA').toUpperCase();
 
-    const domain = results.pageInformations.url
-        .replace(/^https?:\/\//, '')
-        .split('/')[0];
-    const greenHostingResult = await checkGreenHosting(domain);
+    const auditedUrl = results.pages[0].landingUrl;
+    const greenHostingResult = await checkGreenHosting(new URL(auditedUrl).host);
 
     let serverAuditResult = null;
-    try {
-        serverAuditResult = await auditServer(results.pageInformations.url);
-    } catch (e) {
-        serverAuditResult = null;
+    // The probes connect directly: behind a proxy they would measure the local network, not the site.
+    if (!proxy?.server) {
+        try {
+            serverAuditResult = await auditServer(
+                auditedUrl,
+                await getSession(browser, results, auditedUrl, options, headers)
+            );
+        } catch (e) {
+            serverAuditResult = null;
+        }
     }
     let dcDetect = null;
     if (options.dc_country) {
@@ -398,6 +553,7 @@ async function enrichResultsWithScoring(results, options = {}) {
             });
             action.bestPractices.Co2PerVisit = co2.result;
             action.co2PerVisit = co2.value;
+            action.co2ScoredGrams = co2.scoredGrams;
             action.co2FirstVisit = co2.firstVisitGrams;
             action.co2CacheWeighted = co2.cacheWeightedGrams;
             action.co2TransferredKb = co2.transferredKb;
@@ -451,89 +607,10 @@ async function enrichResultsWithScoring(results, options = {}) {
         });
 
         const lastAction = page.actions[page.actions.length - 1];
-        page.sustainabilityScore = lastAction.sustainabilityScore;
-        page.sustainabilityGrade = lastAction.sustainabilityGrade;
-        page.scoreByCategory = lastAction.scoreByCategory;
-        page.co2PerVisit = lastAction.co2PerVisit;
-        page.co2Per1M = lastAction.co2Per1M;
-        page.waterPer1M = lastAction.waterPer1M;
-        page.energyPer1M = lastAction.energyPer1M;
-        page.waterClPerVisit = lastAction.waterClPerVisit;
-        page.energyWhPerVisit = lastAction.energyWhPerVisit;
-        page.ecoIndex = lastAction.ecoIndex;
-        page.ecoIndexGrade = lastAction.ecoIndexGrade;
-        page.ecoIndexCo2PerVisit = lastAction.ecoIndexCo2PerVisit;
-        page.ecoIndexWaterClPerVisit = lastAction.ecoIndexWaterClPerVisit;
-        page.ecoIndexCo2Per1M = lastAction.ecoIndexCo2Per1M;
-        page.ecoIndexWaterPer1M = lastAction.ecoIndexWaterPer1M;
-        page.syntheticScore = lastAction.syntheticScore;
-        page.syntheticGrade = lastAction.syntheticGrade;
-        page.syntheticConfidence = lastAction.syntheticConfidence;
-        page.syntheticRationale = lastAction.syntheticRationale;
-        page.syntheticComponents = lastAction.syntheticComponents;
-        page.recommendations = lastAction.recommendations;
-        page.co2Country = lastAction.co2Country;
-        page.co2GridIntensity = lastAction.co2GridIntensity;
-        page.co2GreenHosting = lastAction.co2GreenHosting;
-        page.co2Breakdown = lastAction.co2Breakdown;
-        page.co2Model = lastAction.co2Model;
-        page.co2Methodology = lastAction.co2Methodology;
-        page.co2MethodologyLabel = lastAction.co2MethodologyLabel;
-        page.co2FirstVisit = lastAction.co2FirstVisit;
-        page.co2CacheWeighted = lastAction.co2CacheWeighted;
-        page.co2TransferredKb = lastAction.co2TransferredKb;
-        page.co2DeviceCountry = lastAction.co2DeviceCountry;
-        page.co2DcCountry = lastAction.co2DcCountry;
-        page.co2DcSource = lastAction.co2DcSource;
-        page.co2NetworkCountry = lastAction.co2NetworkCountry;
-        page.co2GridIntensityDevice = lastAction.co2GridIntensityDevice;
-        page.co2GridIntensityDc = lastAction.co2GridIntensityDc;
-        page.co2GridIntensityNetwork = lastAction.co2GridIntensityNetwork;
-        page.socialScore = lastAction.socialScore;
-        page.socialGrade = lastAction.socialGrade;
-        page.a11ySummary = lastAction.a11ySummary;
-        page.a11yIssues = lastAction.a11yIssues;
+        copyScores(lastAction, page);
     });
 
-    const lastPage = results.pages[results.pages.length - 1];
-    results.sustainabilityScore = lastPage.sustainabilityScore;
-    results.sustainabilityGrade = lastPage.sustainabilityGrade;
-    results.socialScore = lastPage.socialScore;
-    results.socialGrade = lastPage.socialGrade;
-    results.co2Per1M = lastPage.co2Per1M;
-    results.waterPer1M = lastPage.waterPer1M;
-    results.energyPer1M = lastPage.energyPer1M;
-    results.waterClPerVisit = lastPage.waterClPerVisit;
-    results.energyWhPerVisit = lastPage.energyWhPerVisit;
-    results.ecoIndex = lastPage.ecoIndex;
-    results.ecoIndexGrade = lastPage.ecoIndexGrade;
-    results.ecoIndexCo2PerVisit = lastPage.ecoIndexCo2PerVisit;
-    results.ecoIndexWaterClPerVisit = lastPage.ecoIndexWaterClPerVisit;
-    results.ecoIndexCo2Per1M = lastPage.ecoIndexCo2Per1M;
-    results.ecoIndexWaterPer1M = lastPage.ecoIndexWaterPer1M;
-    results.syntheticScore = lastPage.syntheticScore;
-    results.syntheticGrade = lastPage.syntheticGrade;
-    results.syntheticConfidence = lastPage.syntheticConfidence;
-    results.syntheticRationale = lastPage.syntheticRationale;
-    results.syntheticComponents = lastPage.syntheticComponents;
-    results.recommendations = lastPage.recommendations;
-    results.co2Country = lastPage.co2Country;
-    results.co2GridIntensity = lastPage.co2GridIntensity;
-    results.co2GreenHosting = lastPage.co2GreenHosting;
-    results.co2Breakdown = lastPage.co2Breakdown;
-    results.co2Model = lastPage.co2Model;
-    results.co2Methodology = lastPage.co2Methodology;
-    results.co2MethodologyLabel = lastPage.co2MethodologyLabel;
-    results.co2FirstVisit = lastPage.co2FirstVisit;
-    results.co2CacheWeighted = lastPage.co2CacheWeighted;
-    results.co2TransferredKb = lastPage.co2TransferredKb;
-    results.co2DeviceCountry = lastPage.co2DeviceCountry;
-    results.co2DcCountry = lastPage.co2DcCountry;
-    results.co2DcSource = lastPage.co2DcSource;
-    results.co2NetworkCountry = lastPage.co2NetworkCountry;
-    results.co2GridIntensityDevice = lastPage.co2GridIntensityDevice;
-    results.co2GridIntensityDc = lastPage.co2GridIntensityDc;
-    results.co2GridIntensityNetwork = lastPage.co2GridIntensityNetwork;
+    copyScores(results.pages[results.pages.length - 1], results);
 }
 
 async function createJsonReports(browser, pagesInformations, options, proxy, headers, translator) {
@@ -542,7 +619,7 @@ async function createJsonReports(browser, pagesInformations, options, proxy, hea
     const RETRY = options.retry;
     const DEVICE = options.device;
     const LANGUAGE = options.language;
-    const WAIT_UNTIL = options.waitUntil || 'domcontentloaded';
+    const WAIT_UNTIL = options.wait_until || 'domcontentloaded';
 
     const progressBar = createProgressBar(options, pagesInformations.length + 2, 'Analysing', 'Analysing ...');
     const asyncFunctions = [];
@@ -558,11 +635,9 @@ async function createJsonReports(browser, pagesInformations, options, proxy, hea
         convert[i] = i;
     }
 
-    // (Re)create the directory for sub-results
-    if (fs.existsSync(SUBRESULTS_DIRECTORY)) {
-        fs.rmSync(SUBRESULTS_DIRECTORY, { recursive: true });
-    }
-    fs.mkdirSync(SUBRESULTS_DIRECTORY);
+    // One directory per run, so that parallel runs do not delete each other's data
+    const resultsDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'nr-analysis-'));
+    options.resultsDirectory = resultsDirectory;
 
     const pageLoadingLabel = translator.translate('pageLoading');
 
@@ -579,6 +654,7 @@ async function createJsonReports(browser, pagesInformations, options, proxy, hea
                 index: scenarioIndex,
                 language: LANGUAGE,
                 waitUntil: WAIT_UNTIL,
+                mobile: options.mobile,
                 ...extra,
             },
             translator,
@@ -611,6 +687,7 @@ async function createJsonReports(browser, pagesInformations, options, proxy, hea
                         index: results.index,
                         language: LANGUAGE,
                         waitUntil: WAIT_UNTIL,
+                        mobile: options.mobile,
                     },
                     translator,
                     pageLoadingLabel
@@ -619,9 +696,9 @@ async function createJsonReports(browser, pagesInformations, options, proxy, hea
             continue;
         }
 
-        await enrichResultsWithScoring(results, options);
+        await enrichResultsWithScoring(browser, results, options, proxy, headers);
 
-        const filePath = path.resolve(SUBRESULTS_DIRECTORY, `${resultId}.json`);
+        const filePath = path.join(resultsDirectory, `${resultId}.json`);
         writeList.push(fs.promises.writeFile(filePath, JSON.stringify(results)));
         reports.push({ name: `${resultId}`, path: filePath });
         if (progressBar) {
@@ -656,4 +733,5 @@ async function createJsonReports(browser, pagesInformations, options, proxy, hea
 module.exports = {
     createJsonReports,
     login,
+    preparePage,
 };

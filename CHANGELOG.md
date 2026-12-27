@@ -5,6 +5,62 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Attention
+
+- Vos notes environnement et de synthèse vont monter sur la plupart des pages :
+  nous avons corrigé deux erreurs de calcul. Ne les comparez pas à celles des
+  versions 1.1.1 et antérieures.
+- Les pages de détail changent de nom : `<rapport>_<n>.html`, ou
+  `<rapport>_<n>_<nom>.html` pour un scénario nommé.
+
+### Sécurité
+
+- `--headers` envoie les en-têtes au seul site audité. Les domaines tiers
+  recevaient aussi les jetons d'accès.
+- Un site audité qui demande un mot de passe ne reçoit plus celui du proxy.
+- L'audit tourne dans un contexte isolé. Les scripts de la page ne peuvent ni
+  lire ses données ni fausser ses résultats.
+- Nous avons mis à jour les dépendances vulnérables qui ont un correctif
+  compatible.
+
+### Corrigé
+
+- Une règle restée à sa note par défaut compte dans le score environnement.
+  Elle valait 0.
+- `MinifiedJs`, `MinifiedCss`, `OptimizeSvg` et `FontSubsetting` lisent les
+  fichiers externes.
+- `JsValidate` compte les erreurs JavaScript que Chrome signale.
+- `OptimizeBitmapImages` figure dans le rapport. Son résultat arrivait après la
+  fin de l'analyse.
+- Le score de synthèse exclut le forfait fixe de 1,5 g de CO₂.
+- L'audit serveur porte sur l'URL finale, après redirection. Il utilise la
+  session de `--login` et les en-têtes de `--headers`.
+- Un serveur injoignable ou derrière un proxy reçoit la mention `NT` (non
+  testé).
+- DNSSEC : l'outil vérifie le nom audité, y compris sous `.co.uk` ou `.gouv.fr`.
+- Le crawl ignore les ancres et s'authentifie auprès du proxy.
+- L'outil applique `--wait_until`. Il ignorait sa valeur.
+- `--mobile` simule une connexion mobile.
+- L'outil signale une erreur quand le proxy refuse le mot de passe. Il auditait
+  la page d'erreur de Chrome.
+- L'outil accepte les certificats auto-signés, sauf quand vos secrets peuvent
+  circuler : `--login`, `--headers`, mot de passe dans l'URL ou action
+  `text`, `select` ou `press` dans un scénario.
+- Vous pouvez lancer deux audits en parallèle. Chacun garde ses fichiers
+  temporaires dans son propre dossier.
+- Les exports InfluxDB et la commande `parseSitemap` fonctionnent de nouveau.
+  Le champ InfluxDB `url` contient l'adresse de la page. Il contenait son nom.
+- Le rapport Excel accepte les noms d'étape longs ou avec `/`, et indique le
+  nombre de pages.
+- `--url` avec `--output rapport.xlsx` produit un fichier Excel sans `--format`.
+- La commande renvoie le code 1 quand elle échoue ou qu'elle n'a pu auditer
+  aucune page.
+
+### Supprimé
+
+- Six dépendances sans usage direct et le script `npm start`, qui visait un
+  fichier absent.
+
 ## [1.1.1] - 2026-11-11
 
 ### Corrigé

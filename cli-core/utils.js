@@ -23,28 +23,6 @@ function createProgressBar(options, total, progressText, defaultText) {
     return progressBar;
 }
 
-//EcoIndex -> Grade
-function getEcoIndexGrade(ecoIndex) {
-    if (ecoIndex > 75) return 'A';
-    if (ecoIndex > 65) return 'B';
-    if (ecoIndex > 50) return 'C';
-    if (ecoIndex > 35) return 'D';
-    if (ecoIndex > 20) return 'E';
-    if (ecoIndex > 5) return 'F';
-    return 'G';
-}
-
-//Grade -> EcoIndex
-function getGradeEcoIndex(grade) {
-    if (grade == 'A') return 75;
-    if (grade == 'B') return 65;
-    if (grade == 'C') return 50;
-    if (grade == 'D') return 35;
-    if (grade == 'E') return 20;
-    if (grade == 'F') return 5;
-    return 0;
-}
-
 function scoreToGrade(score) {
     if (score >= 90) return 'A';
     if (score >= 75) return 'B';
@@ -57,7 +35,5 @@ function scoreToGrade(score) {
 
 module.exports = {
     createProgressBar,
-    getEcoIndexGrade,
-    getGradeEcoIndex,
     scoreToGrade,
 };

@@ -16,8 +16,6 @@ async function write(reports, options) {
         throw `You must define an InfluxDB organisation.`;
     }
 
-    const url = options.influxdb_hostname;
-
     //initialise progress bar
     const progressBar = createProgressBar(
         options,
@@ -35,7 +33,7 @@ async function write(reports, options) {
     const date = new Date();
     reports.forEach((file) => {
         const scenario = JSON.parse(fs.readFileSync(file.path).toString());
-        const scenarioName = scenario.pageInformations.name;
+        const scenarioName = scenario.pageInformations.name || scenario.url;
 
         if (scenario.pages) {
             scenario.pages.forEach((page) => {
@@ -48,12 +46,12 @@ async function write(reports, options) {
                         .tag('pageName', page.name)
                         .tag('hostname', hostname)
                         .tag('actionName', action.name)
-                        .stringField('url', page.name)
+                        .stringField('url', page.url)
                         .stringField('hostname', hostname)
-                        .stringField('grade', action.grade)
+                        .stringField('grade', action.ecoIndexGrade)
                         .intField('ecoindex', action.ecoIndex)
-                        .floatField('water', action.waterConsumption)
-                        .floatField('ges', action.greenhouseGasesEmission)
+                        .floatField('water', action.ecoIndexWaterClPerVisit)
+                        .floatField('ges', action.ecoIndexCo2PerVisit)
                         .floatField('domSize', action.domSize)
                         .floatField('nbRequest', action.nbRequest)
                         .floatField('responsesSize', action.responsesSize / 1000)
@@ -71,18 +69,15 @@ async function write(reports, options) {
     //upload points and close connexion
     writeApi.writePoints(points);
 
-    writeApi
-        .close()
-        .then(() => {
-            if (progressBar) progressBar.tick();
-        })
-        .catch((e) => {
-            console.log('Writing to influx failed\n');
-            console.error(e);
-            if (e instanceof HttpError && e.statusCode === 401) {
-                console.log(`The InfluxDB database: ${bucket} doesn't exist.`);
-            }
-        });
+    try {
+        await writeApi.close();
+    } catch (e) {
+        if (e instanceof HttpError && e.statusCode === 401) {
+            console.error(`InfluxDB refused the token for bucket ${options.influxdb_bucket}.`);
+        }
+        throw e;
+    }
+    if (progressBar) progressBar.tick();
 }
 
 module.exports = {

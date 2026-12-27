@@ -1,9 +1,8 @@
 const fs = require('fs');
 const path = require('path');
-const { createProgressBar, scoreToGrade, getEcoIndexGrade } = require('./utils');
+const { createProgressBar, scoreToGrade } = require('./utils');
+const { getEcoIndexGrade } = require('../nr-core/ecoIndex');
 const { computeSynthetic } = require('./synthetic');
-
-const SUBRESULTS_DIRECTORY = path.join(__dirname, '../results');
 
 // Converts a compliance letter grade to a numeric weight for worst-rule sorting.
 function gradeToWeight(grade) {
@@ -56,6 +55,11 @@ function handleWorstRule(bestPracticesTotal, number) {
         .map(([name]) => name);
 }
 
+// Pages whose server could not be tested have no score and must not lower the average.
+function averageOrNull(scores) {
+    return scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+}
+
 async function create_global_report(reports, options, translator) {
     const TIMEOUT = options.timeout || 'No data';
     const MAX_TAB = options.max_tab || 'No data';
@@ -75,12 +79,13 @@ async function create_global_report(reports, options, translator) {
 
     let scoreSum = 0; // running sum, turned into an average below
     let socialScoreSum = 0;
-    let securityScoreSum = 0;
-    let serverScoreSum = 0;
+    const securityScores = [];
+    const serverScores = [];
     let co2Per1MSum = 0;
     let waterPer1MSum = 0;
     let energyPer1MSum = 0;
     let co2PerVisitSum = 0;
+    let co2ScoredGramsSum = 0;
     let waterClPerVisitSum = 0;
     let energyWhPerVisitSum = 0;
     let ecoIndexSum = 0;
@@ -123,14 +128,15 @@ async function create_global_report(reports, options, translator) {
         if (obj.success) {
             scoreSum += obj.sustainabilityScore || 0;
             socialScoreSum += obj.socialScore || 0;
-            securityScoreSum += obj.securityScore || 0;
-            serverScoreSum += obj.serverScore || 0;
+            if (obj.securityScore !== null) securityScores.push(obj.securityScore);
+            if (obj.serverScore !== null) serverScores.push(obj.serverScore);
             co2Per1MSum += obj.co2Per1M || 0;
             waterPer1MSum += obj.waterPer1M || 0;
             energyPer1MSum += obj.energyPer1M || 0;
             const lastPg = obj.pages && obj.pages[obj.pages.length - 1];
             const lastAct = lastPg && lastPg.actions && lastPg.actions[lastPg.actions.length - 1];
             co2PerVisitSum += (lastAct && lastAct.co2PerVisit) || 0;
+            co2ScoredGramsSum += (lastAct && lastAct.co2ScoredGrams) || 0;
             waterClPerVisitSum += (lastAct && lastAct.waterClPerVisit) || 0;
             energyWhPerVisitSum += (lastAct && lastAct.energyWhPerVisit) || 0;
             ecoIndexSum += (lastAct && lastAct.ecoIndex) || 0;
@@ -177,8 +183,8 @@ async function create_global_report(reports, options, translator) {
     const nbSuccessful = reports.length - err.length;
     const averageScore = nbSuccessful > 0 ? Math.round(scoreSum / nbSuccessful) : 0;
     const averageSocialScore = nbSuccessful > 0 ? Math.round(socialScoreSum / nbSuccessful) : 0;
-    const averageSecurityScore = nbSuccessful > 0 ? Math.round(securityScoreSum / nbSuccessful) : 0;
-    const averageServerScore = nbSuccessful > 0 ? Math.round(serverScoreSum / nbSuccessful) : 0;
+    const averageSecurityScore = averageOrNull(securityScores);
+    const averageServerScore = averageOrNull(serverScores);
     const avgCo2Per1M = nbSuccessful > 0 ? Math.round((co2Per1MSum / nbSuccessful) * 10) / 10 : 0;
     const avgWaterPer1M = nbSuccessful > 0 ? Math.round(waterPer1MSum / nbSuccessful) : 0;
     const avgEnergyPer1M = nbSuccessful > 0 ? Math.round(energyPer1MSum / nbSuccessful) : 0;
@@ -202,9 +208,9 @@ async function create_global_report(reports, options, translator) {
         socialScore: averageSocialScore,
         socialGrade: scoreToGrade(averageSocialScore),
         securityScore: averageSecurityScore,
-        securityGrade: scoreToGrade(averageSecurityScore),
+        securityGrade: averageSecurityScore === null ? null : scoreToGrade(averageSecurityScore),
         serverScore: averageServerScore,
-        serverGrade: scoreToGrade(averageServerScore),
+        serverGrade: averageServerScore === null ? null : scoreToGrade(averageServerScore),
         co2Per1M: avgCo2Per1M,
         waterPer1M: avgWaterPer1M,
         energyPer1M: avgEnergyPer1M,
@@ -219,7 +225,7 @@ async function create_global_report(reports, options, translator) {
         ecoIndexWaterPer1M: avgEcoIndexWaterPer1M,
         syntheticConfidence: computeSynthetic(
             { ecoIndex: avgEcoIndex },
-            { value: avgCo2PerVisit, greenHosting: false, gridIntensity: 0 }
+            { scoredGrams: nbSuccessful > 0 ? co2ScoredGramsSum / nbSuccessful : 0, greenHosting: false, gridIntensity: 0 }
         ).confidence,
         co2TransferredKb: nbSuccessful > 0 ? Math.round(transferredKbSum / nbSuccessful) : 0,
         co2CacheWeighted: nbSuccessful > 0 ? Math.round((cacheWeightedSum / nbSuccessful) * 100) / 100 : 0,
@@ -251,7 +257,7 @@ async function create_global_report(reports, options, translator) {
 
     if (progressBar) progressBar.tick();
 
-    const filePath = path.join(SUBRESULTS_DIRECTORY, 'globalReport.json');
+    const filePath = path.join(options.resultsDirectory, 'globalReport.json');
     try {
         fs.writeFileSync(filePath, JSON.stringify(globalSheet_data));
     } catch (error) {

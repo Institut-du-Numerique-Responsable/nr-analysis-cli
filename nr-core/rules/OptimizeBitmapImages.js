@@ -3,37 +3,33 @@ rulesManager.registerRule({
     id: "OptimizeBitmapImages",
     comment: "",
     detailComment: "",
-  
+
     check: function (measures) {
-      let nbImagesToOptimize = 0;
-      let totalMinGains = 0;
-      if (measures.entries) measures.entries.forEach(entry => {
-        if (entry.response) {
-          const imageType = getImageTypeFromResource(entry);
-          if (imageType !== "") {
-            var myImage = new Image();
-            myImage.src = entry.request.url;
-            // needed to access object in the function after
-            myImage.rule = this;
-  
-            myImage.size = entry.response.content.size;
-            myImage.onload = function () {
-  
-              const minGains = getMinOptimisationGainsForImage(this.width * this.height, this.size, imageType);
-              if (minGains > 500) { // exclude small gain 
-                nbImagesToOptimize++;
-                totalMinGains += minGains;
-                this.rule.detailComment += chrome.i18n.getMessage("rule_OptimizeBitmapImages_DetailComment", [this.src + " , " + Math.round(this.size / 1000),this.width + "x" + this.height,String(Math.round(minGains / 1000))]) + "<br>";
-              }
-              if (nbImagesToOptimize > 0) {
-                if (totalMinGains < 50000) this.rule.complianceLevel = 'B';
-                else this.rule.complianceLevel = 'C';
-                this.rule.comment = chrome.i18n.getMessage("rule_OptimizeBitmapImages_Comment", [String(nbImagesToOptimize), String(Math.round(totalMinGains / 1000))]);
-                showEcoRuleOnUI(this.rule);
-              }
-            }
-          }
+        let nbImagesToOptimize = 0;
+        let totalMinGains = 0;
+        const displayed = new Map();
+        for (const img of document.images) {
+            // srcset makes naturalWidth depend on the screen density, so it is not the file's size in pixels.
+            if (img.naturalWidth && !img.srcset && !img.closest('picture')) displayed.set(img.currentSrc, img);
         }
-      });
+        measures.entries.forEach(entry => {
+            const imageType = getImageTypeFromResource(entry);
+            if (imageType === "") return;
+            const url = entry.request.url;
+            const size = entry.response.content.size;
+            const img = displayed.get(url);
+            // shortcut: CSS backgrounds and srcset images have unknown dimensions, only those over 500 KB are reported. Decode the file if that is not enough.
+            const pixels = img ? img.naturalWidth * img.naturalHeight : Infinity;
+            const minGains = getMinOptimisationGainsForImage(pixels, size, imageType);
+            if (minGains <= 500) return; // exclude small gain
+            nbImagesToOptimize++;
+            totalMinGains += minGains;
+            const dimensions = img ? img.naturalWidth + "x" + img.naturalHeight : "";
+            this.detailComment += chrome.i18n.getMessage("rule_OptimizeBitmapImages_DetailComment", [url + " , " + Math.round(size / 1000), dimensions, String(Math.round(minGains / 1000))]) + "<br>";
+        });
+        if (nbImagesToOptimize > 0) {
+            this.complianceLevel = totalMinGains < 50000 ? 'B' : 'C';
+            this.comment = chrome.i18n.getMessage("rule_OptimizeBitmapImages_Comment", [String(nbImagesToOptimize), String(Math.round(totalMinGains / 1000))]);
+        }
     }
-  }, "harReceived");
+}, "harReceived");

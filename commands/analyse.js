@@ -3,7 +3,7 @@ const os = require('os');
 const path = require('path');
 const YAML = require('yaml');
 const puppeteer = require('puppeteer');
-const { createJsonReports, login } = require('../cli-core/analysis.js');
+const { createJsonReports, login, preparePage } = require('../cli-core/analysis.js');
 const { create_global_report } = require('../cli-core/reportGlobal.js');
 const { create_XLSX_report } = require('../cli-core/reportExcel.js');
 const { create_html_report } = require('../cli-core/reportHtml.js');
@@ -47,15 +47,17 @@ function readUrlInputFile(filepath) {
     return parseYamlFile(filepath, 'url_input_file');
 }
 
-async function extractInternalLinks(browser, url, origin) {
+async function extractInternalLinks(browser, url, origin, proxy, headers) {
     const page = await browser.newPage();
     try {
+        await preparePage(page, url, proxy, headers);
         await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
         return await page.evaluate(
             (origin) =>
                 [...document.querySelectorAll('a[href]')]
-                    .map((a) => a.href)
-                    .filter((href) => href.startsWith(origin)),
+                    .filter((a) => a.origin === origin)
+                    // An anchor is the same page, except #/ and #! which are routes
+                    .map((a) => (/#[!/]/.test(a.href) ? a.href : a.href.split('#')[0])),
             origin
         );
     } catch {
@@ -65,10 +67,10 @@ async function extractInternalLinks(browser, url, origin) {
     }
 }
 
-async function crawlUrls(browser, startUrl, maxDepth, maxPages) {
+async function crawlUrls(browser, startUrl, maxDepth, maxPages, proxy, headers) {
     const origin = new URL(startUrl).origin;
     const visited = new Set();
-    const queue = [{ url: startUrl, depth: 0 }];
+    const queue = [{ url: new URL(startUrl).href, depth: 0 }];
     const result = [];
 
     while (queue.length > 0 && result.length < maxPages) {
@@ -78,7 +80,7 @@ async function crawlUrls(browser, startUrl, maxDepth, maxPages) {
         result.push({ url });
 
         if (depth < maxDepth && result.length < maxPages) {
-            const links = await extractInternalLinks(browser, url, origin);
+            const links = await extractInternalLinks(browser, url, origin, proxy, headers);
             for (const link of links) {
                 if (!visited.has(link)) {
                     queue.push({ url: link, depth: depth + 1 });
@@ -89,6 +91,21 @@ async function crawlUrls(browser, startUrl, maxDepth, maxPages) {
 
     console.log(`Crawl terminé : ${result.length} page(s) trouvée(s).`);
     return result;
+}
+
+const ACTIONS_WITHOUT_DATA = ['click', 'scroll'];
+
+// A fake certificate would let an attacker read what we send: login, headers, URL password, typed text.
+function maySendSecrets(options, pages) {
+    if (options.login || options.headers) return true;
+    return pages.some(({ url, actions }) => {
+        try {
+            const { username, password } = new URL(url);
+            return Boolean(username || password) || (actions || []).some(({ type }) => !ACTIONS_WITHOUT_DATA.includes(type));
+        } catch {
+            return true;
+        }
+    });
 }
 
 async function analyse_core(options) {
@@ -109,7 +126,9 @@ async function analyse_core(options) {
             const ext = options.format === 'xlsx' ? 'xlsx' : 'html';
             options.report_output_file = path.join(os.homedir(), 'Downloads', `${datePrefix()}_${slugifyHost(hostname)}.${ext}`);
         }
-        if (!options.format) options.format = 'html';
+        if (!options.format) {
+            options.format = (options.output && getReportFormat(undefined, options.output)) || 'html';
+        }
         pagesInformations = [{ url: options.url }];
     } else {
         const URL_INPUT_FILE = path.resolve(options.url_input_file);
@@ -155,7 +174,7 @@ async function analyse_core(options) {
         args: browserArgs,
         // Keep GPU horsepower in headless mode
         ignoreDefaultArgs: ['--disable-gpu'],
-        ignoreHTTPSErrors: true,
+        acceptInsecureCerts: !maySendSecrets(options, pagesInformations),
     });
 
     translator.setLocale(options.language);
@@ -165,10 +184,10 @@ async function analyse_core(options) {
         if (options.login) {
             const LOGIN_YAML_FILE = path.resolve(options.login);
             const loginInfos = parseYamlFile(LOGIN_YAML_FILE, '--login');
-            await login(browser, loginInfos, options);
+            await login(browser, loginInfos, options, proxy);
         }
         if (options.recursive) {
-            pagesInformations = await crawlUrls(browser, options.url, options.depth, options.max_pages);
+            pagesInformations = await crawlUrls(browser, options.url, options.depth, options.max_pages, proxy, headers);
         }
         reports = await createJsonReports(browser, pagesInformations, options, proxy, headers, translator);
     } finally {
@@ -176,10 +195,12 @@ async function analyse_core(options) {
     }
 
     const reportObj = await create_global_report(reports, { ...options, proxy }, translator);
+    const { errors, nbScenarios } = JSON.parse(fs.readFileSync(reportObj.globalReport.path, 'utf8'));
+    if (errors.length === nbScenarios) process.exitCode = 1; // no page could be audited
     switch (reportFormat) {
         case 'influxdbhtml':
-            await writeToInflux(reports, options);
             await create_html_report(reportObj, options, translator, true);
+            await writeToInflux(reports, options);
             break;
         case 'html':
             await create_html_report(reportObj, options, translator, false);
@@ -228,7 +249,14 @@ function getReportFormat(format, filename) {
 }
 
 function analyse(options) {
-    analyse_core(options).catch((e) => console.error('ERROR : \n', e));
+    analyse_core(options)
+        .catch((e) => {
+            console.error('ERROR : \n', e);
+            process.exitCode = 1;
+        })
+        .finally(() => {
+            if (options.resultsDirectory) fs.rmSync(options.resultsDirectory, { recursive: true, force: true });
+        });
 }
 
 module.exports = analyse;

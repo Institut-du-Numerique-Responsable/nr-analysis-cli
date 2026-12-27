@@ -204,7 +204,7 @@
     "rule_VideoSubtitles_DetailComment": "La vidéo %s n'a pas de sous-titres",
     "rule_ResponsiveImages": "Utiliser des images responsives (srcset)",
     "rule_ResponsiveImages_DetailDescription": "Les images doivent utiliser l'attribut srcset pour servir la taille adaptée à l'écran et réduire le transfert de données.",
-    "rule_ResponsiveImages_Comment": "%s%% des images ont srcset",
+    "rule_ResponsiveImages_Comment": "%s% des images ont srcset",
     "rule_ResponsiveImages_DetailComment": "%s n'a pas de srcset",
     "rule_FontSubsetting": "Sous-ensemble des polices (unicode-range)",
     "rule_FontSubsetting_DetailDescription": "Les déclarations @font-face doivent utiliser unicode-range pour ne charger que les caractères nécessaires.",

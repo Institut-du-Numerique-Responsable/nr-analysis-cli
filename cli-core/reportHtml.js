@@ -56,7 +56,7 @@ async function create_html_report(reportObject, options, translator, grafanaLink
         fileList,
         options.grafana_link,
         translator,
-        options.reportPrefix
+        options.reportPrefix || path.parse(OUTPUT_FILE).name
     );
 
     // Read global report
@@ -65,8 +65,7 @@ async function create_html_report(reportObject, options, translator, grafanaLink
         allReportsVariables,
         co2Total,
         grafanaLinkPresent,
-        translator,
-        options.reportPrefix
+        translator
     );
 
     // write global report
@@ -95,10 +94,14 @@ function readAllReports(fileList, grafanaLink, translator, reportPrefix) {
         const hostname = report_data.pageInformations.url.split('/')[2];
         const scenarioName = report_data.pageInformations.name || report_data.pageInformations.url;
         const scenarioNameHtml = escapeHtml(scenarioName);
-        const prefix = reportPrefix ? `${reportPrefix}_` : '';
-        const pageFilename = report_data.pageInformations.name
-            ? `${prefix}${removeForbiddenCharacters(report_data.pageInformations.name)}.html`
-            : `${prefix}${report_data.index}.html`;
+        // The index keeps two scenarios with the same name apart.
+        const pageFilename = `${[
+            reportPrefix,
+            report_data.index,
+            removeForbiddenCharacters(report_data.pageInformations.name || ''),
+        ]
+            .filter((part) => part !== '')
+            .join('_')}.html`;
 
         if (report_data.success) {
             let pages = [];
@@ -243,12 +246,12 @@ function readAllReports(fileList, grafanaLink, translator, reportPrefix) {
                 sustainabilityScore: report_data.sustainabilityScore || 0,
                 socialScore: report_data.socialScore || 0,
                 socialGrade: report_data.socialGrade || 'G',
-                securityScore: report_data.securityScore || 0,
-                securityGrade: report_data.securityGrade || 'G',
+                securityScore: report_data.securityScore ?? '—',
+                securityGrade: report_data.securityGrade || 'NT',
                 securitySummary: report_data.securitySummary || { pass: 0, warn: 0, fail: 0, total: 0 },
                 securityChecks,
-                serverScore: report_data.serverScore || 0,
-                serverGrade: report_data.serverGrade || 'G',
+                serverScore: report_data.serverScore ?? '—',
+                serverGrade: report_data.serverGrade || 'NT',
                 serverSummary: report_data.serverSummary || { pass: 0, warn: 0, fail: 0, total: 0 },
                 serverChecks,
                 co2PerVisit: lastPage.co2PerVisit || 0,
@@ -326,7 +329,7 @@ function readAllReports(fileList, grafanaLink, translator, reportPrefix) {
  * @param {*} grafanaLinkPresent
  * @returns
  */
-function readGlobalReport(path, allReportsVariables, co2Total, grafanaLinkPresent, translator, reportPrefix) {
+function readGlobalReport(path, allReportsVariables, co2Total, grafanaLinkPresent, translator) {
     const globalReport_data = JSON.parse(fs.readFileSync(path).toString());
     const filenameByNb = new Map();
     allReportsVariables.forEach((v, idx) => {
@@ -351,10 +354,10 @@ function readGlobalReport(path, allReportsVariables, co2Total, grafanaLinkPresen
         avgEnvGrade: globalReport_data.grade || 'G',
         avgSocialScore: globalReport_data.socialScore || 0,
         avgSocialGrade: globalReport_data.socialGrade || 'G',
-        avgSecurityScore: globalReport_data.securityScore || 0,
-        avgSecurityGrade: globalReport_data.securityGrade || 'G',
-        avgServerScore: globalReport_data.serverScore || 0,
-        avgServerGrade: globalReport_data.serverGrade || 'G',
+        avgSecurityScore: globalReport_data.securityScore ?? '—',
+        avgSecurityGrade: globalReport_data.securityGrade || 'NT',
+        avgServerScore: globalReport_data.serverScore ?? '—',
+        avgServerGrade: globalReport_data.serverGrade || 'NT',
         bestEnvPages: enrichRanking(globalReport_data.bestEnvPages),
         worstEnvPages: enrichRanking(globalReport_data.worstEnvPages),
         bestSocialPages: enrichRanking(globalReport_data.bestSocialPages),

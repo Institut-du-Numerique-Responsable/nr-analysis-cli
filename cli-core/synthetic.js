@@ -2,6 +2,7 @@
 // The two are complementary, not interchangeable:
 //   - EcoIndex penalizes DOM nodes, HTTP requests, payload (independent of grid mix).
 //   - SWDM v4 weights transferred bytes via grid intensity + hosting + cache ratio.
+//     The fixed per-visit overhead is left out: no page could avoid it.
 // Refs: https://www.ecoindex.fr/comment-ca-marche/ · https://sustainablewebdesign.org/estimating-digital-emissions/
 
 const SWD_REFERENCE_GRAMS = 1.0;   // 2024 web average per visit (SWDM v4)
@@ -55,7 +56,7 @@ function buildRationale(ecoNorm, swdNorm, confidence, ctx) {
 
 function computeSynthetic(ecoIndexResult, co2Result, weights = DEFAULT_WEIGHTS) {
     const ecoNorm = ecoIndexResult.ecoIndex || 0;
-    const swdNorm = normalizeSwd(co2Result.value);
+    const swdNorm = normalizeSwd(co2Result.scoredGrams);
     const score = Math.round(weights.ecoindex * ecoNorm + weights.co2js * swdNorm);
     const gap = Math.abs(ecoNorm - swdNorm);
     const confidence = gap < 15 ? 'high' : gap < 30 ? 'medium' : 'low';
@@ -109,4 +110,4 @@ function buildRecommendations(action, ecoIndexResult, co2Result, synthetic) {
     return recs;
 }
 
-module.exports = { computeSynthetic, buildRecommendations, scoreToGrade };
+module.exports = { computeSynthetic, buildRecommendations };

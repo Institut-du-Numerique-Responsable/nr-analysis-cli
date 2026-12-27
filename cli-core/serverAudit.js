@@ -12,7 +12,8 @@ const { URL } = require('url');
 
 const TIMEOUT_MS = 8000;
 
-async function auditServer(rawUrl) {
+// `session` (request headers, cookies set at login) only goes to the audited page, never to the plain HTTP probe.
+async function auditServer(rawUrl, session = {}) {
     const url = new URL(rawUrl);
     const host = url.hostname;
     const port = url.port ? parseInt(url.port, 10) : (url.protocol === 'https:' ? 443 : 80);
@@ -21,13 +22,15 @@ async function auditServer(rawUrl) {
     const [dnsInfo, tlsInfo, getRes, plainRes, securityTxt, dnssecInfo] = await Promise.all([
         probeDns(host),
         isHttps ? probeTls(host, port) : Promise.resolve(null),
-        probeRequest(rawUrl, { method: 'GET', acceptEncoding: 'br, zstd, gzip, deflate' }),
-        isHttps ? probeRequest(`http://${host}${url.pathname}${url.search}`, { method: 'GET' }) : Promise.resolve(null),
+        probeRequest(rawUrl, { method: 'GET', acceptEncoding: 'br, zstd, gzip, deflate', headers: session.headers }),
+        isHttps ? probeRequest(`http://${host}${url.pathname}`, { method: 'GET' }) : Promise.resolve(null),
         probeRequest(`${url.protocol}//${host}/.well-known/security.txt`, { method: 'GET' }).catch(() => null),
         probeDnssec(host),
     ]);
 
-    const headers = (getRes && getRes.headers) || {};
+    // No answer: the site was not tested, which is not the same as missing headers.
+    if (!getRes) return null;
+    const headers = getRes.headers;
 
     const security = {
         Tls: checkTlsVersion(tlsInfo, isHttps),
@@ -37,7 +40,7 @@ async function auditServer(rawUrl) {
         XFrameOptions: checkXfo(headers),
         ReferrerPolicy: checkReferrerPolicy(headers),
         PermissionsPolicy: checkPermissionsPolicy(headers),
-        CookieFlags: checkCookieFlags(headers),
+        CookieFlags: checkCookieFlags({ 'set-cookie': [...(session.setCookies || []), ...(headers['set-cookie'] || [])] }),
         ServerLeak: checkServerLeak(headers),
         SecurityTxt: checkSecurityTxt(securityTxt),
         HttpToHttpsRedirect: checkHttpRedirect(plainRes, isHttps),
@@ -56,7 +59,7 @@ async function auditServer(rawUrl) {
         Cdn: checkCdn(headers),
     };
 
-    return { security, server, raw: { dnsInfo, tlsInfo, headers, statusCode: getRes && getRes.statusCode } };
+    return { security, server, raw: { dnsInfo, tlsInfo, headers, statusCode: getRes.statusCode } };
 }
 
 async function probeDns(host) {
@@ -88,14 +91,13 @@ function probeTls(host, port) {
 }
 
 async function probeDnssec(host) {
-    // Heuristic: a DNSSEC-signed zone returns the AD (authenticated data) flag from a validating resolver.
-    // Node's dns module doesn't expose AD; we check for DNSKEY/DS records as a proxy via Cloudflare DoH.
+    // A validating resolver sets the AD (authenticated data) flag when the whole chain is signed.
+    // Node's dns module doesn't expose AD, so ask Cloudflare DoH.
     try {
-        const lookupHost = host.split('.').slice(-2).join('.');
-        const res = await fetchDoh(`https://1.1.1.1/dns-query?name=${encodeURIComponent(lookupHost)}&type=DNSKEY`, 'application/dns-json');
+        const res = await fetchDoh(`https://1.1.1.1/dns-query?name=${encodeURIComponent(host)}&type=A`, 'application/dns-json');
         if (!res) return { signed: null };
         const json = JSON.parse(res);
-        return { signed: Array.isArray(json.Answer) && json.Answer.length > 0, ad: json.AD === true };
+        return { signed: json.Status === 0 ? json.AD === true : null };
     } catch {
         return { signed: null };
     }
@@ -132,12 +134,14 @@ function probeRequest(rawUrl, options = {}) {
                 port: url.port || (url.protocol === 'https:' ? 443 : 80),
                 path: url.pathname + url.search,
                 headers: {
+                    ...options.headers,
                     'Accept-Encoding': options.acceptEncoding || 'identity',
                     'User-Agent': 'nr-analysis-cli server audit',
                     Accept: '*/*',
                 },
                 timeout: TIMEOUT_MS,
-                rejectUnauthorized: false,
+                // Accept any certificate, unless the request carries the session
+                rejectUnauthorized: Object.keys(options.headers || {}).length > 0,
             },
             (res) => {
                 let total = 0;
@@ -317,7 +321,7 @@ function checkOcspStapling(t, isHttps) {
 
 function checkDnssec(d) {
     if (!d || d.signed === null) return warnL('DNSSEC non testable');
-    if (d.signed) return passL('zone signee (DNSKEY)');
+    if (d.signed) return passL('zone signee (validee par le resolveur)');
     return warnL('zone non signee DNSSEC');
 }
 
