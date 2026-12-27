@@ -71,7 +71,8 @@ function hideSecrets(message, url) {
     } catch {
         // keep the placeholder
     }
-    return message.replaceAll(url, safe).replaceAll(normalized, safe);
+    // Functions, because replaceAll gives $& a special meaning in a string
+    return message.replaceAll(url, () => safe).replaceAll(normalized, () => safe);
 }
 
 // Chrome repeats the `user:password@` of a page in the URL of its links and images: remove it from all the results.
@@ -80,7 +81,7 @@ function serializeWithoutCredentials(results) {
     try {
         url = new URL(results.url);
     } catch {
-        const safe = String(results.url).replace(/^[^?#]*@/, '');
+        const safe = String(results.url).replace(/^(\w+:\/\/)?.*@/s, '$1');
         return JSON.stringify({ ...results, url: safe, pageInformations: { ...results.pageInformations, url: safe } });
     }
     if (!url.username && !url.password) return JSON.stringify(results);

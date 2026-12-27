@@ -108,6 +108,15 @@ function maySendSecrets(options, pages) {
     });
 }
 
+// Node's own error would print the URL, and the password in it
+function parseUrl(url) {
+    try {
+        return new URL(url);
+    } catch {
+        throw 'Invalid URL. Encode the special characters of a password: # becomes %23, / becomes %2F.';
+    }
+}
+
 async function analyse_core(options) {
     // Resolve output file (--output overrides the positional argument)
     if (options.output) {
@@ -121,8 +130,9 @@ async function analyse_core(options) {
     // Determine the list of pages to analyse
     let pagesInformations;
     if (options.url) {
+        const startUrl = parseUrl(options.url);
         if (!options.output) {
-            const hostname = new URL(options.url).hostname.replace(/^www\./, '');
+            const hostname = startUrl.hostname.replace(/^www\./, '');
             const ext = options.format === 'xlsx' ? 'xlsx' : 'html';
             options.report_output_file = path.join(os.homedir(), 'Downloads', `${datePrefix()}_${slugifyHost(hostname)}.${ext}`);
         }
@@ -139,7 +149,7 @@ async function analyse_core(options) {
             const repoRoot = path.resolve(__dirname, '..');
             const dir = path.join(repoRoot, 'resultat');
             if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-            const firstHost = new URL(pagesInformations[0].url).hostname.replace(/^www\./, '');
+            const firstHost = parseUrl(pagesInformations[0].url).hostname.replace(/^www\./, '');
             const prefix = `${datePrefix()}_${slugifyHost(firstHost)}`;
             options.reportPrefix = prefix;
             options.report_output_file = path.join(dir, listReportFileName(prefix, options.format));

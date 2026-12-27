@@ -347,6 +347,31 @@ test('messages and reports never show the password of a URL', async (t) => {
     assert.equal(JSON.parse(content).pageInformations.url, `http://127.0.0.1:${site.address().port}/page`);
 });
 
+test('an unreadable URL or a $& in the path does not reveal the password', async (t) => {
+    const dir = tempDir(t);
+    const env = process.env.CHROME_BIN && { PUPPETEER_EXECUTABLE_PATH: process.env.CHROME_BIN };
+    const list = (name, url) => {
+        fs.writeFileSync(path.join(dir, `${name}.yml`), JSON.stringify([{ url }]));
+        return nr(['analyse', path.join(dir, `${name}.yml`), path.join(dir, `${name}.html`), '--retry', '0', '--ci'], env);
+    };
+    // The # is not encoded, so what follows is no longer read as a password
+    const unreadable = 'https://bob:hun#ter2@127.0.0.1:1/page';
+    fs.writeFileSync(path.join(dir, 'urls.txt'), `${unreadable}\n`);
+    const runs = await Promise.all([
+        list('unreadable', unreadable),
+        list('pattern', 'http://bob:hunter2@127.0.0.1:1/$&/page'),
+        nr(['analyse', '--url', unreadable, '--ci'], env),
+        nr(['analyse', path.join(dir, 'urls.txt'), '--ci'], env),
+    ]);
+    for (const { code, output } of runs) {
+        assert.equal(code, 1, output);
+        assert.doesNotMatch(output, /ter2/);
+    }
+    const reports = fs.readdirSync(dir).filter((file) => file.endsWith('.html'));
+    assert.ok(reports.length >= 2, runs.map(({ output }) => output).join());
+    for (const file of reports) assert.doesNotMatch(fs.readFileSync(path.join(dir, file), 'utf8'), /ter2/, file);
+});
+
 test('parseSitemap writes the URL list', async (t) => {
     const dir = tempDir(t);
     const site = await listen((req, res) => res.writeHead(200, { 'content-type': 'application/xml' }).end(
