@@ -418,7 +418,7 @@ Simulates typing text into a form field.
 | `element` | string | Yes      | CSS selector of the input field  |
 | `content` | string | Yes      | Text to type                     |
 
-With this action, or with a password in the URL, the tool requires a valid HTTPS certificate.
+With the `text`, `select` and `press` actions, or with a password in the URL, the tool requires a valid HTTPS certificate.
 
 ```yaml
 - name: 'Contact form'

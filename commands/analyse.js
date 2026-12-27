@@ -93,16 +93,19 @@ async function crawlUrls(browser, startUrl, maxDepth, maxPages, proxy, headers) 
     return result;
 }
 
+const ACTIONS_WITHOUT_DATA = ['click', 'scroll'];
+
 // A fake certificate would let an attacker read what we send: login, headers, URL password, typed text.
-function sendsSecrets(options, pages) {
-    return Boolean(
-        options.login ||
-            options.headers ||
-            pages.some(
-                ({ url, actions }) =>
-                    /^https?:\/\/[^/?#]*@/i.test(url) || (actions || []).some(({ type }) => type === 'text')
-            )
-    );
+function maySendSecrets(options, pages) {
+    if (options.login || options.headers) return true;
+    return pages.some(({ url, actions }) => {
+        try {
+            const { username, password } = new URL(url);
+            return Boolean(username || password) || (actions || []).some(({ type }) => !ACTIONS_WITHOUT_DATA.includes(type));
+        } catch {
+            return true;
+        }
+    });
 }
 
 async function analyse_core(options) {
@@ -171,7 +174,7 @@ async function analyse_core(options) {
         args: browserArgs,
         // Keep GPU horsepower in headless mode
         ignoreDefaultArgs: ['--disable-gpu'],
-        acceptInsecureCerts: !sendsSecrets(options, pagesInformations),
+        acceptInsecureCerts: !maySendSecrets(options, pagesInformations),
     });
 
     translator.setLocale(options.language);

@@ -257,7 +257,8 @@ test('an invalid certificate never receives secrets', async (t) => {
             process.env.CHROME_BIN && { PUPPETEER_EXECUTABLE_PATH: process.env.CHROME_BIN });
     };
     const others = await Promise.all([
-        auditList('userinfo', { url: url.replace('//', '//bob:secret@') }),
+        auditList('userinfo', { url: url.replace('//', '/bob:secret@') }),
+        auditList('pressed', { url, actions: [{ name: 'Key', type: 'press', key: 'A' }] }),
         auditList('typed', { url, actions: [{ name: 'Password', type: 'text', element: 'h1', content: 'secret' }] }),
     ]);
     for (const { code, output } of others) {
