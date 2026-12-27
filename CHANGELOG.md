@@ -7,9 +7,9 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ### Attention
 
-- Les notes environnement et de synthèse augmentent pour la plupart des pages,
-  car deux erreurs de calcul les tiraient vers le bas. Ne les comparez pas à
-  celles des versions 1.1.1 et antérieures.
+- Vos notes environnement et de synthèse vont monter sur la plupart des pages :
+  nous avons corrigé deux erreurs de calcul. Ne les comparez pas à celles des
+  versions 1.1.1 et antérieures.
 - Les pages de détail changent de nom : `<rapport>_<n>.html`, ou
   `<rapport>_<n>_<nom>.html` pour un scénario nommé.
 
@@ -18,7 +18,10 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 - `--headers` envoie les en-têtes au seul site audité. Les domaines tiers
   recevaient aussi les jetons d'accès.
 - Un site audité qui demande un mot de passe ne reçoit plus celui du proxy.
-- Mise à jour des dépendances vulnérables qui ont un correctif compatible.
+- L'audit tourne dans un contexte isolé. Les scripts de la page ne peuvent ni
+  lire ses données ni fausser ses résultats.
+- Nous avons mis à jour les dépendances vulnérables qui ont un correctif
+  compatible.
 
 ### Corrigé
 
@@ -27,7 +30,8 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 - `MinifiedJs`, `MinifiedCss`, `OptimizeSvg` et `FontSubsetting` lisent les
   fichiers externes.
 - `JsValidate` compte les erreurs JavaScript que Chrome signale.
-- `OptimizeBitmapImages` rend son résultat avant la fin de l'analyse.
+- `OptimizeBitmapImages` figure dans le rapport. Son résultat arrivait après la
+  fin de l'analyse.
 - Le score de synthèse exclut le forfait fixe de 1,5 g de CO₂.
 - L'audit serveur porte sur l'URL finale, après redirection. Il utilise la
   session de `--login` et les en-têtes de `--headers`.
@@ -35,14 +39,16 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
   testé).
 - DNSSEC : l'outil vérifie le nom audité, y compris sous `.co.uk` ou `.gouv.fr`.
 - Le crawl ignore les ancres et s'authentifie auprès du proxy.
-- `--wait_until` prend effet. L'outil ignorait sa valeur.
+- L'outil applique `--wait_until`. Il ignorait sa valeur.
 - `--mobile` simule une connexion mobile.
 - L'outil signale une erreur quand le proxy refuse le mot de passe. Il auditait
   la page d'erreur de Chrome.
-- L'outil accepte les certificats auto-signés.
-- Deux audits ne s'écrasent plus, même lancés en parallèle.
+- L'outil accepte les certificats auto-signés, sauf avec `--login` ou
+  `--headers` : un faux certificat exposerait vos secrets.
+- Vous pouvez lancer deux audits en parallèle. Chacun garde ses fichiers
+  temporaires dans son propre dossier.
 - Les exports InfluxDB et la commande `parseSitemap` fonctionnent de nouveau.
-  Le champ InfluxDB `url` contient l'adresse de la page, et non plus son nom.
+  Le champ InfluxDB `url` contient l'adresse de la page. Il contenait son nom.
 - Le rapport Excel accepte les noms d'étape longs ou avec `/`, et indique le
   nombre de pages.
 - `--url` avec `--output rapport.xlsx` produit un fichier Excel sans `--format`.
@@ -51,8 +57,8 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ### Supprimé
 
-- Six dépendances inutiles et le script `npm start`, qui visait un fichier
-  absent.
+- Six dépendances sans usage direct et le script `npm start`, qui visait un
+  fichier absent.
 
 ## [1.1.1] - 2026-11-11
 

@@ -205,7 +205,7 @@ The fastest way to analyze a website:
 nr analyse --url https://www.example.com
 ```
 
-The HTML report is automatically saved to `~/Downloads/<date>_<host>.html`, with a detail page `<date>_<host>_0.html`.
+The tool saves the HTML report to `~/Downloads/<date>_<host>.html`, with a detail page `<date>_<host>_0.html`.
 
 Useful options with `--url`:
 
@@ -464,10 +464,10 @@ nr analyse [url_input_file] [report_output_file] [options]
 | `--output`            | `-o`  | Report output path (used with `--url`)                                    |           |
 | `--format`            | `-f`  | Report format: `xlsx`, `html`, `influxdb`, `influxdbhtml`                 |           |
 | `--device`            | `-d`  | Device to emulate                                                         | `desktop` |
-| `--headers`           | `-h`  | Path to a YAML file with HTTP headers, sent to the audited site only (with or without `www`) |           |
+| `--headers`           | `-h`  | Path to a YAML file with HTTP headers, sent to the audited site only (with or without `www`). Requires a valid HTTPS certificate |           |
 | `--headless`          |       | Browser headless mode (`true`/`false`)                                    | `true`    |
 | `--language`          |       | Report language (`fr`, `en`)                                              | `fr`      |
-| `--login`             | `-l`  | Path to a YAML login configuration file                                   |           |
+| `--login`             | `-l`  | Path to a YAML login configuration file. Requires a valid HTTPS certificate                                   |           |
 | `--max_tab`           |       | Number of URLs analyzed in parallel                                       | `40`      |
 | `--mobile`            |       | Simulates a mobile connection (Puppeteer's "Slow 4G" profile)             | `false`   |
 | `--proxy`             | `-p`  | Path to a YAML proxy configuration file. The security and server axes then show `NT` (not tested) |           |

@@ -205,7 +205,7 @@ La manière la plus rapide d'analyser un site :
 nr analyse --url https://www.example.com
 ```
 
-Le rapport HTML est automatiquement enregistré dans `~/Downloads/<date>_<host>.html`, avec une page de détail `<date>_<host>_0.html`.
+L'outil enregistre le rapport HTML dans `~/Downloads/<date>_<host>.html`, avec une page de détail `<date>_<host>_0.html`.
 
 Options utiles en mode `--url` :
 
@@ -464,10 +464,10 @@ nr analyse [url_input_file] [report_output_file] [options]
 | `--output`            | `-o`  | Chemin du rapport (utilisé avec `--url`)                                  |           |
 | `--format`            | `-f`  | Format du rapport : `xlsx`, `html`, `influxdb`, `influxdbhtml`            |           |
 | `--device`            | `-d`  | Terminal à émuler                                                         | `desktop` |
-| `--headers`           | `-h`  | Chemin vers un fichier YAML de headers HTTP, envoyés au seul site audité (avec ou sans `www`) |           |
+| `--headers`           | `-h`  | Chemin vers un fichier YAML de headers HTTP, envoyés au seul site audité (avec ou sans `www`). Certificat HTTPS valide exigé |           |
 | `--headless`          |       | Mode headless du navigateur (`true`/`false`)                              | `true`    |
 | `--language`          |       | Langue du rapport (`fr`, `en`)                                            | `fr`      |
-| `--login`             | `-l`  | Chemin vers un fichier YAML de configuration de login                     |           |
+| `--login`             | `-l`  | Chemin vers un fichier YAML de configuration de login. Certificat HTTPS valide exigé                     |           |
 | `--max_tab`           |       | Nombre d'URL analysées en parallèle                                       | `40`      |
 | `--mobile`            |       | Simule une connexion mobile (profil « Slow 4G » de Puppeteer)             | `false`   |
 | `--proxy`             | `-p`  | Chemin vers un fichier YAML de configuration du proxy. Les axes sécurité et serveur affichent alors `NT` (non testé) |           |
@@ -815,7 +815,7 @@ L'axe environnement produit aussi un score par catégorie WSG (`Web Development`
 Le score de synthèse croise deux modèles complémentaires. L'EcoIndex pénalise la
 complexité de la page sans regarder le mix électrique. SWDM v4 pondère les
 octets transférés par l'intensité carbone du réseau, l'hébergement et le taux de
-cache, sans le forfait fixe de `--methodology negaoctet`. Barème de grade propre à ce score, plus sévère que celui des axes :
+cache, sans le forfait fixe de `--methodology negaoctet`. Ce score a son propre barème de grade, plus sévère que celui des axes :
 
 | Score | 75+ | 65+ | 50+ | 35+ | 20+ | 5+ | < 5 |
 | ----- | --- | --- | --- | --- | -- | --- | --- |

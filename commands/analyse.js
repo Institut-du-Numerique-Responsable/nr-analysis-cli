@@ -159,7 +159,8 @@ async function analyse_core(options) {
         args: browserArgs,
         // Keep GPU horsepower in headless mode
         ignoreDefaultArgs: ['--disable-gpu'],
-        acceptInsecureCerts: true,
+        // A fake certificate would let an attacker read the password or the headers
+        acceptInsecureCerts: !options.login && !options.headers,
     });
 
     translator.setLocale(options.language);

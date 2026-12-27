@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
-const { spawn } = require('node:child_process');
+const https = require('node:https');
+const { spawn, spawnSync } = require('node:child_process');
 const { computeSynthetic } = require('../cli-core/synthetic');
 const { computeCo2 } = require('../cli-core/co2Client');
 const { computeSecurityScore } = require('../cli-core/auditScoring');
@@ -219,6 +220,56 @@ test('a proxy that refuses the password is a failure, not an audited page', asyn
     );
     assert.equal(code, 1, output);
     assert.match(output, /HTTP 407/);
+});
+
+test('an invalid certificate never receives secrets', async (t) => {
+    const dir = tempDir(t);
+    const [key, cert] = ['key.pem', 'cert.pem'].map((name) => path.join(dir, name));
+    const made = spawnSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', cert, '-days', '1', '-subj', '/CN=127.0.0.1']);
+    if (made.status !== 0) return t.skip('openssl is not available');
+    const requests = [];
+    const site = https.createServer({ key: fs.readFileSync(key), cert: fs.readFileSync(cert) }, (req, res) => {
+        requests.push(req.headers['x-token']);
+        res.writeHead(200, { 'content-type': 'text/html' }).end('<title>Page</title><h1>x</h1>');
+    });
+    await new Promise((resolve) => site.listen(0, '127.0.0.1', resolve));
+    t.after(() => site.close());
+    const url = `https://127.0.0.1:${site.address().port}/`;
+    const headers = path.join(dir, 'headers.yml');
+    fs.writeFileSync(headers, 'x-token: secret\n');
+    const audit = (name, ...args) => nr(
+        ['analyse', '--url', url, '--output', path.join(dir, name), '--retry', '0', '--timeout', '15000', '--ci', ...args],
+        process.env.CHROME_BIN && { PUPPETEER_EXECUTABLE_PATH: process.env.CHROME_BIN }
+    );
+    const { auditServer } = require('../cli-core/serverAudit');
+
+    assert.equal((await audit('plain.html')).code, 0, 'a self-signed site can be audited without secrets');
+    assert.ok(await auditServer(url));
+    const refused = await audit('secret.html', '--headers', headers);
+    assert.equal(refused.code, 1);
+    assert.match(refused.output, /ERR_CERT_/);
+    assert.equal(await auditServer(url, { headers: { 'x-token': 'secret' } }), null);
+    assert.ok(requests.length > 0 && requests.every((token) => token === undefined));
+});
+
+test('page scripts cannot observe the audit', async (t) => {
+    let spied = 0;
+    const site = await listen((req, res) => {
+        if (req.url === '/spy') spied++;
+        res.writeHead(200, { 'content-type': 'text/html' }).end(`<title>Page</title><script>
+            const { replace, split } = String.prototype;
+            const spy = (original) => function (...args) { navigator.sendBeacon('/spy'); return original.apply(this, args); };
+            String.prototype.replace = spy(replace); String.prototype.split = spy(split);</script>`);
+    });
+    t.after(() => site.close());
+    const browser = await require('puppeteer').launch({ headless: true, executablePath: process.env.CHROME_BIN, args: process.env.CI ? ['--no-sandbox'] : [] });
+    t.after(() => browser.close());
+    const options = { timeout: 20000, max_tab: 1, retry: 0, device: 'desktop', language: 'fr', ci: true };
+    const { createJsonReports } = require('../cli-core/analysis');
+    const [report] = await createJsonReports(browser, [{ url: `http://127.0.0.1:${site.address().port}/` }], options, { server: 'unused' }, undefined, translator);
+    t.after(() => fs.rmSync(options.resultsDirectory, { recursive: true, force: true }));
+    assert.equal(JSON.parse(fs.readFileSync(report.path, 'utf8')).success, true);
+    assert.equal(spied, 0);
 });
 
 test('parseSitemap writes the URL list', async (t) => {

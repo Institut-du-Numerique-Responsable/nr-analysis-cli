@@ -308,7 +308,9 @@ async function doAnalysis(page, pptrHar, name, translator, jsErrors = []) {
     const resources = await readResources(client, frameTree);
     await client.detach();
 
-    await injectChromeObjectInPage(page, translator);
+    // Page scripts cannot read or alter what runs in Puppeteer's isolated world
+    const realm = page.mainFrame().isolatedRealm();
+    await injectChromeObject(realm, translator);
 
     // DevTools evaluation runs the trusted audit without disabling the page's CSP.
     // A fresh function scope also allows repeated audits on the same document.
@@ -321,7 +323,7 @@ async function doAnalysis(page, pptrHar, name, translator, jsErrors = []) {
             return launchAnalyse();
         `);
     }
-    const result = await page.evaluate(runBrowserAudit, harObj.log, resources, jsErrors);
+    const result = await realm.evaluate(runBrowserAudit, harObj.log, resources, jsErrors);
     if (name) {
         result.name = name;
     }
@@ -329,9 +331,9 @@ async function doAnalysis(page, pptrHar, name, translator, jsErrors = []) {
     return result;
 }
 
-async function injectChromeObjectInPage(page, translator) {
+async function injectChromeObject(realm, translator) {
     // Replace chrome.i18n.getMessage by a custom implementation using the translator catalog
-    await page.evaluate(
+    await realm.evaluate(
         (language_array) =>
             (chrome = {
                 i18n: {

@@ -140,7 +140,8 @@ function probeRequest(rawUrl, options = {}) {
                     Accept: '*/*',
                 },
                 timeout: TIMEOUT_MS,
-                rejectUnauthorized: false,
+                // Accept any certificate, unless the request carries the session
+                rejectUnauthorized: Object.keys(options.headers || {}).length > 0,
             },
             (res) => {
                 let total = 0;
