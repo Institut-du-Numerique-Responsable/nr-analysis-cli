@@ -1,6 +1,6 @@
 {
     "name": "numerique-responsable-cli",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "description": "CLI d'audit d'écoconception, d'accessibilité et de sécurité de pages web, aligné sur le RGESN / Eco-design, accessibility and security audit CLI for web pages",
     "keywords": [
         "ecoconception",
