@@ -34,6 +34,16 @@ test('the English report translates every French text', (t) => {
     assert.deepEqual(Object.keys(DESCRIPTIONS_EN), Object.keys(DESCRIPTIONS));
 });
 
+test('both catalogs hold every label of the HTML and Excel reports', () => {
+    const labels = [...`${read('template/global.html')}${read('template/page.html')}`.matchAll(/labels\.(\w+)/g)].map(([, key]) => key);
+    for (const [, key] of read('reportExcel.js').matchAll(/translate\('(\w+)'\)/g)) labels.push(key);
+    assert.ok(labels.length > 60);
+    for (const language of ['fr', 'en']) {
+        const catalog = require(`../locales/${language}.json`);
+        assert.deepEqual(labels.filter((key) => key !== 'header' && !catalog[key]), [], language);
+    }
+});
+
 test('the synthesis keeps its numbers once translated', (t) => {
     const { computeSynthetic } = require('../cli-core/synthetic');
     translator.setLocale('en');

@@ -212,6 +212,8 @@
     "rule_FontSubsetting_DetailComment": "Stylesheet %s has @font-face without unicode-range",
     "rule_GreenHosting": "Green energy hosting",
     "rule_GreenHosting_DetailDescription": "The analysed domain's hosting provider should be listed as using renewable energy in the Green Web Foundation database.",
+    "co2PerVisit": "CO₂ per visit (g)",
+    "sustainabilityScore": "Environmental score",
     "rule_Co2PerVisit": "CO2 per visit",
     "rule_Co2PerVisit_DetailDescription": "The grade covers transferred-byte emissions (SWDM v4): A ≤ 0.3 g, B ≤ 0.8 g. The displayed total retains the fixed overhead in enriched mode, which is excluded from grading.",
     "envScore": "Environmental score",
