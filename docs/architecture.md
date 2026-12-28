@@ -1,9 +1,9 @@
-[English version](./architecture.en.md) · [Retour au README](../README.md)
+[English version](./architecture.en.md) · [Retour au README](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/README.md)
 
 # Architecture et guide du contributeur
 
 Ce document décrit comment le projet est organisé et comment y ajouter du code.
-Il complète [CONTRIBUTING.md](../CONTRIBUTING.md), qui traite du DCO et du
+Il complète [CONTRIBUTING.md](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/CONTRIBUTING.md), qui traite du DCO et du
 processus de pull request.
 
 ## 1. Deux moitiés de code, deux environnements
@@ -48,7 +48,7 @@ nr analyse --url https://exemple.fr
        ├─ ouvre un onglet, applique --device, --headers, --proxy
        ├─ désactive cache et service worker (sinon le poids transféré est faussé)
        ├─ joue les actions du scénario YAML (click, text, scroll, select, press)
-       ├─ capture le HAR (puppeteer-har) et l'arbre de ressources (CDP)
+       ├─ capture le HAR (événements CDP, `chrome-har`) et l'arbre de ressources (CDP)
        ├─ injecte un faux objet `chrome.i18n` alimenté par le catalogue de traduction
        ├─ injecte dist/nrBundle.js, appelle launchAnalyse(), retire le script
        ├─ interroge les services externes : co2Client.js, geoLookup.js
@@ -91,8 +91,9 @@ et `influxdbhtml` (`getReportFormat` dans `commands/analyse.js`).
 | `co2Client.js` | `checkGreenHosting`, `computeCo2`, `computeEcoIndexImpact`, adossés à `@tgwf/co2` |
 | `geoLookup.js` | `detectDatacenterCountry` par en-têtes CDN et géolocalisation IP, tables ISO2 vers ISO3 et IATA vers ISO3 |
 | `serverAudit.js` | `auditServer`, `SEVERITY`, `getSeverity` : TLS, en-têtes de sécurité, DNS |
-| `checkDescriptions.js` | `DESCRIPTIONS` : libellés des contrôles serveur et accessibilité |
-| `translator.js` | `translator`, adossé à `locales/fr.json` et `locales/en.json` |
+| `imageSize.js` | `imageSize` : dimensions d'un PNG, GIF, BMP ou JPEG, lues dans l'en-tête du fichier |
+| `checkDescriptions.js` | `describe(id, language)` : libellés des contrôles serveur et accessibilité, en français et en anglais |
+| `translator.js` | `translator`, adossé à `locales/fr.json` et `locales/en.json`. `translateText` traduit les textes écrits en français dans le code avec `locales/reportTexts.en.json` |
 | `utils.js` | barre de progression et utilitaires Node |
 
 ### `nr-core/` : code injecté dans la page
@@ -185,6 +186,23 @@ Les contrôles d'accessibilité s'exécutent dans la page, dans
 par `CHECK_WEIGHTS` dans `cli-core/socialScoring.js` et nécessitent, eux aussi,
 un `npm run build`.
 
+### Traduire les textes d'un contrôle
+
+`serverAudit.js`, `synthetic.js` et les gabarits HTML contiennent leurs textes en
+français. Le rapport anglais les traduit au moment du rendu. Pour chaque nouveau
+texte :
+
+1. Ajoutez une ligne dans `locales/reportTexts.en.json` : le texte français exact,
+   puis sa traduction. Remplacez chaque valeur variable par `{}`, dans le même
+   ordre des deux côtés. Exemple : `"{} cookies, tous flags OK": "{} cookies, all flags OK"`.
+2. Dans un gabarit, entourez le texte de la section Mustache `t`, comme
+   le font déjà les autres textes.
+3. Pour un nouveau contrôle, ajoutez sa description dans `DESCRIPTIONS` et dans
+   `DESCRIPTIONS_EN` (`cli-core/checkDescriptions.js`), dans le même ordre.
+
+`tests/translations.test.js` échoue si vous oubliez une traduction. Il ne lit que
+les textes passés à `passL`, `warnL`, `failL` et `recs.push`, et ceux des gabarits.
+
 ## 6. Vérifier une modification
 
 `npm test` reconstruit le bundle puis lance les tests de `tests/` (régressions,
@@ -215,20 +233,20 @@ Le rapport sort alors dans `resultat/` à la racine du dépôt.
   4 espaces, guillemets simples, point-virgules, virgule finale en mode `es5`.
 - `.editorconfig` fixe l'encodage UTF-8, l'indentation de 4 espaces (2 pour le
   YAML) et une longueur de ligne de 120 caractères.
-- CommonJS partout, pas d'ESM. Node 18 ou plus récent.
+- CommonJS partout, pas d'ESM. Node 22.12 ou plus récent.
 - Les en-têtes de copyright AGPL présents dans `nr-core/` proviennent de
   GreenIT-Analysis et d'EcoMeter. Ils doivent être conservés en l'état.
 
 ## 8. Pièges connus
 
-- Le bundle injecté s'appelle `dist/nrBundle.js`, mais le filtre qui écarte les
-  requêtes réseau générées par l'analyse elle-même, dans
-  `isNetworkEventGeneratedByAnalysis` (`cli-core/analysis.js`), teste encore le
-  nom historique `greenItBundle.js`. Le filtre ne retire donc plus rien.
+- `recordNetwork` (`cli-core/analysis.js`) enregistre les événements réseau, et
+  `chrome-har` en fait un HAR. Appelez `Page.getResourceTree` sur la même session
+  CDP avant `harFromMessages` : Chrome répond après avoir envoyé les événements en
+  attente. Sans cet ordre, le HAR peut perdre les dernières ressources.
 - Puppeteer est lancé avec `--no-sandbox`, nécessaire pour tourner en conteneur.
   C'est un compromis de sécurité assumé, à ne pas reproduire sur des pages non
   fiables hors environnement isolé.
 - `dist/`, `results/`, `resultat/`, `*.xlsx`, `*.yaml` et `urls-*.txt` sont
   gitignorés. Seul `urls.txt` est versionné, comme exemple.
-- La branche `master` du dépôt distant est historique et figée. Le
+- Le tag `archive/master` conserve l'ancienne branche `master`. Le
   développement se fait sur `main`.

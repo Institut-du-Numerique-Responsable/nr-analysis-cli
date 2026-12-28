@@ -51,6 +51,49 @@ const DESCRIPTIONS = {
     ThirdPartyCookies: "Chaque domaine tiers représente une fuite potentielle de données personnelles et un point de défaillance (performance + privacy).",
 };
 
-function describe(id) { return DESCRIPTIONS[id] || ''; }
+const DESCRIPTIONS_EN = {
+    Tls: "Encryption protocol between browser and server. TLS 1.3 removes round trips, closes known flaws (POODLE, BEAST) and saves computation.",
+    Hsts: "Strict-Transport-Security makes the browser use HTTPS and blocks downgrade attacks (SSL stripping).",
+    Csp: "Content-Security-Policy lists the allowed sources for scripts, styles and images. First line of defence against XSS injection and session theft.",
+    XContentTypeOptions: "X-Content-Type-Options: nosniff stops the browser from guessing a MIME type, so a malicious file does not run as a script.",
+    XFrameOptions: "X-Frame-Options (or CSP frame-ancestors) stops third parties from embedding the site in an iframe and protects against clickjacking.",
+    ReferrerPolicy: "Referrer-Policy limits what third-party sites learn about the page of origin. It protects privacy and internal URLs.",
+    PermissionsPolicy: "Permissions-Policy restricts third-party access to sensitive APIs (camera, microphone, location, payment).",
+    CookieFlags: "The Secure, HttpOnly and SameSite flags prevent, in that order, sending in clear text, reading from JS and CSRF attacks.",
+    ServerLeak: "The Server and X-Powered-By headers reveal the exact technical stack and help an attacker look for CVEs.",
+    SecurityTxt: "/.well-known/security.txt (RFC 9116) tells security researchers how to report a vulnerability.",
+    HttpToHttpsRedirect: "Redirect all HTTP requests to HTTPS. Otherwise, others can intercept and change the content on unsecured networks.",
+    CrossOriginIsolation: "COOP/CORP isolate the origin in memory, protect against Spectre attacks and allow advanced APIs (SharedArrayBuffer).",
+    OcspStapling: "With OCSP stapling, the server proves that its certificate is not revoked. It saves a round trip to the certificate authority (privacy and sobriety).",
+    Dnssec: "DNSSEC signs DNS answers and prevents cache poisoning and spoofing.",
+    Compression: "Brotli, Zstd or gzip compression cuts the transferred weight by up to 80%: less energy, water and bandwidth.",
+    HttpVersion: "HTTP/2 and HTTP/3 send many requests over one connection, remove redundant handshakes and speed up display.",
+    CacheControl: "The Cache-Control and ETag headers avoid downloading static resources again on each visit: a major energy gain for returning visitors.",
+    DnsIpv6: "An AAAA record allows IPv6 connections, avoids NAT and prepares for the end of public IPv4 addresses.",
+    DnsRedundancy: "Several DNS IPs keep the site available when a point of presence fails.",
+    TlsResumption: "A TLS session ticket resumes an encrypted session without a full handshake: less CPU and latency.",
+    Cdn: "A CDN serves content from the nearest point of presence: packets travel less, so the network uses less energy.",
+    ImgAlt: "The alt attribute describes the image to screen readers and shows when the image does not load. RGAA 1.1 / WCAG 1.1.1.",
+    DocumentLanguage: "The lang attribute on <html> gives screen readers the right pronunciation and improves multilingual SEO.",
+    PageTitle: "The <title> is the first thing a screen reader reads. It identifies the tab and helps navigation.",
+    HeadingStructure: "An h1 to h6 hierarchy without gaps allows keyboard navigation and gives screen readers a table of contents.",
+    FormLabel: "Link each form field to a <label> so that screen readers announce its purpose.",
+    LinkText: "The text of a link must make sense out of context. Screen readers offer a list of links, where \"click here\" means nothing.",
+    ButtonName: "Assistive technologies cannot see a button without an accessible name.",
+    Landmarks: "The <main>, <nav>, <header> and <footer> tags let screen readers jump straight to a section.",
+    TableHeaders: "<th> cells identify the column and row headers, so screen readers can announce them in a table.",
+    ColorContrast: "Low contrast excludes people with low vision or in bright light. WCAG AA threshold: 4.5:1.",
+    IframeTitle: "The title attribute of an iframe tells screen readers what it contains before they enter it.",
+    TabIndex: "A positive tabindex breaks the natural tab order and confuses keyboard users.",
+    FontDisplaySwap: "font-display: swap shows the system font first, then replaces it. It avoids invisible text (FOIT) and feels faster.",
+    FontPreload: "Preloading critical fonts avoids a flash of unstyled text and speeds up rendering.",
+    FontSubset: "A unicode-range subset loads only the characters in use. The file can be 10 times smaller in some languages.",
+    ConsentBanner: "The GDPR requires explicit consent before any non-essential cookie or tracker. A missing banner breaks the law.",
+    ThirdPartyCookies: "Each third-party domain can leak personal data and is a point of failure (performance and privacy).",
+};
 
-module.exports = { describe, DESCRIPTIONS };
+function describe(id, language = 'fr') {
+    return (language === 'en' ? DESCRIPTIONS_EN : DESCRIPTIONS)[id] || '';
+}
+
+module.exports = { describe, DESCRIPTIONS, DESCRIPTIONS_EN };

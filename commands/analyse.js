@@ -180,7 +180,7 @@ async function analyse_core(options) {
     }
 
     const browser = await puppeteer.launch({
-        headless: options.headless === false ? false : 'new',
+        headless: options.headless !== false,
         args: browserArgs,
         // Keep GPU horsepower in headless mode
         ignoreDefaultArgs: ['--disable-gpu'],

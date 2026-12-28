@@ -5,7 +5,7 @@
 [![Tests](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/actions/workflows/test.yml/badge.svg)](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/actions/workflows/test.yml)
 [![Version](https://img.shields.io/github/v/release/Institut-du-Numerique-Responsable/nr-analysis-cli?label=version)](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/releases)
 [![Licence AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0--or--later-blue)](./LICENSE)
-[![Node.js ≥ 18](https://img.shields.io/badge/node-%E2%89%A5%2018-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js ≥ 22.12](https://img.shields.io/badge/node-%E2%89%A5%2022.12-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![RGESN](https://img.shields.io/badge/r%C3%A9f%C3%A9rentiel-RGESN%20%C2%B7%20WSG%20%C2%B7%20RGAA-2e7d32)](./docs/guide.md#référentiel-des-règles-évaluées)
 
 Outil en ligne de commande qui audite des pages web et mesure leur niveau de
@@ -16,6 +16,13 @@ des recommandations priorisées.
 L'outil ouvre chaque page dans Chromium (via Puppeteer), cache désactivé,
 exécute les règles dans la page puis interroge le serveur. Il dérive de
 l'extension Chrome [GreenIT-Analysis](https://github.com/cnumr/GreenIT-Analysis).
+
+## Démo
+
+[![Vidéo : audit réel de trois pages, de la commande au rapport](./docs/demo.jpg)](https://institut-du-numerique-responsable.github.io/nr-analysis-cli/demo.html)
+
+En une minute, la vidéo montre l'audit réel de trois pages. La
+[page de démo](./docs/demo.md) décrit chaque étape pour la refaire.
 
 ## Ce que mesure l'outil
 
@@ -34,7 +41,7 @@ Le rapport donne aussi l'EcoIndex, le CO₂, l'eau et l'énergie par visite
 
 ## Installation
 
-Prérequis : [Node.js](https://nodejs.org/) 18 ou plus récent, et git. Chrome
+Prérequis : [Node.js](https://nodejs.org/) 22.12 ou plus récent, et git. Chrome
 n'est pas nécessaire : Puppeteer télécharge son propre Chromium (~150 Mo) au
 premier `npm install`.
 
@@ -103,6 +110,7 @@ InfluxDB/Grafana et le détail des règles sont dans le
 
 ## Documentation
 
+- [Démo pas à pas](./docs/demo.md) : un audit réel, en vidéo et par écrit.
 - [Guide d'utilisation détaillé](./docs/guide.md) : toutes les options et le
   référentiel complet des règles.
 - [Architecture et guide du contributeur](./docs/architecture.md) : organisation

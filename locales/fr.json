@@ -212,6 +212,8 @@
     "rule_FontSubsetting_DetailComment": "La feuille de style %s contient @font-face sans unicode-range",
     "rule_GreenHosting": "Hébergement sur énergie renouvelable",
     "rule_GreenHosting_DetailDescription": "L'hébergeur du domaine analysé doit être référencé comme utilisant de l'énergie renouvelable dans la base Green Web Foundation.",
+    "co2PerVisit": "CO₂ par visite (g)",
+    "sustainabilityScore": "Score environnemental",
     "rule_Co2PerVisit": "CO2 par visite",
     "rule_Co2PerVisit_DetailDescription": "La note porte sur les émissions liées aux octets transférés (SWDM v4) : A ≤ 0,3 g, B ≤ 0,8 g. Le total affiché conserve le forfait fixe du mode enrichi, qui est exclu de la note.",
     "envScore": "Score environnemental",

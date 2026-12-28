@@ -28,13 +28,26 @@
   "description": "CLI Node.js d'audit de l'empreinte environnementale, de l'accessibilité et de la sécurité serveur d'un site web.",
   "codeRepository": "https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli",
   "programmingLanguage": "JavaScript",
-  "runtimePlatform": "Node.js",
+  "runtimePlatform": "Node.js 22.12",
   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
   "author": {
     "@type": "Organization",
     "name": "Institut du Numérique Responsable",
     "url": "https://institutnr.org/"
   }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "Auditer un site web avec nr-analysis-cli",
+  "description": "Un audit réel de trois pages web, de la commande au rapport d'écoconception et d'accessibilité.",
+  "thumbnailUrl": "https://institut-du-numerique-responsable.github.io/nr-analysis-cli/demo.jpg",
+  "contentUrl": "https://institut-du-numerique-responsable.github.io/nr-analysis-cli/demo.mp4",
+  "uploadDate": "2026-12-28T00:00:00+01:00",
+  "duration": "PT1M3S",
+  "inLanguage": "fr"
 }
 </script>
 
@@ -115,8 +128,9 @@
   pre code { background: none; padding: 0; }
   ul { padding-left: 1.3rem; }
   li { margin-bottom: 0.4rem; }
-  img {
+  img, video {
     max-width: 100%;
+    height: auto;
     border-radius: 6px;
     border: 1px solid var(--border);
     display: block;
@@ -167,7 +181,7 @@
   <p class="lede">Un CLI Node.js qui audite l'empreinte environnementale, l'accessibilité et la sécurité d'un site web, page par page, sans ouvrir un navigateur à la main.</p>
   <div class="cta">
     <a class="btn primary" href="https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli">Voir le dépôt</a>
-    <a class="btn" href="https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli#readme">Lire la documentation</a>
+    <a class="btn" href="guide.html">Lire la documentation</a>
   </div>
 </header>
 
@@ -179,14 +193,19 @@
 <p>C'est pour les équipes qui doivent documenter un plan d'écoconception, les agences qui auditent des sites clients, ou pour qui veut comparer un site avant et après une refonte.</p>
 </section>
 
+<h2>Voir la démo</h2>
+<p>Un audit réel de trois pages d'<a href="https://institutnr.org/">institutnr.org</a>, de la commande au rapport. La <a href="demo.html">page de démo</a> reprend chaque étape par écrit.</p>
+<video controls preload="none" width="1280" height="720" poster="demo.jpg" src="demo.mp4" aria-label="Démonstration d'un audit, une minute, sans son, légendes à l'image"></video>
+
 <h2>Essayer en cinq minutes</h2>
+<p>Il vous faut <a href="https://nodejs.org/">Node.js</a> 22.12 ou plus récent, et git.</p>
 <pre><code>git clone https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli.git
 cd nr-analysis-cli
 npm install
 npm link
 
 nr analyse --url https://institutnr.org/</code></pre>
-<p>Le rapport HTML s'ouvre directement dans le navigateur. Pour une liste de pages, un fichier texte avec une URL par ligne suffit : <code>nr analyse urls.txt</code>.</p>
+<p>L'outil enregistre le rapport HTML dans <code>~/Downloads/</code> ; ouvrez-le dans un navigateur. Pour une liste de pages, un fichier texte avec une URL par ligne suffit : <code>nr analyse urls.txt</code>.</p>
 
 <h2>Cinq façons de lui donner des pages</h2>
 <table>
@@ -201,15 +220,15 @@ nr analyse --url https://institutnr.org/</code></pre>
 
 <h2>Ce que ça sort</h2>
 <figure>
-  <img src="rapport-html-global.jpeg" alt="Rapport HTML global : moyennes environnement, accessibilité, sécurité et classement des pages">
+  <img src="rapport-html-global.jpeg" loading="lazy" alt="Rapport HTML global : moyennes environnement, accessibilité, sécurité et classement des pages">
   <figcaption>Rapport HTML : vue d'ensemble d'un audit multi-pages</figcaption>
 </figure>
 <figure>
-  <img src="rapport-html-detail-page.jpeg" alt="Rapport HTML détaillé d'une page : requêtes, poids, EcoIndex, eau, GES">
+  <img src="rapport-html-detail-page.jpeg" loading="lazy" alt="Rapport HTML détaillé d'une page : requêtes, poids, EcoIndex, eau, GES">
   <figcaption>Détail par page : requêtes, poids, EcoIndex, eau, GES, bonnes pratiques</figcaption>
 </figure>
 <figure>
-  <img src="grafana-dashboard.png" alt="Dashboard Grafana alimenté par InfluxDB">
+  <img src="grafana-dashboard.png" loading="lazy" alt="Dashboard Grafana alimenté par InfluxDB">
   <figcaption>Suivi dans le temps via InfluxDB et Grafana, pour du monitoring continu</figcaption>
 </figure>
 
@@ -221,7 +240,7 @@ nr analyse --url https://institutnr.org/</code></pre>
 <tr><td>Sécurité</td><td>14 contrôles serveur : TLS, en-têtes HTTP, cookies, DNSSEC</td></tr>
 <tr><td>Performance serveur</td><td>7 contrôles d'infrastructure : HTTP/2, compression, cache, CDN</td></tr>
 </table>
-<p>Chaque règle rend un niveau A, B ou C. Le score d'un axe est la moyenne de ces niveaux pondérée par la criticité de la règle, et se traduit en grade de A à G. Le détail complet des 75 règles et contrôles est dans le <a href="https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/docs/guide.md#référentiel-des-règles-évaluées">guide détaillé</a>.</p>
+<p>Chaque règle rend un niveau A, B ou C. Le score d'un axe est la moyenne de ces niveaux pondérée par la criticité de la règle, et se traduit en grade de A à G. Le détail complet des 75 règles et contrôles est dans le <a href="guide.html#référentiel-des-règles-évaluées">guide détaillé</a>.</p>
 
 <h2>Les chiffres produits</h2>
 <p>À côté des quatre scores d'axe, chaque page reçoit un EcoIndex, qui mesure la complexité structurelle (nœuds DOM, requêtes, poids), et un score de synthèse qui croise cet EcoIndex avec l'empreinte carbone SWDM v4. Les deux modèles sont complémentaires : le premier ignore le mix électrique, le second en dépend. Quand ils divergent, l'outil le signale par un indice de confiance et explique lequel tire le score vers le bas.</p>
@@ -242,11 +261,12 @@ nr analyse --url https://institutnr.org/</code></pre>
 <h2>Documentation</h2>
 <ul>
   <li><a href="https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli#readme">README</a> : installation et usage rapide</li>
-  <li><a href="https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/docs/guide.md">Guide détaillé</a> : toutes les options, référentiel complet des règles</li>
-  <li><a href="https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/docs/architecture.md">Architecture et guide du contributeur</a> : comment le code est organisé, comment ajouter une règle</li>
+  <li><a href="demo.html">Démo pas à pas</a> : un audit réel, en vidéo et par écrit</li>
+  <li><a href="guide.html">Guide détaillé</a> : toutes les options, référentiel complet des règles</li>
+  <li><a href="architecture.html">Architecture et guide du contributeur</a> : comment le code est organisé, comment ajouter une règle</li>
   <li><a href="https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/CHANGELOG.md">Journal des modifications</a></li>
   <li><a href="https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/SECURITY.md">Politique de sécurité</a></li>
-  <li><a href="https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/README_EN.md">English documentation</a></li>
+  <li><a href="guide.en.html" hreflang="en" lang="en">English documentation</a></li>
 </ul>
 
 <h2>Licence</h2>

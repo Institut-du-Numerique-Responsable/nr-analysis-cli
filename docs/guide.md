@@ -1,8 +1,8 @@
-[English version](./guide.en.md) · [Retour au README](../README.md)
+[English version](./guide.en.md) · [Retour au README](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/README.md)
 
 # Guide d'utilisation détaillé
 
-Manuel complet de `nr-analysis-cli` : installation, toutes les options, scénarios YAML, formats de rapport et référentiel des règles évaluées. Pour un démarrage rapide, voir le [README](../README.md).
+Manuel complet de `nr-analysis-cli` : installation, toutes les options, scénarios YAML, formats de rapport et référentiel des règles évaluées. Pour un démarrage rapide, voir le [README](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/README.md).
 
 ---
 
@@ -155,7 +155,7 @@ nr-fr-crawl --url https://www.example.com     # crawl 25 pages depth 2
 
 ## Prérequis
 
-- **[Node.js](https://nodejs.org/) 18 ou supérieur** (LTS recommandée). Vérifier avec `node -v`.
+- **[Node.js](https://nodejs.org/) 22.12 ou supérieur** (LTS recommandée). Vérifier avec `node -v`.
 - **npm** (livré avec Node.js). Vérifier avec `npm -v`.
 - **git** pour cloner le dépôt.
 - Une connexion Internet (l'outil télécharge Chromium au premier `npm install`).
@@ -182,6 +182,26 @@ nr --help
 
 Vous devez voir la liste des commandes (`analyse`, `parseSitemap`).
 
+### Mettre à jour l'outil
+
+Dans le dossier du projet :
+
+```bash
+node -v        # 22.12 ou plus récent
+git pull
+npm install    # met à jour les dépendances, Chromium et le bundle
+```
+
+Lisez ensuite le [journal des modifications](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/CHANGELOG.md). Sa rubrique
+« Attention » signale ce qui change dans vos notes ou votre installation.
+
+Pour passer de la version 1.x à la 2.0.0 :
+
+1. Installez Node.js 22.12 ou plus récent, sur votre poste et dans votre CI.
+2. Lancez les commandes ci-dessus. Les options et les fichiers YAML ne changent pas.
+3. Refaites un audit de référence. La note de la règle `OptimizeBitmapImages` peut
+   baisser : ne comparez pas vos nouveaux résultats aux anciens.
+
 ### Résolution des problèmes courants
 
 | Problème | Solution |
@@ -189,7 +209,8 @@ Vous devez voir la liste des commandes (`analyse`, `parseSitemap`).
 | `nr: command not found` après `npm link` | Sur Linux/macOS, ajouter `$(npm prefix -g)/bin` au `PATH`, ou relancer le terminal. Sur Windows, utiliser PowerShell en mode administrateur. |
 | `EACCES` lors du `npm link` | `sudo npm link` (ou configurer un préfixe npm utilisateur — voir [npm docs](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally)). |
 | Chromium ne se télécharge pas | Réessayer avec `PUPPETEER_DOWNLOAD_HOST=https://storage.googleapis.com npm install`. |
-| Erreur `SSL` sur un site interne | L'outil ignore déjà les erreurs SSL par défaut (Puppeteer 23+). |
+| Erreur `SSL` sur un site interne | Sans secret à envoyer, l'outil accepte tous les certificats. Avec `--login`, `--headers`, un mot de passe dans l'URL ou une action `text`, `select` ou `press`, il exige un certificat valide. |
+| Erreur au lancement après une mise à jour | Vérifier `node -v` : il faut Node.js 22.12 ou plus récent. Relancer ensuite `npm install`. |
 
 ---
 
@@ -693,11 +714,19 @@ L'axe environnement produit aussi un score par catégorie WSG (`Web Development`
 | Ne pas retailler dans le navigateur | `DontResizeImageInBrowser` | Images dont la taille rendue ≪ taille source | 0 |
 | Ne pas télécharger des images inutilement | `ImageDownloadedNotDisplayed` | Images chargées mais non affichées | 0 |
 | Éviter les `<img src="">` vides | `EmptySrcTag` | Tags `<img src="">` vides | 0 |
-| Optimiser les images bitmap | `OptimizeBitmapImages` | Compression suffisante des JPEG/PNG | seuil interne |
+| Optimiser les images bitmap | `OptimizeBitmapImages` | Poids des PNG, JPEG, GIF, BMP et TIFF rapporté à leur taille en pixels, y compris les fonds CSS et `srcset` | voir ci-dessous |
 | Optimiser les images SVG | `OptimizeSvg` | Compression et nettoyage des SVG | seuil interne |
 | Utiliser des formats modernes | `ModernImageFormats` | Taux d'images bitmap servies en **AVIF / WebP / JPEG XL** | 100 % |
 | Lazy-loading images & iframes | `LazyLoadImages` | `loading="lazy"` sur les `<img>` et `<iframe>` hors viewport | ≥ 80 % |
 | Images responsives (`srcset`) | `ResponsiveImages` | Attribut `srcset` / `sizes` ou `<picture><source>` parent | ≥ 50 % |
+
+`OptimizeBitmapImages` accepte une image de moins de 10 Ko (50 Ko pour un PNG ou
+un GIF). Au-delà, elle compare le poids en octets au nombre de pixels divisé
+par 5, avec un minimum de 10 Ko, et signale un gain possible de plus de
+500 octets. Elle signale aussi toute image de plus de 500 Ko. L'outil lit les
+dimensions dans le fichier. Il ne les connaît pas pour un TIFF, ni pour une image
+que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus de
+500 Ko.
 
 ### 1.4 Polices
 

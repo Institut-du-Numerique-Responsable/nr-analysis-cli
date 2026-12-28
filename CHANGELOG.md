@@ -5,6 +5,38 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.0.0] - 2026-12-28
+
+### Attention
+
+- L'outil demande Node.js 22.12 ou plus récent. Puppeteer 26 l'impose, et
+  Node.js 18 et 20 ne reçoivent plus de correctifs.
+- La note « Optimiser les images » peut baisser : l'outil mesure maintenant les
+  images de fond CSS et celles de `srcset`. Il ne signalait que celles de plus
+  de 500 Ko.
+- Le guide décrit le passage de la version 1.x à la 2.0.0, rubrique « Mettre à
+  jour l'outil ».
+
+### Ajouté
+
+- Démo pas à pas avec une vidéo d'une minute : l'audit réel de trois pages.
+
+### Corrigé
+
+- Avec `--language en`, le rapport HTML est entièrement en anglais. Les
+  contrôles de sécurité et de serveur, la synthèse et les recommandations
+  restaient en français.
+- Les libellés de la note environnementale et du CO₂ par visite manquaient dans
+  le fichier Excel et dans un tableau du rapport HTML.
+- L'outil ne perd plus les dernières ressources d'une page qui finit de charger
+  au moment de l'audit.
+
+### Sécurité
+
+- Mise à jour de Puppeteer, `sitemapper`, `chrome-har` et des dépendances
+  d'`exceljs`. `npm audit` signalait 17 vulnérabilités ; il n'en signale plus.
+- Retrait de `puppeteer-har`, que son auteur ne met plus à jour.
+
 ## [1.3.1] - 2026-12-27
 
 ### Sécurité
@@ -189,7 +221,8 @@ Le dépôt reprend l'historique de GreenIT-Analysis-cli, dont la première versi
 remonte à mars 2021. Les évolutions antérieures à la refonte INR d'avril 2026
 sont consultables dans l'historique Git.
 
-[Non publié]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v1.3.1...main
+[Non publié]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.0.0...main
+[2.0.0]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v1.3.1...v2.0.0
 [1.3.1]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v1.1.1...v1.2.0

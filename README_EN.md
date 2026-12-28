@@ -5,7 +5,7 @@
 [![Tests](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/actions/workflows/test.yml/badge.svg)](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/actions/workflows/test.yml)
 [![Version](https://img.shields.io/github/v/release/Institut-du-Numerique-Responsable/nr-analysis-cli?label=version)](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/releases)
 [![License AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](./LICENSE)
-[![Node.js ≥ 18](https://img.shields.io/badge/node-%E2%89%A5%2018-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js ≥ 22.12](https://img.shields.io/badge/node-%E2%89%A5%2022.12-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![RGESN](https://img.shields.io/badge/standards-RGESN%20%C2%B7%20WSG%20%C2%B7%20RGAA-2e7d32)](./docs/guide.en.md#rules-reference)
 
 Command-line tool that audits web pages and measures their compliance in
@@ -16,6 +16,13 @@ The tool opens each page in Chromium (through Puppeteer) with the cache
 disabled, runs the rules inside the page, then probes the server. It derives
 from the [GreenIT-Analysis](https://github.com/cnumr/GreenIT-Analysis) Chrome
 extension.
+
+## Demo
+
+[![Video: a real audit of three pages, from the command to the report](./docs/demo.jpg)](https://institut-du-numerique-responsable.github.io/nr-analysis-cli/demo.en.html)
+
+In one minute, the video shows a real audit of three pages (captions in French).
+The [demo page](./docs/demo.en.md) describes each step so that you can repeat it.
 
 ## What it measures
 
@@ -34,7 +41,7 @@ The report also gives the EcoIndex, CO₂, water and energy per visit
 
 ## Installation
 
-Requirements: [Node.js](https://nodejs.org/) 18 or later, and git. You do not
+Requirements: [Node.js](https://nodejs.org/) 22.12 or later, and git. You do not
 need Chrome: Puppeteer downloads its own Chromium (~150 MB) on the first
 `npm install`.
 
@@ -101,6 +108,7 @@ export and the full rules reference are in the
 
 ## Documentation
 
+- [Step-by-step demo](./docs/demo.en.md): a real audit, in video and in writing.
 - [Detailed user guide](./docs/guide.en.md): every option and the full rules
   reference.
 - [Architecture and contributor guide](./docs/architecture.en.md): how the code

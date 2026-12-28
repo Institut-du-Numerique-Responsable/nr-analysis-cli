@@ -1,10 +1,10 @@
 const { PredefinedNetworkConditions } = require('puppeteer');
-const PuppeteerHar = require('puppeteer-har');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { setTimeout: delay } = require('timers/promises');
 const { harFromMessages } = require('chrome-har');
+const { imageSize } = require('./imageSize');
 const sizes = require('../sizes.js');
 const { createProgressBar } = require('./utils');
 const { checkGreenHosting, computeCo2, computeEcoIndexImpact } = require('./co2Client');
@@ -176,14 +176,13 @@ function isValidWaitForNavigation(waitUntilParam) {
  * @param {string} pageLoadingLabel
  */
 async function startActions(page, pageInformations, timeout, translator, pageLoadingLabel, waitUntil = 'load') {
-    const pptrHar = new PuppeteerHar(page);
-    await pptrHar.start();
+    const network = await recordNetwork(page);
     let jsErrors = [];
     page.on('pageerror', (error) => jsErrors.push(String(error?.message ?? error)));
 
     // Navigate to the URL then take the initial snapshot
     await doFirstAction(page, pageInformations, timeout, waitUntil);
-    let actionResult = await doAnalysis(page, pptrHar, pageLoadingLabel, translator, jsErrors);
+    let actionResult = await doAnalysis(page, network, pageLoadingLabel, translator, jsErrors);
 
     let actionsResultsForAPage = [actionResult];
     let currentPage = {
@@ -221,8 +220,7 @@ async function startActions(page, pageInformations, timeout, translator, pageLoa
             };
 
             // Clean up HAR history
-            pptrHar.network_events = [];
-            pptrHar.response_body_promises = [];
+            network.networkEvents = [];
             jsErrors = [];
         }
 
@@ -234,7 +232,7 @@ async function startActions(page, pageInformations, timeout, translator, pageLoa
             }
         }
 
-        actionResult = await doAnalysis(page, pptrHar, actionName, translator, jsErrors);
+        actionResult = await doAnalysis(page, network, actionName, translator, jsErrors);
 
         // Statistics of current page = statistics of last action (e.g. sum over all actions)
         currentPage.bestPractices = actionResult.bestPractices;
@@ -249,7 +247,7 @@ async function startActions(page, pageInformations, timeout, translator, pageLoa
     currentPage.actions = actionsResultsForAPage;
     pagesResults.push(currentPage);
 
-    await pptrHar.stop();
+    await network.stop();
 
     return pagesResults;
 }
@@ -308,11 +306,32 @@ async function doAction(page, action, actionName, timeout) {
     await waitPageLoading(page, action, timeout);
 }
 
-function isNetworkEventGeneratedByAnalysis(initiator) {
-    return (
-        initiator?.type === 'script' &&
-        initiator?.stack?.callFrames?.some((callFrame) => callFrame.url.includes('greenItBundle.js'))
-    );
+// CDP events that chrome-har turns into a HAR
+const PAGE_EVENTS = [
+    'Page.loadEventFired',
+    'Page.domContentEventFired',
+    'Page.frameStartedLoading',
+    'Page.frameAttached',
+    'Page.frameRequestedNavigation',
+];
+const NETWORK_EVENTS = [
+    'Network.requestWillBeSent',
+    'Network.requestServedFromCache',
+    'Network.dataReceived',
+    'Network.responseReceived',
+    'Network.resourceChangedPriority',
+    'Network.loadingFinished',
+    'Network.loadingFailed',
+];
+
+async function recordNetwork(page) {
+    const client = await page.createCDPSession();
+    const recorder = { client, pageEvents: [], networkEvents: [], stop: () => client.detach() };
+    for (const method of PAGE_EVENTS) client.on(method, (params) => recorder.pageEvents.push({ method, params }));
+    for (const method of NETWORK_EVENTS) client.on(method, (params) => recorder.networkEvents.push({ method, params }));
+    await client.send('Page.enable');
+    await client.send('Network.enable');
+    return recorder;
 }
 
 const TEXT_RESOURCE_TYPES = ['Script', 'Stylesheet'];
@@ -341,18 +360,34 @@ async function readResources(client, { frame, resources }) {
     return contents.filter(Boolean);
 }
 
-async function doAnalysis(page, pptrHar, name, translator, jsErrors = []) {
-    // Drop network events produced by the analysis itself (scripts from greenItBundle.js)
-    pptrHar.network_events = pptrHar.network_events.filter(
-        (network_event) => !isNetworkEventGeneratedByAnalysis(network_event?.params?.initiator)
+// Add the real size in pixels to the HAR entry of each bitmap image, CSS backgrounds and srcset included.
+async function addImageSizes(client, { frame, resources, childFrames = [] }, entries) {
+    await Promise.all(
+        resources
+            .filter(({ url, type }) => type === 'Image' && url.startsWith('http'))
+            .map(async ({ url }) => {
+                // The rule accepts any image under 10 KB
+                const found = entries.filter((e) => e.request.url === url && e.response?.content.size >= 10000);
+                if (found.length === 0) return;
+                try {
+                    const { content } = await client.send('Page.getResourceContent', { frameId: frame.id, url });
+                    const dimensions = imageSize(Buffer.from(content, 'base64'));
+                    for (const entry of found) entry.dimensions = dimensions;
+                } catch {
+                    // the browser no longer holds this image
+                }
+            })
     );
+    for (const child of childFrames) await addImageSizes(client, child, entries);
+}
 
-    const harObj = await harStatus(pptrHar);
-    const client = await page.createCDPSession();
-    await client.send('Page.enable');
+async function doAnalysis(page, network, name, translator, jsErrors = []) {
+    // This answer comes after the events already sent on the same session, so the HAR misses none of them
+    const { client } = network;
     const { frameTree } = await client.send('Page.getResourceTree');
+    const harObj = harFromMessages(network.pageEvents.concat(network.networkEvents));
     const resources = await readResources(client, frameTree);
-    await client.detach();
+    await addImageSizes(client, frameTree, harObj.log.entries);
 
     // Page scripts cannot read or alter what runs in Puppeteer's isolated world
     const realm = page.mainFrame().isolatedRealm();
@@ -393,16 +428,6 @@ async function injectChromeObject(realm, translator) {
             }),
         translator.getCatalog()
     );
-}
-
-/**
- * @returns {Promise<void|object>}
- */
-async function harStatus(pptrHar) {
-    await Promise.all(pptrHar.response_body_promises);
-    return harFromMessages(pptrHar.page_events.concat(pptrHar.network_events), {
-        includeTextFromResponseBody: pptrHar.saveResponse,
-    });
 }
 
 async function scrollToBottom(page) {
