@@ -6,8 +6,8 @@
 
 | Version | Suivie |
 | ------- | ------ |
-| 1.0.x   | oui    |
-| < 1.0   | non    |
+| 2.0.x   | oui    |
+| < 2.0   | non    |
 
 Seule la dernière version publiée reçoit des correctifs de sécurité.
 
@@ -49,8 +49,8 @@ identifiants en clair. Gardez-les hors du dépôt : `*.yaml` est gitignoré.
 
 | Version | Supported |
 | ------- | --------- |
-| 1.0.x   | yes       |
-| < 1.0   | no        |
+| 2.0.x   | yes       |
+| < 2.0   | no        |
 
 Only the latest published version receives security fixes.
 

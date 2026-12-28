@@ -42,7 +42,7 @@ authors:
 repository-code: "https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli"
 url: "https://institut-du-numerique-responsable.github.io/nr-analysis-cli/"
 license: AGPL-3.0
-date-released: 2026-04-18
+date-released: 2026-12-28
 keywords:
   - "accessibility"
   - "audit"

@@ -21,7 +21,7 @@ npm install          # installe les dépendances et construit dist/nrBundle.js
 ./nr analyse --url https://institutnr.org --format html
 ```
 
-Node.js 18 ou plus récent est requis.
+Node.js 22.12 ou plus récent est requis.
 
 Avant d'écrire du code, lisez le [guide d'architecture](./docs/architecture.md).
 Il explique le découpage entre le code injecté dans la page auditée

@@ -1,8 +1,8 @@
-[Version française](./guide.md) · [Back to README](../README_EN.md)
+[Version française](./guide.md) · [Back to README](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/README_EN.md)
 
 # Detailed user guide
 
-Full manual for `nr-analysis-cli`: installation, every option, YAML scenarios, report formats and the reference of evaluated rules. For a quick start, see the [README](../README_EN.md).
+Full manual for `nr-analysis-cli`: installation, every option, YAML scenarios, report formats and the reference of evaluated rules. For a quick start, see the [README](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/README_EN.md).
 
 ---
 
@@ -182,6 +182,26 @@ nr --help
 
 You should see the list of commands (`analyse`, `parseSitemap`).
 
+### Update the tool
+
+In the project folder:
+
+```bash
+node -v        # 22.12 or later
+git pull
+npm install    # updates the dependencies, Chromium and the bundle
+```
+
+Then read the [changelog](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/CHANGELOG.md) (in French). Its "Attention" section
+lists what changes in your scores or your setup.
+
+To move from version 1.x to 2.0.0:
+
+1. Install Node.js 22.12 or later, on your computer and in your CI.
+2. Run the commands above. The options and the YAML files do not change.
+3. Run a new reference audit. The score of the `OptimizeBitmapImages` rule can drop:
+   do not compare your new results with the old ones.
+
 ### Common troubleshooting
 
 | Problem | Solution |
@@ -189,7 +209,8 @@ You should see the list of commands (`analyse`, `parseSitemap`).
 | `nr: command not found` after `npm link` | On Linux/macOS, add `$(npm prefix -g)/bin` to `PATH`, or restart your terminal. On Windows, use PowerShell as administrator. |
 | `EACCES` during `npm link` | `sudo npm link` (or set up a user npm prefix — see the [npm docs](https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally)). |
 | Chromium won't download | Retry with `PUPPETEER_DOWNLOAD_HOST=https://storage.googleapis.com npm install`. |
-| `SSL` error on an internal site | The tool already ignores SSL errors by default (Puppeteer 23+). |
+| `SSL` error on an internal site | With no secret to send, the tool accepts any certificate. With `--login`, `--headers`, a password in the URL or a `text`, `select` or `press` action, it requires a valid certificate. |
+| Error at startup after an update | Check `node -v`: you need Node.js 22.12 or later. Then run `npm install` again. |
 
 ---
 
@@ -694,11 +715,18 @@ The environment axis also produces a per-category WSG score (`Web Development`,
 | Don't resize images in the browser | `DontResizeImageInBrowser` | Images whose rendered size is much smaller than their source size | 0 |
 | Don't download unused images | `ImageDownloadedNotDisplayed` | Images loaded but not displayed | 0 |
 | Avoid empty `<img src="">` | `EmptySrcTag` | Empty `<img src="">` tags | 0 |
-| Optimize bitmap images | `OptimizeBitmapImages` | Sufficient compression of JPEG/PNG files | internal threshold |
+| Optimize bitmap images | `OptimizeBitmapImages` | Weight of PNG, JPEG, GIF, BMP and TIFF files relative to their size in pixels, CSS backgrounds and `srcset` included | see below |
 | Optimize SVG images | `OptimizeSvg` | Compression and cleanup of SVG files | internal threshold |
 | Use modern formats | `ModernImageFormats` | Share of bitmap images served as AVIF / WebP / JPEG XL | 100% |
 | Lazy-load images & iframes | `LazyLoadImages` | `loading="lazy"` on off-viewport `<img>` and `<iframe>` elements | ≥ 80% |
 | Responsive images (`srcset`) | `ResponsiveImages` | `srcset` / `sizes` attribute, or a parent `<picture><source>` | ≥ 50% |
+
+`OptimizeBitmapImages` accepts an image under 10 KB (50 KB for a PNG or a GIF).
+Above that, it compares the weight in bytes with the number of pixels divided by
+5, with a minimum of 10 KB, and reports a possible gain of more than 500 bytes. It
+also reports any image over 500 KB. The tool reads the dimensions from the file. It
+does not know them for a TIFF, or for an image that Chrome no longer holds in
+memory: it then reports only files over 500 KB.
 
 ### 1.4 Fonts
 

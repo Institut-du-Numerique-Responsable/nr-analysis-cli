@@ -1,9 +1,9 @@
-[Version française](./architecture.md) · [Back to the README](../README_EN.md)
+[Version française](./architecture.md) · [Back to the README](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/README_EN.md)
 
 # Architecture and contributor guide
 
 This document explains how the project is laid out and how to add code to it.
-It complements [CONTRIBUTING.md](../CONTRIBUTING.md), which covers the DCO and
+It complements [CONTRIBUTING.md](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/CONTRIBUTING.md), which covers the DCO and
 the pull request process.
 
 ## 1. Two halves of the code, two environments
@@ -91,8 +91,9 @@ extension. The four accepted values are `xlsx`, `html`, `influxdb` and
 | `co2Client.js` | `checkGreenHosting`, `computeCo2`, `computeEcoIndexImpact`, backed by `@tgwf/co2` |
 | `geoLookup.js` | `detectDatacenterCountry` from CDN headers and IP geolocation, ISO2 to ISO3 and IATA to ISO3 tables |
 | `serverAudit.js` | `auditServer`, `SEVERITY`, `getSeverity`: TLS, security headers, DNS |
-| `checkDescriptions.js` | `DESCRIPTIONS`: labels for server and accessibility checks |
-| `translator.js` | `translator`, backed by `locales/fr.json` and `locales/en.json` |
+| `imageSize.js` | `imageSize`: size in pixels of a PNG, GIF, BMP or JPEG, read from the file header |
+| `checkDescriptions.js` | `describe(id, language)`: labels for server and accessibility checks, in French and English |
+| `translator.js` | `translator`, backed by `locales/fr.json` and `locales/en.json`. `translateText` translates the French texts of the code with `locales/reportTexts.en.json` |
 | `utils.js` | progress bar and Node helpers |
 
 ### `nr-core/`: code injected into the page
@@ -184,6 +185,22 @@ Accessibility checks run in the page, in `nr-core/a11y/tanaguruChecks.js` and
 `nr-core/a11y/nrChecks.js`. They are weighted by `CHECK_WEIGHTS` in
 `cli-core/socialScoring.js` and, like the rules, require a `npm run build`.
 
+### Translating the texts of a check
+
+`serverAudit.js`, `synthetic.js` and the HTML templates hold their texts in French.
+The English report translates them when it renders. For each new text:
+
+1. Add a line to `locales/reportTexts.en.json`: the exact French text, then its
+   translation. Replace each variable value with `{}`, in the same order on both
+   sides. Example: `"{} cookies, tous flags OK": "{} cookies, all flags OK"`.
+2. In a template, wrap the text in the `t` Mustache section, like the
+   other texts.
+3. For a new check, add its description to `DESCRIPTIONS` and to `DESCRIPTIONS_EN`
+   (`cli-core/checkDescriptions.js`), in the same order.
+
+`tests/translations.test.js` fails if you miss a translation. It reads only the
+texts passed to `passL`, `warnL`, `failL` and `recs.push`, and those of the templates.
+
 ## 6. Verifying a change
 
 `npm test` rebuilds the bundle and runs the tests in `tests/` (regressions,
@@ -219,10 +236,14 @@ The report then lands in `resultat/` at the repository root.
 
 ## 8. Known pitfalls
 
+- `recordNetwork` (`cli-core/analysis.js`) records the network events, and
+  `chrome-har` turns them into a HAR. Call `Page.getResourceTree` on the same CDP
+  session before `harFromMessages`: Chrome answers after it has sent the pending
+  events. Without this order, the HAR can miss the last resources.
 - Puppeteer runs with `--no-sandbox`, which is required inside a container. It
   is an accepted security trade-off and should not be reproduced on untrusted
   pages outside an isolated environment.
 - `dist/`, `results/`, `resultat/`, `*.xlsx`, `*.yaml` and `urls-*.txt` are
   gitignored. Only `urls.txt` is committed, as an example.
-- The `master` branch on the remote is historical and frozen. Development
+- The `archive/master` tag keeps the old `master` branch. Development
   happens on `main`.

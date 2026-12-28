@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="{{ page.lang | default: 'fr' }}">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% seo %}
+    {% if page.translation %}{% if page.lang == 'en' %}{% assign other = 'fr' %}{% else %}{% assign other = 'en' %}{% endif %}
+    <link rel="alternate" hreflang="{{ page.lang }}" href="{{ page.url | absolute_url }}">
+    <link rel="alternate" hreflang="{{ other }}" href="{{ page.translation | absolute_url }}">
+    {% endif %}
+    <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  </head>
+  <body>
+    <main class="container-lg px-3 my-5 markdown-body">
+      <p><a href="{{ '/' | relative_url }}">{{ site.title }}</a></p>
+      {{ content }}
+    </main>
+  </body>
+</html>

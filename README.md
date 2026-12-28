@@ -17,6 +17,13 @@ L'outil ouvre chaque page dans Chromium (via Puppeteer), cache désactivé,
 exécute les règles dans la page puis interroge le serveur. Il dérive de
 l'extension Chrome [GreenIT-Analysis](https://github.com/cnumr/GreenIT-Analysis).
 
+## Démo
+
+[![Vidéo : audit réel de trois pages, de la commande au rapport](./docs/demo.jpg)](https://institut-du-numerique-responsable.github.io/nr-analysis-cli/demo.html)
+
+En une minute, la vidéo montre l'audit réel de trois pages. La
+[page de démo](./docs/demo.md) décrit chaque étape pour la refaire.
+
 ## Ce que mesure l'outil
 
 Chaque page reçoit une note de 0 à 100 et un grade de **A** à **G** sur quatre
@@ -103,6 +110,7 @@ InfluxDB/Grafana et le détail des règles sont dans le
 
 ## Documentation
 
+- [Démo pas à pas](./docs/demo.md) : un audit réel, en vidéo et par écrit.
 - [Guide d'utilisation détaillé](./docs/guide.md) : toutes les options et le
   référentiel complet des règles.
 - [Architecture et guide du contributeur](./docs/architecture.md) : organisation

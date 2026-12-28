@@ -14,12 +14,20 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 - La note « Optimiser les images » peut baisser : l'outil mesure maintenant les
   images de fond CSS et celles de `srcset`. Il ne signalait que celles de plus
   de 500 Ko.
+- Le guide décrit le passage de la version 1.x à la 2.0.0, rubrique « Mettre à
+  jour l'outil ».
+
+### Ajouté
+
+- Démo pas à pas avec une vidéo d'une minute : l'audit réel de trois pages.
 
 ### Corrigé
 
 - Avec `--language en`, le rapport HTML est entièrement en anglais. Les
   contrôles de sécurité et de serveur, la synthèse et les recommandations
   restaient en français.
+- Les libellés de la note environnementale et du CO₂ par visite manquaient dans
+  le fichier Excel et dans un tableau du rapport HTML.
 - L'outil ne perd plus les dernières ressources d'une page qui finit de charger
   au moment de l'audit.
 

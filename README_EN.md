@@ -17,6 +17,13 @@ disabled, runs the rules inside the page, then probes the server. It derives
 from the [GreenIT-Analysis](https://github.com/cnumr/GreenIT-Analysis) Chrome
 extension.
 
+## Demo
+
+[![Video: a real audit of three pages, from the command to the report](./docs/demo.jpg)](https://institut-du-numerique-responsable.github.io/nr-analysis-cli/demo.en.html)
+
+In one minute, the video shows a real audit of three pages (captions in French).
+The [demo page](./docs/demo.en.md) describes each step so that you can repeat it.
+
 ## What it measures
 
 Each page gets a score from 0 to 100 and a grade from **A** to **G** on four
@@ -101,6 +108,7 @@ export and the full rules reference are in the
 
 ## Documentation
 
+- [Step-by-step demo](./docs/demo.en.md): a real audit, in video and in writing.
 - [Detailed user guide](./docs/guide.en.md): every option and the full rules
   reference.
 - [Architecture and contributor guide](./docs/architecture.en.md): how the code
