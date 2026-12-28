@@ -115,7 +115,7 @@ test('the server probe uses the login session and still checks its cookie', asyn
         if (req.method === 'POST') return res.writeHead(302, { location: '/home', 'set-cookie': 'sid=ok; Path=/' }).end();
         if (req.url === '/private' && req.headers.cookie !== 'sid=ok') return res.writeHead(302, { location: '/login' }).end();
         res.writeHead(200, { 'content-type': 'text/html' });
-        res.end('<title>Page</title><form method="post"><input id="u" name="u"><button id="go">ok</button></form>');
+        res.end(`<title>Page</title>${req.url === '/login' ? '<form method="post"><input id="u" name="u"><button id="go">ok</button></form>' : ''}`);
     });
     t.after(() => site.close());
     const base = `http://127.0.0.1:${site.address().port}`;
@@ -456,7 +456,7 @@ test('the Excel report accepts any step name', async (t) => {
     };
     const long = 'a'.repeat(40);
     const reports = [write('1.json', { pageInformations: { url: 'https://example.com/' }, pages: [page('Étape 1/2'), page(`${long}1`), page(`${long}2`)] })];
-    const globalReport = { ...write('global.json', { errors: [], worstPages: [], worstRules: [] }), name: 'Global Report' };
+    const globalReport = { ...write('global.json', { errors: [], worstEnvPages: [], worstRules: [] }), name: 'Global Report' };
     const output = path.join(dir, 'out.xlsx');
     await create_XLSX_report({ reports, globalReport }, { report_output_file: output, ci: true }, translator);
     assert.ok(fs.statSync(output).size > 0);

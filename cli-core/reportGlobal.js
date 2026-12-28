@@ -15,25 +15,6 @@ function gradeToWeight(grade) {
     return 0;
 }
 
-// Insert-sort `obj` into `table`, descending by sustainabilityScore, capped at `number` entries.
-function worstPagesHandler(number) {
-    return (obj, table) => {
-        const entry = {
-            nb: obj.nb,
-            url: obj.pageInformations.url,
-            grade: obj.sustainabilityGrade || 'G',
-            score: obj.sustainabilityScore || 0,
-            socialScore: obj.socialScore || 0,
-            socialGrade: obj.socialGrade || 'G',
-        };
-        let index = table.findIndex((item) => (obj.sustainabilityScore || 0) > item.score);
-        if (index === -1) index = table.length;
-        table.splice(index, 0, entry);
-        if (table.length > number) table.pop();
-        return table;
-    };
-}
-
 function rankBy(allData, fieldScore, fieldGrade, number, ascending) {
     const entries = allData
         .filter(({ obj }) => obj.success)
@@ -69,7 +50,6 @@ async function create_global_report(reports, options, translator) {
     const DEVICE = options.device;
     const LANGUAGE = options.language;
 
-    const handleWorstPages = worstPagesHandler(WORST_PAGES);
     const progressBar = createProgressBar(
         options,
         reports.length + 2,
@@ -108,7 +88,6 @@ async function create_global_report(reports, options, translator) {
     let methodology = 'swdm-v4';
     let methodologyLabel = 'SWDM v4 (transferred bytes only)';
     const err = [];
-    const worstPages = [];
     const bestPracticesTotal = {};
     let hostname;
     let nbBestPracticesToCorrect = 0;
@@ -161,7 +140,6 @@ async function create_global_report(reports, options, translator) {
                 methodologyLabel = lastAct.co2MethodologyLabel || methodologyLabel;
             }
             nbBestPracticesToCorrect += obj.nbBestPracticesToCorrect;
-            handleWorstPages(obj, worstPages);
             obj.pages.forEach((page) => {
                 if (!page.bestPractices) return;
                 for (const key in page.bestPractices) {
@@ -250,7 +228,6 @@ async function create_global_report(reports, options, translator) {
         maxTab: parseInt(MAX_TAB),
         retry: parseInt(RETRY),
         errors: err,
-        worstPages,
         worstRules: handleWorstRule(bestPracticesTotal, WORST_RULES),
         nbBestPracticesToCorrect,
     };

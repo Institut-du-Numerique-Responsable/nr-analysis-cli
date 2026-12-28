@@ -145,14 +145,24 @@ async function analyseScenario(browser, pageInformations, options, translator, p
     return scenarioResult;
 }
 
+// The navigation to wait for. A selector or an XPath takes precedence.
+function getNavigationWait({ waitForSelector, waitForXPath, waitForNavigation }) {
+    return !waitForSelector && !waitForXPath && isValidWaitForNavigation(waitForNavigation) ? waitForNavigation : undefined;
+}
+
+// Listen for the navigation before the action that causes it: a fast page would load before we wait for it.
+async function actThenWait(page, step, timeout, act) {
+    const waitUntil = getNavigationWait(step);
+    await Promise.all([waitUntil && page.waitForNavigation({ waitUntil, timeout }), act()]);
+    await waitPageLoading(page, step, timeout);
+}
+
 async function waitPageLoading(page, pageInformations, TIMEOUT) {
     if (pageInformations.waitForSelector) {
         await page.locator(pageInformations.waitForSelector).setTimeout(TIMEOUT).wait();
     } else if (pageInformations.waitForXPath) {
         await page.locator(`::-p-xpath(${pageInformations.waitForXPath})`).setTimeout(TIMEOUT).wait();
-    } else if (isValidWaitForNavigation(pageInformations.waitForNavigation)) {
-        await page.waitForNavigation({ waitUntil: pageInformations.waitForNavigation, timeout: TIMEOUT });
-    } else if (pageInformations.waitForTimeout) {
+    } else if (pageInformations.waitForTimeout && !getNavigationWait(pageInformations)) {
         await waitForTimeout(pageInformations.waitForTimeout);
     }
 }
@@ -255,7 +265,8 @@ async function startActions(page, pageInformations, timeout, translator, pageLoa
 // Longest wait for the images, scripts and styles of a page whose HTML has arrived
 const LOAD_TIMEOUT_MS = 60000;
 
-async function doFirstAction(page, pageInformations, timeout, waitUntil = 'load') {
+async function doFirstAction(page, pageInformations, timeout, defaultWaitUntil = 'load') {
+    const waitUntil = getNavigationWait(pageInformations) || defaultWaitUntil;
     try {
         // A resource that never answers must not fail the audit: require the HTML, then wait for the rest
         const loaded = waitUntil === 'load' && new Promise((resolve) => page.once('load', () => resolve(true)));
@@ -283,6 +294,16 @@ async function doFirstAction(page, pageInformations, timeout, waitUntil = 'load'
 }
 
 async function doAction(page, action, actionName, timeout) {
+    if (!ACTION_TYPES.includes(action.type)) {
+        console.log(`Unknown action for '${actionName}' : ${action.type}`);
+        return;
+    }
+    await actThenWait(page, action, timeout, () => runAction(page, action));
+}
+
+const ACTION_TYPES = ['click', 'text', 'select', 'scroll', 'press'];
+
+async function runAction(page, action) {
     switch (action.type) {
         case 'click':
             await page.click(action.element);
@@ -299,11 +320,7 @@ async function doAction(page, action, actionName, timeout) {
         case 'press':
             await page.keyboard.press(action.key);
             break;
-        default:
-            console.log(`Unknown action for '${actionName}' : ${action.type}`);
-            return;
     }
-    await waitPageLoading(page, action, timeout);
 }
 
 // CDP events that chrome-har turns into a HAR
@@ -460,6 +477,21 @@ async function takeScreenshot(page, screenshotPath) {
     await page.screenshot({ path: screenshotPath });
 }
 
+// Longest wait for the login form to disappear, after the wait chosen by the user
+const LOGIN_TIMEOUT_MS = 10000;
+
+async function isLoginFormVisible(page, { fields, loginButtonSelector }) {
+    try {
+        for (const selector of [loginButtonSelector, ...fields.map((field) => field.selector)]) {
+            const element = await page.$(selector);
+            if (!(await element?.isVisible())) return false;
+        }
+        return true;
+    } catch {
+        return true; // the page is changing: look again
+    }
+}
+
 async function login(browser, loginInformations, options, proxy) {
     // Reuse the tab opened by the browser
     const page = (await browser.pages())[0];
@@ -484,13 +516,21 @@ async function login(browser, loginInformations, options, proxy) {
     }
     // Simulate a user waiting before clicking the button
     await waitForTimeout(1000);
-    await page.click(loginInformations.loginButtonSelector);
+    await actThenWait(page, loginInformations, options.timeout, async () => {
+        await page.click(loginInformations.loginButtonSelector);
+        if (loginInformations.screenshot) {
+            await takeScreenshot(page, loginInformations.screenshot);
+        }
+    });
 
-    if (loginInformations.screenshot) {
-        await takeScreenshot(page, loginInformations.screenshot);
+    // Without this check, the audit would report the public pages as the private ones
+    const deadline = Date.now() + Math.min(options.timeout || LOGIN_TIMEOUT_MS, LOGIN_TIMEOUT_MS);
+    while (await isLoginFormVisible(page, loginInformations)) {
+        if (Date.now() > deadline) {
+            throw new Error('Login failed: the form is still displayed. Check the login file, or raise waitForTimeout for a slow site.');
+        }
+        await waitForTimeout(250);
     }
-    // Don't wait for the full authentication procedure, just the next page
-    await waitPageLoading(page, loginInformations, options.timeout);
 }
 
 // Scores of the last action, repeated on its page and on the whole scenario.
@@ -803,6 +843,7 @@ async function createJsonReports(browser, pagesInformations, options, proxy, hea
 
 module.exports = {
     createJsonReports,
+    isSameSite,
     login,
     preparePage,
 };

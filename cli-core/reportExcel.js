@@ -39,7 +39,7 @@ async function create_XLSX_report(reportObject, options, translator) {
         globalSheet_data.push([element.nb, element.url]);
     });
     globalSheet_data.push([], [translator.translate('priorityPages')]);
-    globalReport_data.worstPages.forEach((element) => {
+    globalReport_data.worstEnvPages.forEach((element) => {
         globalSheet_data.push([
             element.nb,
             element.url,

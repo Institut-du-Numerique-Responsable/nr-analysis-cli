@@ -253,7 +253,7 @@ https://www.example.com/contact
 
 Règles :
 - 1 URL par ligne, sans guillemets ni séparateurs
-- les lignes commençant par `#` sont ignorées (commentaires)
+- un `#` en début de ligne ou après un espace ouvre un commentaire ; dans une URL, il fait partie de l'adresse (`https://www.example.com/#/panier`)
 - les lignes vides sont ignorées
 - les URLs doivent inclure le protocole (`https://`)
 
@@ -466,6 +466,14 @@ nr analyse --url https://www.example.com --recursive --depth 3 --max_pages 50
 | `--depth`     | Profondeur maximale du crawl                              | 5      |
 | `--max_pages` | Nombre maximum de pages à analyser                        | 200    |
 
+Si l'URL de départ redirige vers le même site (avec ou sans `www`, ou de HTTP
+vers HTTPS), le crawl continue à l'adresse d'arrivée.
+
+Avec `--login`, le crawl ignore les liens dont l'adresse ou le texte annonce une
+déconnexion ou une suppression, en français ou en anglais, et en affiche la
+liste. Il ne reconnaît pas les autres formulations : utilisez un compte de test
+sans droit de suppression.
+
 #### Commande complète
 
 ```
@@ -551,6 +559,9 @@ fields:
 loginButtonSelector: '#btn-login'
 waitForTimeout: 2000
 ```
+
+L'outil attend la disparition du formulaire, dix secondes au plus après le délai
+choisi. Si le formulaire reste affiché, il s'arrête avec le code 1.
 
 **Exemple de `proxy.yaml` :**
 
