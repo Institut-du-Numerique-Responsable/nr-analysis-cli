@@ -4,7 +4,7 @@
 
 Dans cet exemple, vous auditez trois pages de [institutnr.org](https://institutnr.org/),
 le site de l'Institut du Numérique Responsable. Les captures viennent d'un audit
-réel du 28 décembre 2026.
+réel du 28 décembre 2026, avec la version 2.1.0.
 
 <video controls preload="none" width="1280" height="720" style="max-width:100%;height:auto" poster="demo.jpg" src="demo.mp4">Vidéo de démonstration.</video>
 
@@ -31,7 +31,7 @@ Vous trouverez cette liste dans [`docs/demo-pages.txt`](./demo-pages.txt).
 nr analyse pages.txt
 ```
 
-L'audit de la vidéo a duré 10 secondes. La durée dépend du site et de votre
+L'audit de la vidéo a duré 6 secondes. La durée dépend du site et de votre
 connexion.
 
 **3. Ouvrez le rapport.** L'outil l'écrit dans le dossier `resultat/` du projet. Le
@@ -41,12 +41,12 @@ fichier qui finit par `_index.html` résume l'audit.
 
 | Étape de la vidéo | Ce que vous voyez | Ce que vous en faites |
 | ----------------- | ----------------- | --------------------- |
-| Quatre notes sur 100 | 68 en environnement, 66 en accessibilité, 75 en sécurité, 63 en performance serveur | Repérer l'axe le plus faible |
-| Classement des pages | La page d'accueil a la note environnementale la plus basse : 65 | Commencer par cette page |
+| Quatre notes sur 100 | 69 en environnement, 81 en accessibilité, 75 en sécurité, 63 en performance serveur | Repérer l'axe le plus faible |
+| Classement des pages | La page d'accueil a la note environnementale la plus basse : 66 | Commencer par cette page |
 | Empreinte | 1,56 g de CO₂e par visite, soit environ 1 556 kg pour un million de visites | Suivre l'évolution d'un audit à l'autre |
 | Détail de la page d'accueil | 32 requêtes, 1 045 Ko, 467 éléments dans le DOM | Comparer avant et après une modification |
 | Recommandations | Passer les images en AVIF ou WebP | Planifier la correction |
-| Constats d'accessibilité | Les liens, boutons et textes en cause, extraits de la page | Vérifier puis corriger chaque élément |
+| Constats d'accessibilité | Les liens et les textes en cause, extraits de la page | Vérifier puis corriger chaque élément |
 | Bonnes pratiques | La priorité, l'effort et l'impact de chaque règle | Choisir l'ordre des corrections |
 
 L'empreinte est une estimation, calculée par un modèle. Les contrôles automatiques
