@@ -8,16 +8,18 @@ defaults:
     values:
       layout: default
       lang: fr
-      title: "Guide : auditer un site web en ligne de commande"
+      title: "Guide : audit web en ligne de commande"
       description: "Installer nr-analysis-cli, lancer un audit d'écoconception et d'accessibilité, lire le rapport : options, scénarios YAML et 75 règles et contrôles."
+      image: /share-fr.jpg
       translation: guide.en.html
   - scope:
       path: guide.en.md
     values:
       layout: default
       lang: en
-      title: "Guide: audit a website from the command line"
+      title: "Guide: command-line website audit"
       description: "Install nr-analysis-cli, run a web sustainability and accessibility audit, read the report: options, YAML scenarios and 75 rules and checks."
+      image: /share-en.jpg
       translation: guide.html
   - scope:
       path: architecture.md
@@ -26,6 +28,7 @@ defaults:
       lang: fr
       title: "Architecture et guide du contributeur"
       description: "Comment le code de nr-analysis-cli est organisé, comment ajouter une règle d'écoconception ou un contrôle, comment vérifier une modification."
+      image: /share-fr.jpg
       translation: architecture.en.html
   - scope:
       path: architecture.en.md
@@ -34,13 +37,14 @@ defaults:
       lang: en
       title: "Architecture and contributor guide"
       description: "How the nr-analysis-cli code is organised, how to add an eco-design rule or a check, and how to verify a change."
+      image: /share-en.jpg
       translation: architecture.html
   - scope:
       path: demo.md
     values:
       layout: default
       lang: fr
-      title: "Démo vidéo : auditer l'écoconception de trois pages web"
+      title: "Démo vidéo : audit d'écoconception web"
       description: "En une minute : lancer un audit d'écoconception et d'accessibilité sur trois pages d'un site réel, puis lire le rapport."
       image: /demo.jpg
       translation: demo.en.html
@@ -49,7 +53,7 @@ defaults:
     values:
       layout: default
       lang: en
-      title: "Video demo: a sustainability audit of three web pages"
+      title: "Video demo: web sustainability audit"
       description: "In one minute: run a sustainability and accessibility audit on three pages of a real website, then read the report."
       image: /demo.jpg
       translation: demo.html

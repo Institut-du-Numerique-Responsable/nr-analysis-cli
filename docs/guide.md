@@ -6,7 +6,7 @@ Manuel complet de `nr-analysis-cli` : installation, toutes les options, scénari
 
 ---
 
-# Sommaire
+## Sommaire
 
 - [Pour commencer](#pour-commencer)
   - [Démarrage rapide (5 min)](#démarrage-rapide-5-min)
@@ -39,9 +39,9 @@ Manuel complet de `nr-analysis-cli` : installation, toutes les options, scénari
 
 ---
 
-# Pour commencer
+## Pour commencer
 
-## Démarrage rapide (5 min)
+### Démarrage rapide (5 min)
 
 Si vous découvrez l'outil, voici les 4 étapes minimales pour produire votre premier rapport.
 
@@ -62,7 +62,7 @@ nr analyse urls.txt
 
 Le rapport HTML s'ouvre dans n'importe quel navigateur (`open` sur macOS, `xdg-open` sur Linux, double-clic sur Windows).
 
-### Commande type — audit crawl complet d'un site français
+#### Commande type — audit crawl complet d'un site français
 
 Cas typique : crawler automatiquement un site grand public hébergé/consulté en France, avec la méthodologie calibrée ARCEP/ADEME.
 
@@ -87,7 +87,7 @@ Les flags `--country FRA`, `--language fr`, `--methodology negaoctet` et `--wait
 
 Le rapport global sort dans `~/Downloads/<date>_<host>.html` (mode `--url`) ou `resultat/<date>_<host>_index.html` (mode fichier `urls.txt`).
 
-### Mémo — lancer une analyse sur un nouveau site
+#### Mémo — lancer une analyse sur un nouveau site
 
 Remplacer l'URL par le site à auditer. Exemple avec `https://institutnr.org/` :
 
@@ -136,7 +136,7 @@ nr analyse \
 
 ---
 
-### Alias shell (optionnel)
+#### Alias shell (optionnel)
 
 Pour éviter de répéter les flags français, ajouter à `~/.zshrc` (ou `~/.bashrc`) :
 
@@ -153,7 +153,7 @@ nr-fr urls.txt                                # audit fichier de liste
 nr-fr-crawl --url https://www.example.com     # crawl 25 pages depth 2
 ```
 
-## Prérequis
+### Prérequis
 
 - **[Node.js](https://nodejs.org/) 22.12 ou supérieur** (LTS recommandée). Vérifier avec `node -v`.
 - **npm** (livré avec Node.js). Vérifier avec `npm -v`.
@@ -162,7 +162,7 @@ nr-fr-crawl --url https://www.example.com     # crawl 25 pages depth 2
 
 Pas besoin d'installer Chrome séparément : Puppeteer embarque sa propre version de Chromium.
 
-## Installation détaillée
+### Installation détaillée
 
 ```bash
 git clone https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli.git
@@ -174,7 +174,7 @@ npm link
 - `npm install` installe les dépendances **et** Chromium (~150 Mo, premier lancement uniquement).
 - `npm link` crée un lien symbolique global pour utiliser la commande `nr` depuis n'importe quel dossier.
 
-### Vérifier l'installation
+#### Vérifier l'installation
 
 ```bash
 nr --help
@@ -182,7 +182,7 @@ nr --help
 
 Vous devez voir la liste des commandes (`analyse`, `parseSitemap`).
 
-### Mettre à jour l'outil
+#### Mettre à jour l'outil
 
 Dans le dossier du projet :
 
@@ -202,7 +202,7 @@ Pour passer de la version 1.x à la 2.0.0 :
 3. Refaites un audit de référence. La note de la règle `OptimizeBitmapImages` peut
    baisser : ne comparez pas vos nouveaux résultats aux anciens.
 
-### Résolution des problèmes courants
+#### Résolution des problèmes courants
 
 | Problème | Solution |
 | -------- | -------- |
@@ -214,11 +214,11 @@ Pour passer de la version 1.x à la 2.0.0 :
 
 ---
 
-# Usage
+## Usage
 
-## Analyse
+### Analyse
 
-### Analyse directe d'une URL
+#### Analyse directe d'une URL
 
 La manière la plus rapide d'analyser un site :
 
@@ -234,11 +234,11 @@ Options utiles en mode `--url` :
 nr analyse --url https://www.example.com --output /tmp/rapport.html --format html
 ```
 
-### Analyse multi-pages via fichier plat `urls.txt`
+#### Analyse multi-pages via fichier plat `urls.txt`
 
 C'est la manière la plus simple d'auditer un lot de pages : une URL par ligne dans un fichier texte. Le rapport global agrège les moyennes, les **classements meilleures/pires pages** (environnement et accessibilité) et conserve le détail de chaque page.
 
-#### 1. Compléter `urls.txt`
+##### 1. Compléter `urls.txt`
 
 Un fichier d'exemple est fourni à la racine du dépôt (`urls.txt`). Format :
 
@@ -257,7 +257,7 @@ Règles :
 - les lignes vides sont ignorées
 - les URLs doivent inclure le protocole (`https://`)
 
-#### 2. Lancer l'audit
+##### 2. Lancer l'audit
 
 ```bash
 nr analyse urls.txt
@@ -281,7 +281,7 @@ open resultat/index.html       # macOS
 xdg-open resultat/index.html   # Linux
 ```
 
-#### 3. Options utiles
+##### 3. Options utiles
 
 ```bash
 # Ajuster le nombre de pages affichées dans les classements
@@ -294,7 +294,7 @@ nr analyse urls.txt --mobile
 nr analyse urls.txt --language en
 ```
 
-### Analyse via fichier YAML (parcours utilisateur)
+#### Analyse via fichier YAML (parcours utilisateur)
 
 Pour définir des **parcours utilisateur** (clic, saisie, login, scroll), créez un fichier YAML :
 
@@ -304,7 +304,7 @@ nr analyse url.yaml results.html
 
 Un exemple de fichier est disponible dans le dossier `samples/`.
 
-#### Construction du fichier d'entrée
+##### Construction du fichier d'entrée
 
 Le fichier `<url_input_file>` liste les URL à analyser au format YAML.
 
@@ -319,7 +319,7 @@ Le fichier `<url_input_file>` liste les URL à analyser au format YAML.
 | `screenshot`        | string  | Non         | Réalise une capture d'écran de la page (même en cas d'erreur)       |
 | `actions`           | list    | Non         | Réalise une suite d'actions avant d'analyser la page                |
 
-#### Conditions d'attente
+##### Conditions d'attente
 
 Le paramètre `waitForNavigation` exploite les fonctionnalités de Puppeteer :
 
@@ -345,7 +345,7 @@ Exemple de fichier `url.yaml` :
   waitForXPath: '//h1'
 ```
 
-#### Actions
+##### Actions
 
 Les actions permettent de définir un parcours utilisateur avant l'analyse.
 
@@ -362,7 +362,7 @@ Les actions permettent de définir un parcours utilisateur avant l'analyse.
 | `waitForTimeout`    | int     | Non         | Attend X ms après l'action                                                  |
 | `screenshot`        | string  | Non         | Capture d'écran après l'action (même en cas d'erreur)                       |
 
-##### click
+###### click
 
 Simule un clic sur un élément de la page.
 
@@ -381,7 +381,7 @@ Simule un clic sur un élément de la page.
       waitForSelector: '#nav-menu'
 ```
 
-##### press
+###### press
 
 Simule l'appui sur une touche du clavier.
 
@@ -399,7 +399,7 @@ Simule l'appui sur une touche du clavier.
       waitForTimeout: 1500
 ```
 
-##### scroll
+###### scroll
 
 Simule le défilement vers le bas de la page.
 
@@ -411,7 +411,7 @@ Simule le défilement vers le bas de la page.
       type: 'scroll'
 ```
 
-##### select
+###### select
 
 Simule la sélection de valeurs dans une liste déroulante.
 
@@ -430,7 +430,7 @@ Simule la sélection de valeurs dans une liste déroulante.
       values: ['technology']
 ```
 
-##### text
+###### text
 
 Simule la saisie de texte dans un champ de formulaire.
 
@@ -452,7 +452,7 @@ Avec les actions `text`, `select` et `press`, comme avec un mot de passe dans l'
       timeoutBefore: 1000
 ```
 
-### Analyse récursive (crawl)
+#### Analyse récursive (crawl)
 
 L'outil peut crawler automatiquement les liens internes d'un site à partir d'une URL de départ :
 
@@ -466,7 +466,7 @@ nr analyse --url https://www.example.com --recursive --depth 3 --max_pages 50
 | `--depth`     | Profondeur maximale du crawl                              | 5      |
 | `--max_pages` | Nombre maximum de pages à analyser                        | 200    |
 
-### Commande complète
+#### Commande complète
 
 ```
 nr analyse [url_input_file] [report_output_file] [options]
@@ -513,7 +513,7 @@ nr analyse [url_input_file] [report_output_file] [options]
 | `--influxdb_token`    |       | Token de connexion InfluxDB                                               |           |
 | `--influxdb_bucket`   |       | Bucket InfluxDB                                                           |           |
 
-### Empreinte carbone — choix méthodologique
+#### Empreinte carbone — choix méthodologique
 
 L'outil expose **trois indicateurs complémentaires** dans le rapport :
 
@@ -560,9 +560,9 @@ user: '<username>'
 password: '<password>'
 ```
 
-### Formats des rapports
+#### Formats des rapports
 
-#### Excel (xlsx)
+##### Excel (xlsx)
 
 ```bash
 nr analyse url.yaml results.xlsx
@@ -574,10 +574,11 @@ Le rapport Excel contient :
 - Un onglet global : moyenne de l'EcoIndex, pages et règles prioritaires à corriger.
 - Un onglet par URL : EcoIndex, consommation eau/GES, tableau des bonnes pratiques.
 
-![Onglet global](./rapport-xlsx-global.png)
-![Onglet page](./rapport-xlsx-detail-page.png)
+<img src="rapport-xlsx-global.png" width="939" height="1037" loading="lazy" alt="Onglet global">
 
-#### HTML
+<img src="rapport-xlsx-detail-page.png" width="517" height="1042" loading="lazy" alt="Onglet page">
+
+##### HTML
 
 ```bash
 nr analyse url.yaml results.html
@@ -589,10 +590,11 @@ Le rapport HTML contient :
 - Une page résumé : nombre de scénarios, erreurs, tableau récapitulatif, bonnes pratiques non respectées.
 - Une page par scénario : détail des requêtes, poids, EcoIndex, eau, GES et bonnes pratiques.
 
-![Page globale](./rapport-html-global.jpeg)
-![Page scénario](./rapport-html-detail-page.jpeg)
+<img src="report-fr.webp" width="1200" height="630" loading="lazy" alt="Page globale">
 
-#### InfluxDB/Grafana
+<img src="report-page-fr.webp" width="1200" height="630" loading="lazy" alt="Page scénario">
+
+##### InfluxDB/Grafana
 
 Envoie les données vers une instance InfluxDB pour visualisation dans Grafana :
 
@@ -615,12 +617,13 @@ nr analyse url.yaml results.html --format influxdbhtml \
   --grafana_link http://localhost:3000/d/YoK0Xjb4k/nr-analysis
 ```
 
-![Dashboard Grafana](./grafana-dashboard.png)
-![Rapport HTML avec InfluxDB](./rapport-html-global-avec-influxdb.jpeg)
+<img src="grafana-dashboard.webp" width="1400" height="875" loading="lazy" alt="Dashboard Grafana">
+
+<img src="report-influxdb.webp" width="1200" height="1740" loading="lazy" alt="Rapport HTML avec InfluxDB">
 
 ---
 
-## ParseSiteMap
+### ParseSiteMap
 
 Convertit une sitemap XML en fichier YAML utilisable par `nr analyse` :
 
@@ -633,7 +636,7 @@ nr parseSitemap https://www.example.com/sitemap.xml url.yaml
 | `sitemap_url`      | URL de la sitemap à transformer               | *(requis)* |
 | `yaml_output_file` | Chemin du fichier YAML généré                 | `url.yaml` |
 
-## Flags généraux
+### Flags généraux
 
 | Flag   | Description                                                        |
 | ------ | ------------------------------------------------------------------ |
@@ -641,7 +644,7 @@ nr parseSitemap https://www.example.com/sitemap.xml url.yaml
 
 ---
 
-# Référentiel des règles évaluées
+## Référentiel des règles évaluées
 
 Chaque page auditée est notée sur 4 axes indépendants. Le grade global va de **A** (excellent) à **G** (très mauvais).
 
@@ -680,9 +683,9 @@ L'axe environnement produit aussi un score par catégorie WSG (`Web Development`
 
 ---
 
-## 1. Environnement — règles d'éco-conception (37)
+### 1. Environnement — règles d'éco-conception (37)
 
-### 1.1 Optimisation du transfert (poids et requêtes)
+#### 1.1 Optimisation du transfert (poids et requêtes)
 
 | Règle | ID | Ce qu'elle mesure | Critère de réussite |
 | ----- | -- | ----------------- | ------------------- |
@@ -696,7 +699,7 @@ L'axe environnement produit aussi un score par catégorie WSG (`Web Development`
 | Éviter les redirections | `NoRedirect` | Nombre de redirections HTTP rencontrées | 0 |
 | Éviter les requêtes en erreur | `HttpError` | Nombre de réponses HTTP 4xx/5xx | 0 |
 
-### 1.2 Optimisation des assets
+#### 1.2 Optimisation des assets
 
 | Règle | ID | Ce qu'elle mesure | Critère de réussite |
 | ----- | -- | ----------------- | ------------------- |
@@ -707,7 +710,7 @@ L'axe environnement produit aussi un score par catégorie WSG (`Web Development`
 | Limiter le nombre de fichiers CSS | `StyleSheets` | Nombre de fichiers CSS chargés | < 3 |
 | Valider le JavaScript | `JsValidate` | Erreurs JS détectées dans la console | 0 |
 
-### 1.3 Images
+#### 1.3 Images
 
 | Règle | ID | Ce qu'elle mesure | Critère de réussite |
 | ----- | -- | ----------------- | ------------------- |
@@ -728,7 +731,7 @@ dimensions dans le fichier. Il ne les connaît pas pour un TIFF, ni pour une ima
 que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus de
 500 Ko.
 
-### 1.4 Polices
+#### 1.4 Polices
 
 | Règle | ID | Ce qu'elle mesure | Critère de réussite |
 | ----- | -- | ----------------- | ------------------- |
@@ -736,7 +739,7 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 | Optimiser le chargement des polices | `OptimizeFonts` | Nombre de fichiers ≤ 2 **et** poids total ≤ 100 Ko | les deux |
 | Sous-ensemble (unicode-range) | `FontSubsetting` | Utilisation de `unicode-range` dans `@font-face` | au moins 1 |
 
-### 1.5 Performances de rendu
+#### 1.5 Performances de rendu
 
 | Règle | ID | Ce qu'elle mesure | Critère de réussite |
 | ----- | -- | ----------------- | ------------------- |
@@ -745,7 +748,7 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 | Pas d'autoplay vidéo/audio | `NoAutoplayVideo` | Présence d'attributs `autoplay` | 0 |
 | Pas de plugins navigateur | `Plugins` | `<object>`, `<embed>` (Flash, Java, Silverlight) | 0 |
 
-### 1.6 Confidentialité et empreinte indirecte
+#### 1.6 Confidentialité et empreinte indirecte
 
 | Règle | ID | Ce qu'elle mesure | Critère de réussite |
 | ----- | -- | ----------------- | ------------------- |
@@ -753,7 +756,7 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 | Limiter les iframes tierces | `NoExternalIframes` | iframes vers des domaines tiers | seuil interne |
 | Pas de widgets sociaux officiels | `SocialNetworkButton` | Présence X/Twitter, LinkedIn badges, Facebook Like, etc. | 0 |
 
-### 1.7 Adaptation à l'utilisateur
+#### 1.7 Adaptation à l'utilisateur
 
 | Règle | ID | Ce qu'elle mesure | Critère de réussite |
 | ----- | -- | ----------------- | ------------------- |
@@ -764,9 +767,9 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 
 ---
 
-## 2. Social — accessibilité (17 contrôles)
+### 2. Social — accessibilité (17 contrôles)
 
-### 2.1 Tanaguru / RGAA (12)
+#### 2.1 Tanaguru / RGAA (12)
 
 | Contrôle | ID | Ce qu'il vérifie |
 | -------- | -- | ---------------- |
@@ -783,7 +786,7 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 | Titre des iframes | `IframeTitle` | Attribut `title` sur chaque `<iframe>` |
 | Ordre de tabulation | `TabIndex` | Pas de `tabindex` > 0 |
 
-### 2.2 Contrôles NR complémentaires (5)
+#### 2.2 Contrôles NR complémentaires (5)
 
 | Contrôle | ID | Ce qu'il vérifie |
 | -------- | -- | ---------------- |
@@ -795,7 +798,7 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 
 ---
 
-## 3. Cyber — sécurité serveur (14 contrôles)
+### 3. Cyber — sécurité serveur (14 contrôles)
 
 | Contrôle | ID | Ce qu'il vérifie | Sévérité |
 | -------- | -- | ---------------- | -------- |
@@ -816,7 +819,7 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 
 ---
 
-## 4. Performance serveur (7 contrôles)
+### 4. Performance serveur (7 contrôles)
 
 | Contrôle | ID | Ce qu'il vérifie | Sévérité |
 | -------- | -- | ---------------- | -------- |
@@ -830,9 +833,9 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 
 ---
 
-## 5. Scores et métriques calculés
+### 5. Scores et métriques calculés
 
-### 5.1 Les six scores
+#### 5.1 Les six scores
 
 | Score | Ce qu'il mesure | Échelle |
 | ----- | --------------- | ------- |
@@ -858,7 +861,7 @@ Un indice `low` signale un diagnostic à lire avec prudence, par exemple une pag
 légère hébergée sur un mix carboné, et le rapport explique lequel des deux
 modèles tire le score vers le bas.
 
-### 5.2 Métriques environnementales
+#### 5.2 Métriques environnementales
 
 | Métrique | Modèle | Unité |
 | -------- | ------ | ----- |
@@ -876,7 +879,7 @@ L'EcoIndex donne en plus sa propre estimation de CO₂ et d'eau, par visite et
 pour 1 million de visites, calculée selon la formule ecoindex.fr. Les deux
 estimations figurent côte à côte dans le rapport.
 
-### 5.3 Sorties d'analyse
+#### 5.3 Sorties d'analyse
 
 Au-delà des chiffres, chaque rapport multi-pages contient :
 
@@ -891,13 +894,13 @@ Au-delà des chiffres, chaque rapport multi-pages contient :
 
 ---
 
-# Licence et conditions d'utilisation
+## Licence et conditions d'utilisation
 
 Cet outil est distribué sous licence **GNU Affero General Public License v3.0 ou ultérieure (AGPL-3.0-or-later)** — voir `LICENSE`.
 
 Il intègre des composants dérivés de l'extension Chrome [GreenIT-Analysis](https://github.com/cnumr/GreenIT-Analysis) (Copyright © 2019 didierfred) et du projet [EcoMeter](https://gitlab.com/ecoconceptionweb/ecometer) (Copyright © 2016), tous deux sous AGPL-3.0. Voir les en-têtes de fichiers dans `nr-core/`.
 
-## Implications AGPL pour les utilisateurs
+### Implications AGPL pour les utilisateurs
 
 L'usage commercial, interne ou externe, est autorisé : l'AGPL n'interdit ni la vente ni l'usage à but lucratif. Un usage interne sans redistribution ne crée aucune obligation au-delà du respect des en-têtes de copyright.
 
@@ -905,7 +908,7 @@ Deux cas demandent plus d'attention. Si vous déployez l'outil (modifié ou non)
 
 En cas de doute, le [texte officiel de l'AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) fait foi.
 
-## Crédits
+### Crédits
 
 - Algorithme EcoIndex et règles d'éco-conception : [collectif GreenIT.fr](https://collectif.greenit.fr/), [ecoindex.fr](https://www.ecoindex.fr/).
 - Extension GreenIT-Analysis : [cnumr / didierfred](https://github.com/cnumr/GreenIT-Analysis).

@@ -38,7 +38,7 @@ test('a real audit reads external files, scores defaults and keeps headers on th
     const source = 'function a() {\n  var x = 1;\n\n  return x;\n}\n'.repeat(50);
     const styles = '.a {\n  color: red;\n}\n@font-face {\n font-family: Z;\n src: url(z.woff2);\n}\n'.repeat(20);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9">${'\n    <g></g>'.repeat(200)}</svg>`;
-    const jpeg = fs.readFileSync(path.join(root, 'docs/rapport-html-global.jpeg'));
+    const jpeg = fs.readFileSync(path.join(root, 'tests/fixtures/heavy.jpeg'));
     const seen = { site: new Set(), thirdParty: [] };
     const thirdParty = await listen((req, res) => {
         seen.thirdParty.push(req.headers['x-token']);
@@ -289,7 +289,7 @@ test('page scripts cannot observe the audit', async (t) => {
 });
 
 test('the default waits for slow images, and a stuck one does not block the audit', async (t) => {
-    const jpeg = fs.readFileSync(path.join(root, 'docs/rapport-html-global.jpeg'));
+    const jpeg = fs.readFileSync(path.join(root, 'tests/fixtures/heavy.jpeg'));
     const site = await listen((req, res) => {
         if (req.url === '/stuck.jpg') return; // never answers
         if (req.url === '/slow.jpg') return setTimeout(() => res.writeHead(200, { 'content-type': 'image/jpeg' }).end(jpeg), 1500);
