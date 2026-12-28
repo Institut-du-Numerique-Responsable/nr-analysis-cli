@@ -5,6 +5,8 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.0.2] - 2026-12-28
+
 ### Corrigé
 
 - Avec `--login`, le crawl n'ouvre plus les liens de déconnexion ou de
@@ -245,7 +247,8 @@ Le dépôt reprend l'historique de GreenIT-Analysis-cli, dont la première versi
 remonte à mars 2021. Les évolutions antérieures à la refonte INR d'avril 2026
 sont consultables dans l'historique Git.
 
-[Non publié]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.0.1...main
+[Non publié]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.0.2...main
+[2.0.2]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v1.3.1...v2.0.0
 [1.3.1]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v1.3.0...v1.3.1
