@@ -5,6 +5,9 @@
 ## Docs
 
 - [Site du projet](https://institut-du-numerique-responsable.github.io/nr-analysis-cli/)
+- [Project website in English](https://institut-du-numerique-responsable.github.io/nr-analysis-cli/index.en.html)
+- [Wiki : recettes, problemes courants, glossaire](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/wiki)
+- [Wiki in English](https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/wiki/English)
 - [Demo pas a pas, avec video](https://institut-du-numerique-responsable.github.io/nr-analysis-cli/demo.html)
 - [Step-by-step demo in English](https://institut-du-numerique-responsable.github.io/nr-analysis-cli/demo.en.html)
 - [Guide detaille](https://institut-du-numerique-responsable.github.io/nr-analysis-cli/guide.html) : installation (Node.js 22.12 ou plus recent), options, regles

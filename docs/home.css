@@ -1,0 +1,118 @@
+:root {
+  --bg: #fbfcfe;
+  --text: #101823;
+  --muted: #56626f;
+  --accent: #0d3280;
+  --accent-solid: #0d3280;
+  --border: #dce3ec;
+  --code-bg: #eef2f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1420;
+    --text: #e6ecf3;
+    --muted: #94a2b3;
+    --accent: #5aa9ea;
+    --accent-solid: #1c4d8f;
+    --border: #23303f;
+    --code-bg: #182233;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+}
+main {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem 6rem;
+}
+header.hero {
+  margin-bottom: 3rem;
+}
+.kicker {
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.6rem;
+}
+h1 {
+  font-size: 2rem;
+  line-height: 1.25;
+  margin: 0 0 1rem;
+}
+h2 {
+  font-size: 1.3rem;
+  margin: 3rem 0 1rem;
+  border-top: 1px solid var(--border);
+  padding-top: 2rem;
+}
+p { margin: 0 0 1rem; }
+.lede {
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+a { color: var(--accent); }
+code {
+  background: var(--code-bg);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+pre {
+  background: var(--code-bg);
+  padding: 1rem 1.2rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.9rem;
+}
+pre code { background: none; padding: 0; }
+ul { padding-left: 1.3rem; }
+li { margin-bottom: 0.4rem; }
+img, video {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  display: block;
+  margin: 1rem 0;
+}
+figcaption {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: -0.6rem;
+  margin-bottom: 1.5rem;
+}
+.cta {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+.btn {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.95rem;
+  border: 1px solid var(--border);
+}
+.btn.primary {
+  background: var(--accent-solid);
+  color: #fff;
+  border-color: var(--accent-solid);
+}
+footer {
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+th, td { text-align: left; padding: 0.4rem 0.6rem 0.4rem 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; }

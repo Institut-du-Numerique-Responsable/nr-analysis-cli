@@ -6,7 +6,7 @@ Full manual for `nr-analysis-cli`: installation, every option, YAML scenarios, r
 
 ---
 
-# Summary
+## Summary
 
 - [Getting started](#getting-started)
   - [Quick start (5 min)](#quick-start-5-min)
@@ -39,9 +39,9 @@ Full manual for `nr-analysis-cli`: installation, every option, YAML scenarios, r
 
 ---
 
-# Getting started
+## Getting started
 
-## Quick start (5 min)
+### Quick start (5 min)
 
 If you're new to the tool, here are the four steps to produce your first report.
 
@@ -62,7 +62,7 @@ nr analyse urls.txt
 
 The HTML report opens in any browser (`open` on macOS, `xdg-open` on Linux, double-click on Windows).
 
-### Typical command — full crawl audit of a French site
+#### Typical command — full crawl audit of a French site
 
 Typical case: automatically crawling a public-facing site hosted or accessed from France, using the ARCEP/ADEME calibrated methodology.
 
@@ -87,7 +87,7 @@ nr analyse \
 
 The global report is written to `~/Downloads/<date>_<host>.html` (`--url` mode) or `resultat/<date>_<host>_index.html` (`urls.txt` file mode).
 
-### Cheat sheet — running an analysis on a new site
+#### Cheat sheet — running an analysis on a new site
 
 Replace the URL with the site to audit. Example with `https://institutnr.org/`:
 
@@ -136,7 +136,7 @@ nr analyse \
 
 ---
 
-### Shell alias (optional)
+#### Shell alias (optional)
 
 To avoid repeating the French flags, add to `~/.zshrc` (or `~/.bashrc`):
 
@@ -153,7 +153,7 @@ nr-fr urls.txt                                # audit a list file
 nr-fr-crawl --url https://www.example.com     # crawl 25 pages, depth 2
 ```
 
-## Prerequisites
+### Prerequisites
 
 - **[Node.js](https://nodejs.org/) 22.12 or later** (LTS recommended). Check with `node -v`.
 - **npm** (bundled with Node.js). Check with `npm -v`.
@@ -162,7 +162,7 @@ nr-fr-crawl --url https://www.example.com     # crawl 25 pages, depth 2
 
 No need to install Chrome separately: Puppeteer bundles its own Chromium build.
 
-## Detailed installation
+### Detailed installation
 
 ```bash
 git clone https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli.git
@@ -174,7 +174,7 @@ npm link
 - `npm install` installs the dependencies **and** Chromium (~150 MB, first run only).
 - `npm link` creates a global symlink so you can use the `nr` command from any folder.
 
-### Check the installation
+#### Check the installation
 
 ```bash
 nr --help
@@ -182,7 +182,7 @@ nr --help
 
 You should see the list of commands (`analyse`, `parseSitemap`).
 
-### Update the tool
+#### Update the tool
 
 In the project folder:
 
@@ -202,7 +202,7 @@ To move from version 1.x to 2.0.0:
 3. Run a new reference audit. The score of the `OptimizeBitmapImages` rule can drop:
    do not compare your new results with the old ones.
 
-### Common troubleshooting
+#### Common troubleshooting
 
 | Problem | Solution |
 | ------- | -------- |
@@ -214,11 +214,11 @@ To move from version 1.x to 2.0.0:
 
 ---
 
-# Usage
+## Usage
 
-## Analysis
+### Analysis
 
-### Direct URL analysis
+#### Direct URL analysis
 
 The fastest way to analyze a website:
 
@@ -234,11 +234,11 @@ Useful options with `--url`:
 nr analyse --url https://www.example.com --output /tmp/report.html --format html
 ```
 
-### Multi-page analysis from a flat `urls.txt` file
+#### Multi-page analysis from a flat `urls.txt` file
 
 The simplest way to audit a batch of pages: one URL per line in a text file. The global report aggregates averages, **best/worst page rankings** (environment and accessibility) and keeps per-page detail.
 
-#### 1. Fill in `urls.txt`
+##### 1. Fill in `urls.txt`
 
 A sample file ships at the repository root (`urls.txt`). Format:
 
@@ -257,7 +257,7 @@ Rules:
 - empty lines are ignored
 - URLs must include the protocol (`https://`)
 
-#### 2. Run the audit
+##### 2. Run the audit
 
 ```bash
 nr analyse urls.txt
@@ -281,7 +281,7 @@ open resultat/index.html       # macOS
 xdg-open resultat/index.html   # Linux
 ```
 
-#### 3. Useful options
+##### 3. Useful options
 
 ```bash
 # Adjust the number of pages shown in the rankings
@@ -294,7 +294,7 @@ nr analyse urls.txt --mobile
 nr analyse urls.txt --language en
 ```
 
-### Analysis from a YAML file (user journeys)
+#### Analysis from a YAML file (user journeys)
 
 To define **user journeys** (click, type, log in, scroll), create a YAML file:
 
@@ -304,7 +304,7 @@ nr analyse url.yaml results.html
 
 A sample file is available in the `samples/` folder.
 
-#### Input file structure
+##### Input file structure
 
 The `<url_input_file>` lists URLs to analyze in YAML format.
 
@@ -319,7 +319,7 @@ The `<url_input_file>` lists URLs to analyze in YAML format.
 | `screenshot`        | string  | No       | Take a screenshot of the page (even on error)                        |
 | `actions`           | list    | No       | Perform a series of actions before analyzing the page                |
 
-#### Waiting conditions
+##### Waiting conditions
 
 The `waitForNavigation` parameter uses Puppeteer features to detect page load completion:
 
@@ -345,7 +345,7 @@ Example `url.yaml` file:
   waitForXPath: '//h1'
 ```
 
-#### Actions
+##### Actions
 
 Actions let you define a user journey before the analysis runs.
 
@@ -362,7 +362,7 @@ Actions let you define a user journey before the analysis runs.
 | `waitForTimeout`    | int     | No       | Wait X ms after the action                                                 |
 | `screenshot`        | string  | No       | Take a screenshot after the action (even on error)                         |
 
-##### click
+###### click
 
 Simulates a click on a page element.
 
@@ -381,7 +381,7 @@ Simulates a click on a page element.
       waitForSelector: '#nav-menu'
 ```
 
-##### press
+###### press
 
 Simulates pressing a keyboard key.
 
@@ -399,7 +399,7 @@ Simulates pressing a keyboard key.
       waitForTimeout: 1500
 ```
 
-##### scroll
+###### scroll
 
 Simulates scrolling to the bottom of the page.
 
@@ -411,7 +411,7 @@ Simulates scrolling to the bottom of the page.
       type: 'scroll'
 ```
 
-##### select
+###### select
 
 Simulates selecting values from a dropdown list.
 
@@ -430,7 +430,7 @@ Simulates selecting values from a dropdown list.
       values: ['technology']
 ```
 
-##### text
+###### text
 
 Simulates typing text into a form field.
 
@@ -452,7 +452,7 @@ With the `text`, `select` and `press` actions, or with a password in the URL, th
       timeoutBefore: 1000
 ```
 
-### Recursive analysis (crawl)
+#### Recursive analysis (crawl)
 
 The tool can automatically crawl internal links from a starting URL:
 
@@ -466,7 +466,7 @@ nr analyse --url https://www.example.com --recursive --depth 3 --max_pages 50
 | `--depth`     | Maximum crawl depth                                     | 5       |
 | `--max_pages` | Maximum number of pages to crawl and analyze            | 200     |
 
-### Full command reference
+#### Full command reference
 
 ```
 nr analyse [url_input_file] [report_output_file] [options]
@@ -514,7 +514,7 @@ nr analyse [url_input_file] [report_output_file] [options]
 | `--influxdb_token`    |       | InfluxDB connection token                                                 |           |
 | `--influxdb_bucket`   |       | InfluxDB bucket                                                           |           |
 
-### Carbon footprint — methodology
+#### Carbon footprint — methodology
 
 The tool exposes three complementary indicators in the report:
 
@@ -561,9 +561,9 @@ user: '<username>'
 password: '<password>'
 ```
 
-### Report formats
+#### Report formats
 
-#### Excel (xlsx)
+##### Excel (xlsx)
 
 ```bash
 nr analyse url.yaml results.xlsx
@@ -575,10 +575,11 @@ The Excel report contains:
 - A global tab: average EcoIndex, priority pages and rules to fix.
 - A tab per URL: EcoIndex, water/GHG indicators, best practices table.
 
-![Global tab](./rapport-xlsx-global.png)
-![Page tab](./rapport-xlsx-detail-page.png)
+<img src="rapport-xlsx-global.png" width="939" height="1037" loading="lazy" alt="Global tab">
 
-#### HTML
+<img src="rapport-xlsx-detail-page.png" width="517" height="1042" loading="lazy" alt="Page tab">
+
+##### HTML
 
 ```bash
 nr analyse url.yaml results.html
@@ -590,10 +591,11 @@ The HTML report contains:
 - A summary page: number of scenarios, errors, summary table, non-compliant best practices.
 - One page per scenario: HTTP requests, page weight, EcoIndex, water, GHG, best practices.
 
-![Global page](./rapport-html-global.jpeg)
-![Scenario page](./rapport-html-detail-page.jpeg)
+<img src="report-en.webp" width="1200" height="630" loading="lazy" alt="Global page">
 
-#### InfluxDB/Grafana
+<img src="report-page-en.webp" width="1200" height="630" loading="lazy" alt="Scenario page">
+
+##### InfluxDB/Grafana
 
 Sends data to an InfluxDB instance for visualization in Grafana:
 
@@ -616,12 +618,13 @@ nr analyse url.yaml results.html --format influxdbhtml \
   --grafana_link http://localhost:3000/d/YoK0Xjb4k/nr-analysis
 ```
 
-![Grafana dashboard](./grafana-dashboard.png)
-![HTML report with InfluxDB](./rapport-html-global-avec-influxdb.jpeg)
+<img src="grafana-dashboard.webp" width="1400" height="875" loading="lazy" alt="Grafana dashboard">
+
+<img src="report-influxdb.webp" width="1200" height="1740" loading="lazy" alt="HTML report with InfluxDB">
 
 ---
 
-## ParseSiteMap
+### ParseSiteMap
 
 Converts an XML sitemap into a YAML file usable by `nr analyse`:
 
@@ -634,7 +637,7 @@ nr parseSitemap https://www.example.com/sitemap.xml url.yaml
 | `sitemap_url`      | URL of the sitemap to convert        | *(required)* |
 | `yaml_output_file` | Path to the generated YAML file      | `url.yaml` |
 
-## General flags
+### General flags
 
 | Flag   | Description                                              |
 | ------ | ----------------------------------------------------------|
@@ -642,7 +645,7 @@ nr parseSitemap https://www.example.com/sitemap.xml url.yaml
 
 ---
 
-# Rules reference
+## Rules reference
 
 Every audited page is scored on 4 independent axes. The overall grade runs from **A** (excellent) to **G** (very poor).
 
@@ -681,9 +684,9 @@ The environment axis also produces a per-category WSG score (`Web Development`,
 
 ---
 
-## 1. Environment — eco-design rules (37)
+### 1. Environment — eco-design rules (37)
 
-### 1.1 Transfer optimization (weight and requests)
+#### 1.1 Transfer optimization (weight and requests)
 
 | Rule | ID | What it measures | Pass criterion |
 | ---- | -- | ------------------ | ---------------|
@@ -697,7 +700,7 @@ The environment axis also produces a per-category WSG score (`Web Development`,
 | Avoid redirects | `NoRedirect` | Number of HTTP redirects encountered | 0 |
 | Avoid failed requests | `HttpError` | Number of HTTP 4xx/5xx responses | 0 |
 
-### 1.2 Asset optimization
+#### 1.2 Asset optimization
 
 | Rule | ID | What it measures | Pass criterion |
 | ---- | -- | ------------------ | ----------------|
@@ -708,7 +711,7 @@ The environment axis also produces a per-category WSG score (`Web Development`,
 | Limit the number of CSS files | `StyleSheets` | Number of CSS files loaded | < 3 |
 | Validate JavaScript | `JsValidate` | JS errors detected in the console | 0 |
 
-### 1.3 Images
+#### 1.3 Images
 
 | Rule | ID | What it measures | Pass criterion |
 | ---- | -- | ------------------ | ----------------|
@@ -728,7 +731,7 @@ also reports any image over 500 KB. The tool reads the dimensions from the file.
 does not know them for a TIFF, or for an image that Chrome no longer holds in
 memory: it then reports only files over 500 KB.
 
-### 1.4 Fonts
+#### 1.4 Fonts
 
 | Rule | ID | What it measures | Pass criterion |
 | ---- | -- | ------------------ | ----------------|
@@ -736,7 +739,7 @@ memory: it then reports only files over 500 KB.
 | Optimize font loading | `OptimizeFonts` | File count ≤ 2 and total weight ≤ 100 KB | both |
 | Subsetting (unicode-range) | `FontSubsetting` | Use of `unicode-range` in `@font-face` | at least 1 |
 
-### 1.5 Rendering performance
+#### 1.5 Rendering performance
 
 | Rule | ID | What it measures | Pass criterion |
 | ---- | -- | ------------------ | ----------------|
@@ -745,7 +748,7 @@ memory: it then reports only files over 500 KB.
 | No autoplay video/audio | `NoAutoplayVideo` | Presence of `autoplay` attributes | 0 |
 | No browser plugins | `Plugins` | `<object>`, `<embed>` (Flash, Java, Silverlight) | 0 |
 
-### 1.6 Privacy and indirect footprint
+#### 1.6 Privacy and indirect footprint
 
 | Rule | ID | What it measures | Pass criterion |
 | ---- | -- | ------------------ | ----------------|
@@ -753,7 +756,7 @@ memory: it then reports only files over 500 KB.
 | Limit third-party iframes | `NoExternalIframes` | Iframes pointing to third-party domains | internal threshold |
 | No official social widgets | `SocialNetworkButton` | Presence of X/Twitter, LinkedIn badges, Facebook Like, etc. | 0 |
 
-### 1.7 User adaptation
+#### 1.7 User adaptation
 
 | Rule | ID | What it measures | Pass criterion |
 | ---- | -- | ------------------ | ----------------|
@@ -764,9 +767,9 @@ memory: it then reports only files over 500 KB.
 
 ---
 
-## 2. Social — accessibility (17 checks)
+### 2. Social — accessibility (17 checks)
 
-### 2.1 Tanaguru / RGAA (12)
+#### 2.1 Tanaguru / RGAA (12)
 
 | Check | ID | What it verifies |
 | ----- | -- | ------------------ |
@@ -783,7 +786,7 @@ memory: it then reports only files over 500 KB.
 | Iframe titles | `IframeTitle` | `title` attribute on every `<iframe>` |
 | Tab order | `TabIndex` | No `tabindex` greater than 0 |
 
-### 2.2 Additional checks (5)
+#### 2.2 Additional checks (5)
 
 | Check | ID | What it verifies |
 | ----- | -- | ------------------ |
@@ -795,7 +798,7 @@ memory: it then reports only files over 500 KB.
 
 ---
 
-## 3. Cyber — server security (14 checks)
+### 3. Cyber — server security (14 checks)
 
 | Check | ID | What it verifies | Severity |
 | ----- | -- | ------------------- | -------- |
@@ -816,7 +819,7 @@ memory: it then reports only files over 500 KB.
 
 ---
 
-## 4. Server performance (7 checks)
+### 4. Server performance (7 checks)
 
 | Check | ID | What it verifies | Severity |
 | ----- | -- | ------------------- | -------- |
@@ -830,9 +833,9 @@ memory: it then reports only files over 500 KB.
 
 ---
 
-## 5. Computed scores and metrics
+### 5. Computed scores and metrics
 
-### 5.1 The six scores
+#### 5.1 The six scores
 
 | Score | What it measures | Scale |
 | ----- | ---------------- | ----- |
@@ -859,7 +862,7 @@ flags a diagnosis to read carefully, for instance a light page hosted on a
 carbon-heavy grid, and the report states which of the two models drags the score
 down.
 
-### 5.2 Environmental metrics
+#### 5.2 Environmental metrics
 
 | Metric | Model | Unit |
 | ------ | ----- | ---- |
@@ -877,7 +880,7 @@ EcoIndex also produces its own CO₂ and water estimates, per visit and per
 million visits, following the ecoindex.fr formula. Both estimates sit side by
 side in the report.
 
-### 5.3 Analysis outputs
+#### 5.3 Analysis outputs
 
 Beyond the figures, every multi-page report contains:
 
@@ -892,13 +895,13 @@ Beyond the figures, every multi-page report contains:
 
 ---
 
-# License and terms of use
+## License and terms of use
 
 This tool is distributed under the **GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later)** — see `LICENSE`.
 
 It embeds components derived from the [GreenIT-Analysis](https://github.com/cnumr/GreenIT-Analysis) Chrome extension (Copyright © 2019 didierfred) and from the [EcoMeter](https://gitlab.com/ecoconceptionweb/ecometer) project (Copyright © 2016), both under AGPL-3.0. See the per-file copyright headers in `nr-core/`.
 
-## AGPL implications for users
+### AGPL implications for users
 
 Commercial use, internal or external, is allowed: AGPL doesn't forbid sale or for-profit use. Internal use without redistribution carries no obligation beyond preserving the copyright headers.
 
@@ -906,7 +909,7 @@ Two cases need more care. If you deploy the tool (modified or not) as a network-
 
 When in doubt, the [official AGPL-3.0 text](https://www.gnu.org/licenses/agpl-3.0.html) is the reference.
 
-## Credits
+### Credits
 
 - EcoIndex algorithm and eco-design rules: [GreenIT.fr collective](https://collectif.greenit.fr/), [ecoindex.fr](https://www.ecoindex.fr/).
 - GreenIT-Analysis extension: [cnumr / didierfred](https://github.com/cnumr/GreenIT-Analysis).

@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-[Version française](./README.md) · [Project page](https://institut-du-numerique-responsable.github.io/nr-analysis-cli/) · [Detailed guide](./docs/guide.en.md)
+[Version française](./README.md) · [Project page](https://institut-du-numerique-responsable.github.io/nr-analysis-cli/index.en.html) · [Detailed guide](./docs/guide.en.md)
 
 # nr-analysis-cli
 

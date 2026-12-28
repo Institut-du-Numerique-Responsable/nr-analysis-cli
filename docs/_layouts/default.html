@@ -8,11 +8,13 @@
     <link rel="alternate" hreflang="{{ page.lang }}" href="{{ page.url | absolute_url }}">
     <link rel="alternate" hreflang="{{ other }}" href="{{ page.translation | absolute_url }}">
     {% endif %}
+    <link rel="icon" href="https://institut-du-numerique-responsable.github.io/assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+    <style>img { height: auto; }</style>
   </head>
   <body>
     <main class="container-lg px-3 my-5 markdown-body">
-      <p><a href="{{ '/' | relative_url }}">{{ site.title }}</a></p>
+      <p><a href="{% if page.lang == 'en' %}{{ '/index.en.html' | relative_url }}{% else %}{{ '/' | relative_url }}{% endif %}">{{ site.title }}</a></p>
       {{ content }}
     </main>
   </body>

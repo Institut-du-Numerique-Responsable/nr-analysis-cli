@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>nr-analysis-cli: open source web sustainability audit</title>
+<meta name="description" content="A Node.js CLI that audits the environmental footprint, accessibility and security of a website, page by page.">
+<link rel="canonical" href="https://institut-du-numerique-responsable.github.io/nr-analysis-cli/index.en.html">
+<link rel="alternate" hreflang="fr" href="https://institut-du-numerique-responsable.github.io/nr-analysis-cli/">
+<link rel="alternate" hreflang="en" href="https://institut-du-numerique-responsable.github.io/nr-analysis-cli/index.en.html">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="nr-analysis-cli: open source web sustainability audit">
+<meta property="og:description" content="A Node.js CLI that audits the environmental footprint, accessibility and security of a website, page by page.">
+<meta property="og:url" content="https://institut-du-numerique-responsable.github.io/nr-analysis-cli/index.en.html">
+<meta property="og:image" content="https://institut-du-numerique-responsable.github.io/nr-analysis-cli/share-en.jpg">
+<meta property="og:locale" content="en_GB">
+<meta property="og:site_name" content="nr-analysis-cli">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="nr-analysis-cli: open source web sustainability audit">
+<meta name="twitter:description" content="A Node.js CLI that audits the environmental footprint, accessibility and security of a website, page by page.">
+<meta name="twitter:image" content="https://institut-du-numerique-responsable.github.io/nr-analysis-cli/share-en.jpg">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "nr-analysis-cli",
+  "description": "Node.js CLI that audits the environmental footprint, accessibility and server security of a website.",
+  "codeRepository": "https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli",
+  "programmingLanguage": "JavaScript",
+  "runtimePlatform": "Node.js 22.12",
+  "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+  "author": {
+    "@type": "Organization",
+    "name": "Institut du Numérique Responsable",
+    "url": "https://institutnr.org/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "Audit a website with nr-analysis-cli",
+  "description": "A real audit of three web pages, from the command to the eco-design and accessibility report. Captions in French.",
+  "thumbnailUrl": "https://institut-du-numerique-responsable.github.io/nr-analysis-cli/demo.jpg",
+  "contentUrl": "https://institut-du-numerique-responsable.github.io/nr-analysis-cli/demo.mp4",
+  "uploadDate": "2026-12-28T00:00:00+01:00",
+  "duration": "PT1M3S",
+  "inLanguage": "fr"
+}
+</script>
+
+<link rel="icon" href="https://institut-du-numerique-responsable.github.io/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="home.css">
+</head>
+<body>
+<main>
+
+<header class="hero">
+  <div class="kicker" lang="fr">Institut du Numérique Responsable</div>
+  <h1>nr-analysis-cli: web sustainability audit from the command line</h1>
+  <p class="lede">A Node.js CLI that audits the environmental footprint, accessibility and security of a website, page by page. You never have to open a browser yourself.</p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli">View the repository</a>
+    <a class="btn" href="guide.en.html">Read the documentation</a>
+    <a class="btn" href="./" hreflang="fr" lang="fr">Français</a>
+  </div>
+</header>
+
+<section>
+<p>Auditing the eco-design of a site by hand, one page at a time, becomes unmanageable beyond three URLs. This CLI takes the rule engine of the Chrome extension <a href="https://github.com/cnumr/GreenIT-Analysis">GreenIT-Analysis</a> and runs it in the background, on as many pages as you want, in a real Chromium driven by Puppeteer.</p>
+
+<p>Give it a URL, a list of URLs, a sitemap or a user journey written in YAML. It opens each page with the cache and service workers turned off, then applies 37 eco-design rules (RGESN, GR491, WSG), 17 accessibility checks, 14 server security checks and 7 performance checks. It also estimates the CO₂, water and energy used per visit, with the Sustainable Web Design v4 model and an ARCEP/ADEME calibration for sites hosted or visited in France. You get the result as HTML or Excel, or send it to InfluxDB for continuous monitoring.</p>
+
+<p>It suits teams that document an eco-design plan, agencies that audit client sites, and anyone who compares a site before and after a redesign.</p>
+</section>
+
+<h2>Watch the demo</h2>
+<p>A real audit of three pages of <a href="https://institutnr.org/">institutnr.org</a>, from the command to the report. The <a href="demo.en.html">demo page</a> describes each step in writing.</p>
+<video controls preload="none" width="1280" height="720" poster="demo.jpg" src="demo.mp4" aria-label="Demo of an audit, one minute, no sound, on-screen captions in French"></video>
+
+<h2>Try it in five minutes</h2>
+<p>You need <a href="https://nodejs.org/">Node.js</a> 22.12 or later, and git.</p>
+<pre><code>git clone https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli.git
+cd nr-analysis-cli
+npm install
+npm link
+
+nr analyse --url https://institutnr.org/ --language en</code></pre>
+<p>The tool saves the HTML report in <code>~/Downloads/</code>; open it in a browser. For a list of pages, a text file with one URL per line is enough: <code>nr analyse urls.txt --language en</code>.</p>
+
+<h2>Five ways to give it pages</h2>
+<table>
+<tr><th>Mode</th><th>Command</th></tr>
+<tr><td>One URL</td><td><code>nr analyse --url https://example.com</code></td></tr>
+<tr><td>A flat list</td><td><code>nr analyse urls.txt</code></td></tr>
+<tr><td>Crawl of internal links</td><td><code>nr analyse --url https://example.com --recursive --depth 3 --max_pages 100</code></td></tr>
+<tr><td>From a sitemap</td><td><code>nr parseSitemap https://example.com/sitemap.xml url.yaml</code></td></tr>
+<tr><td>User journey</td><td>YAML file that describes the <code>click</code>, <code>text</code>, <code>scroll</code>, <code>select</code> and <code>press</code> actions</td></tr>
+</table>
+<p>To audit pages behind a login, use <code>--login</code>, which replays a sign-in sequence before the analysis. You can simulate seven devices, from desktop to iPhone, go through a proxy, add HTTP headers, and get the reports in French or English. The <code>--ci</code> flag turns off the progress bar for continuous integration.</p>
+
+<h2>What you get</h2>
+<figure>
+  <img src="report-en.webp" width="1200" height="630" loading="lazy" alt="Global HTML report: environment, accessibility, security and server scores of three pages">
+  <figcaption>HTML report: overview of a multi-page audit</figcaption>
+</figure>
+<figure>
+  <img src="report-page-en.webp" width="1200" height="630" loading="lazy" alt="HTML report of one page: scores, number of requests, weight and DOM size">
+  <figcaption>Detail per page: requests, weight, EcoIndex, water, greenhouse gases, best practices</figcaption>
+</figure>
+<figure>
+  <img src="grafana-dashboard.webp" width="1400" height="875" loading="lazy" alt="Grafana dashboard fed by InfluxDB">
+  <figcaption>Monitoring over time with InfluxDB and Grafana</figcaption>
+</figure>
+
+<h2>Four axes, one score each</h2>
+<table>
+<tr><th>Axis</th><th>What the tool checks</th></tr>
+<tr><td>Environment</td><td>37 eco-design rules: weight, requests, images, fonts, tracking…</td></tr>
+<tr><td>Accessibility</td><td>12 Tanaguru/RGAA checks + 5 additional checks</td></tr>
+<tr><td>Security</td><td>14 server checks: TLS, HTTP headers, cookies, DNSSEC</td></tr>
+<tr><td>Server performance</td><td>7 infrastructure checks: HTTP/2, compression, cache, CDN</td></tr>
+</table>
+<p>Each rule returns a level A, B or C. The score of an axis is the average of these levels, weighted by the importance of the rule, and converts to a grade from A to G. The <a href="guide.en.html#rules-reference">detailed guide</a> lists the 75 rules and checks.</p>
+
+<h2>The figures</h2>
+<p>Besides the four axis scores, each page gets an EcoIndex, which measures structural complexity (DOM nodes, requests, weight), and a synthesis score that combines the EcoIndex with the SWDM v4 carbon footprint. The first model ignores the electricity mix; the second depends on it. When they diverge, the tool shows a confidence level and explains which one lowers the score.</p>
+<table>
+<tr><th>Metric</th><th>Unit</th></tr>
+<tr><td>CO₂ per visit, and weighted by the cache</td><td>g CO₂eq</td></tr>
+<tr><td>Water per visit</td><td>cL</td></tr>
+<tr><td>Energy per visit</td><td>Wh</td></tr>
+<tr><td>CO₂, water and energy for 1 million visits</td><td>kg CO₂eq, L, kWh</td></tr>
+<tr><td>Green hosting, checked with the Green Web Foundation</td><td>yes / no</td></tr>
+<tr><td>Carbon intensity of the device, network and data center</td><td>gCO₂/kWh</td></tr>
+</table>
+<p>The tool detects the country of the data center from CDN headers, then from IP geolocation. You can set it yourself, along with each carbon intensity, to use your own data.</p>
+
+<h2>What to do with it</h2>
+<p>On a multi-page audit, the report ranks the worst pages for environment and accessibility, the best ones, and the rules that fail most often across the site. It draws recommendations from the measurements: simplify the DOM, group requests, convert images, change host. The accessibility checks show the faulty elements, taken from the DOM, so that you can fix them.</p>
+
+<h2>Documentation</h2>
+<ul>
+  <li><a href="https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/README_EN.md">README</a>: installation and quick usage</li>
+  <li><a href="demo.en.html">Step-by-step demo</a>: a real audit, on video and in writing</li>
+  <li><a href="guide.en.html">Detailed guide</a>: every option, full rules reference</li>
+  <li><a href="architecture.en.html">Architecture and contributor guide</a>: how the code is organised, how to add a rule</li>
+  <li><a href="https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/wiki/English">Wiki</a>: recipes, fixes for common issues, glossary</li>
+  <li><a href="https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/CHANGELOG.md" hreflang="fr">Changelog</a>, in French</li>
+  <li><a href="https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/blob/main/SECURITY.md">Security policy</a></li>
+</ul>
+
+<h2>License</h2>
+<p>AGPL-3.0-or-later. The tool includes components derived from GreenIT-Analysis and EcoMeter, under the same license. Commercial use is allowed, but if you deploy a modified version as a service open to third parties, you must publish its source code. See the <a href="guide.en.html#license-and-terms-of-use">detailed guide</a>.</p>
+
+<footer>
+  <p><a href="https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli">Institut-du-Numerique-Responsable/nr-analysis-cli</a>, maintained by the <a href="https://institutnr.org/" lang="fr">Institut du Numérique Responsable</a>.</p>
+</footer>
+
+</main>
+</body>
+</html>
