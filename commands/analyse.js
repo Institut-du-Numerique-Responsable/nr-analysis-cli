@@ -60,12 +60,15 @@ function readUrlInputFile(filepath) {
 const UNSAFE_LINK = /(?<!\p{L})(log[-_ ]?(out|off)|sign[-_ ]?(out|off)|(se )?d[ée]connecter|d[ée]connexion|delete|remove|supprimer|suppression|unsubscribe|d[ée]sinscri(re|ption))(?!\p{L})/iu;
 
 // Read the links of a page that stay on its own site, after redirects.
-async function extractInternalLinks(browser, url, proxy, headers) {
+async function extractInternalLinks(browser, url, proxy, headers, onLeave) {
     const page = await browser.newPage();
     try {
         await preparePage(page, url, proxy, headers);
         await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
-        if (!isSameSite(page.url(), url)) return [];
+        if (!isSameSite(page.url(), url)) {
+            onLeave?.(new URL(page.url()).origin);
+            return [];
+        }
         return await page.evaluate(() =>
             [...document.querySelectorAll('a[href]')]
                 .filter((a) => a.origin === location.origin)
@@ -102,6 +105,7 @@ async function crawlUrls(browser, startUrl, maxDepth, maxPages, proxy, headers, 
     const visited = new Set();
     const queue = [{ url: new URL(startUrl).href, depth: 0 }];
     const result = [];
+    let redirectedTo;
 
     while (queue.length > 0 && result.length < maxPages) {
         const { url, depth } = queue.shift();
@@ -110,7 +114,9 @@ async function crawlUrls(browser, startUrl, maxDepth, maxPages, proxy, headers, 
         result.push({ url });
 
         if (depth < maxDepth && result.length < maxPages) {
-            const links = await extractInternalLinks(browser, url, proxy, headers);
+            const links = await extractInternalLinks(browser, url, proxy, headers, (origin) => {
+                if (depth === 0) redirectedTo = origin;
+            });
             for (const link of links) {
                 // The page can move to another site while we read it: our headers must not follow
                 if (!isSameSite(link.url, startUrl)) continue;
@@ -124,6 +130,8 @@ async function crawlUrls(browser, startUrl, maxDepth, maxPages, proxy, headers, 
     }
 
     console.log(`Crawl terminé : ${result.length} page(s) trouvée(s).`);
+    // Not followed on purpose: our headers must not reach another site
+    if (redirectedTo) console.warn(`L'adresse de départ redirige vers un autre site : ses liens n'ont pas été suivis. Pour l'auditer en entier, relancez avec --url ${redirectedTo}/`);
     if (skipped.size) console.log(`Liens de déconnexion ou de suppression ignorés : ${[...skipped].join(', ')}`);
     return result;
 }

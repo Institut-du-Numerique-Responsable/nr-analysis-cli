@@ -471,7 +471,9 @@ nr analyse --url https://www.example.com --recursive --depth 3 --max_pages 50
 | `--max_pages` | Maximum number of pages to crawl and analyze            | 200     |
 
 If the start URL redirects to the same site (with or without `www`, or from HTTP
-to HTTPS), the crawl continues from the final address.
+to HTTPS), the crawl continues from the final address. If it leads to another
+site, the crawl stops at that page and prints the address to run again: your
+headers must not reach another domain.
 
 With `--login`, the crawl skips links whose address or text announces a sign-out
 or a deletion, in French or English, and prints the list. It does not recognise
