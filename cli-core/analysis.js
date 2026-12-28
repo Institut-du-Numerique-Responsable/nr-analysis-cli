@@ -6,7 +6,7 @@ const { setTimeout: delay } = require('timers/promises');
 const { harFromMessages } = require('chrome-har');
 const { imageSize } = require('./imageSize');
 const sizes = require('../sizes.js');
-const { createProgressBar } = require('./utils');
+const { createProgressBar, once } = require('./utils');
 const { checkGreenHosting, computeCo2, computeEcoIndexImpact } = require('./co2Client');
 const { computeSynthetic, buildRecommendations } = require('./synthetic');
 const { detectDatacenterCountry } = require('./geoLookup');
@@ -127,7 +127,6 @@ async function analyseScenario(browser, pageInformations, options, translator, p
 
         scenarioResult.pages = pages;
         scenarioResult.success = true;
-        scenarioResult.nbBestPracticesToCorrect = 0;
     } catch (error) {
         console.error(hideSecrets(`Error while analyzing URL ${pageInformations.url} : ${error?.stack ?? error}`, pageInformations.url));
         scenarioResult.success = false;
@@ -309,10 +308,10 @@ async function runAction(page, action) {
             await page.click(action.element);
             break;
         case 'text':
-            await page.type(action.element, action.content, { delay: 100 });
+            await page.type(action.element, String(action.content), { delay: 100 });
             break;
         case 'select':
-            await page.select(action.element, ...action.values);
+            await page.select(action.element, ...action.values.map(String));
             break;
         case 'scroll':
             await scrollToBottom(page);
@@ -511,7 +510,7 @@ async function login(browser, loginInformations, options, proxy) {
     // Simulate a user waiting before typing login/password
     await waitForTimeout(1000);
     for (const field of loginInformations.fields) {
-        await page.type(field.selector, field.value);
+        await page.type(field.selector, String(field.value));
         await waitForTimeout(500);
     }
     // Simulate a user waiting before clicking the button
@@ -602,7 +601,9 @@ async function enrichResultsWithScoring(browser, results, options = {}, proxy, h
     const deviceCountry = (options.country || 'FRA').toUpperCase();
 
     const auditedUrl = results.pages[0].landingUrl;
-    const greenHostingResult = await checkGreenHosting(new URL(auditedUrl).host);
+    const { host } = new URL(auditedUrl);
+    const cache = options.siteCache || new Map();
+    const greenHostingResult = await once(cache, `green ${host}`, () => checkGreenHosting(host));
 
     let serverAuditResult = null;
     // The probes connect directly: behind a proxy they would measure the local network, not the site.
@@ -610,7 +611,8 @@ async function enrichResultsWithScoring(browser, results, options = {}, proxy, h
         try {
             serverAuditResult = await auditServer(
                 auditedUrl,
-                await getSession(browser, results, auditedUrl, options, headers)
+                await getSession(browser, results, auditedUrl, options, headers),
+                cache
             );
         } catch (e) {
             serverAuditResult = null;
@@ -625,10 +627,10 @@ async function enrichResultsWithScoring(browser, results, options = {}, proxy, h
                 ...((serverAuditResult.raw.dnsInfo && serverAuditResult.raw.dnsInfo.a) || []),
                 ...((serverAuditResult.raw.dnsInfo && serverAuditResult.raw.dnsInfo.aaaa) || []),
             ];
-            dcDetect = await detectDatacenterCountry({
-                headers: serverAuditResult.raw.headers || {},
-                ips,
-            });
+            // In an array, so that an unknown country is kept too
+            [dcDetect] = await once(cache, `country ${host}`, async () => [
+                await detectDatacenterCountry({ headers: serverAuditResult.raw.headers || {}, ips }),
+            ]);
         } catch (_e) {
             dcDetect = null;
         }
@@ -749,6 +751,7 @@ async function createJsonReports(browser, pagesInformations, options, proxy, hea
     // One directory per run, so that parallel runs do not delete each other's data
     const resultsDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'nr-analysis-'));
     options.resultsDirectory = resultsDirectory;
+    options.siteCache = new Map();
 
     const pageLoadingLabel = translator.translate('pageLoading');
 
@@ -785,24 +788,7 @@ async function createJsonReports(browser, pagesInformations, options, proxy, hea
             asyncFunctions.splice(
                 convert[results.tabId],
                 1,
-                analyseScenario(
-                    browser,
-                    results.pageInformations,
-                    {
-                        device: DEVICE,
-                        timeout: TIMEOUT,
-                        tabId: results.tabId,
-                        tryNb: results.tryNb + 1,
-                        proxy,
-                        headers,
-                        index: results.index,
-                        language: LANGUAGE,
-                        waitUntil: WAIT_UNTIL,
-                        mobile: options.mobile,
-                    },
-                    translator,
-                    pageLoadingLabel
-                )
+                scheduleScenario(results.index, results.tabId, { tryNb: results.tryNb + 1 })
             );
             continue;
         }

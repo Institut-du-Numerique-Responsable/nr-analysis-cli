@@ -44,7 +44,7 @@ function averageOrNull(scores) {
 async function create_global_report(reports, options, translator) {
     const TIMEOUT = options.timeout || 'No data';
     const MAX_TAB = options.max_tab || 'No data';
-    const RETRY = options.retry || 'No data';
+    const RETRY = options.retry ?? 'No data';
     const WORST_PAGES = options.worst_pages;
     const WORST_RULES = options.worst_rules;
     const DEVICE = options.device;
@@ -90,7 +90,6 @@ async function create_global_report(reports, options, translator) {
     const err = [];
     const bestPracticesTotal = {};
     let hostname;
-    let nbBestPracticesToCorrect = 0;
 
     // Read every sub-report file in parallel
     const allData = await Promise.all(
@@ -139,7 +138,6 @@ async function create_global_report(reports, options, translator) {
                 methodology = lastAct.co2Methodology || methodology;
                 methodologyLabel = lastAct.co2MethodologyLabel || methodologyLabel;
             }
-            nbBestPracticesToCorrect += obj.nbBestPracticesToCorrect;
             obj.pages.forEach((page) => {
                 if (!page.bestPractices) return;
                 for (const key in page.bestPractices) {
@@ -229,7 +227,6 @@ async function create_global_report(reports, options, translator) {
         retry: parseInt(RETRY),
         errors: err,
         worstRules: handleWorstRule(bestPracticesTotal, WORST_RULES),
-        nbBestPracticesToCorrect,
     };
 
     if (progressBar) progressBar.tick();

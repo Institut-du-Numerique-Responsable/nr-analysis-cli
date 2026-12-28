@@ -9,7 +9,7 @@ rulesManager.registerRule({
         if (!stats || stats.total === 0) return;
 
         var ratio = stats.lazy / stats.total * 100;
-        if (ratio >= 100) this.complianceLevel = 'A';
+        if (ratio >= 80) this.complianceLevel = 'A';
         else if (ratio >= 50) this.complianceLevel = 'B';
         else this.complianceLevel = 'C';
 

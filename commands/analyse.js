@@ -4,6 +4,7 @@ const path = require('path');
 const YAML = require('yaml');
 const puppeteer = require('puppeteer');
 const { createJsonReports, isSameSite, login, preparePage } = require('../cli-core/analysis.js');
+const { toCountryCode } = require('../cli-core/geoLookup.js');
 const { create_global_report } = require('../cli-core/reportGlobal.js');
 const { create_XLSX_report } = require('../cli-core/reportExcel.js');
 const { create_html_report } = require('../cli-core/reportHtml.js');
@@ -21,10 +22,13 @@ function slugifyHost(host) {
 
 function parseYamlFile(filepath, optionLabel) {
     try {
-        return YAML.parse(fs.readFileSync(filepath).toString());
+        const content = YAML.parse(fs.readFileSync(filepath).toString());
+        if (content !== null) return content;
     } catch (error) {
+        if (error.code === 'ENOENT') throw ` ${optionLabel} : file "${filepath}" not found.`;
         throw ` ${optionLabel} : "${filepath}" is not a valid YAML file: ${error.code} at ${JSON.stringify(error.linePos)}.`;
     }
+    throw ` ${optionLabel} : file "${filepath}" is empty.`;
 }
 
 // A # inside a URL is not a comment: it can be a route (#/cart)
@@ -45,7 +49,11 @@ function readUrlInputFile(filepath) {
     if (ext === '.txt' || ext === '.list' || ext === '') {
         return parseFlatUrlFile(filepath);
     }
-    return parseYamlFile(filepath, 'url_input_file');
+    const pages = parseYamlFile(filepath, 'url_input_file');
+    if (!Array.isArray(pages) || !pages.length || pages.some((page) => typeof page?.url !== 'string')) {
+        throw `url_input_file : "${filepath}" must be a list where each page has a url.`;
+    }
+    return pages;
 }
 
 // shortcut: recognises French and English names only, add a list to the login file if a site uses others
@@ -153,6 +161,9 @@ async function analyse_core(options) {
     if (options.recursive && !options.url) {
         throw '--recursive nécessite --url pour définir le point de départ du crawl.';
     }
+
+    if (options.country) options.country = toCountryCode(options.country, '--country');
+    if (options.dc_country) options.dc_country = toCountryCode(options.dc_country, '--dc_country');
 
     // Determine the list of pages to analyse
     let pagesInformations;

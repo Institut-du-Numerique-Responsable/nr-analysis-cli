@@ -15,34 +15,12 @@
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-let backgroundPageConnection;
-let currentRulesChecker;
-let lastAnalyseStartingTime = 0;
-let measuresAcquisition;
-let analyseBestPractices = true;
 let har;
 let resources;
 let jsErrors = [];
 
-function handleResponseFromBackground(frameMeasures) {
-    if (isOldAnalyse(frameMeasures.analyseStartingTime)) {
-        debug(() => `Analyse is too old for url ${frameMeasures.url} , time = ${frameMeasures.analyseStartingTime}`);
-        return;
-    }
-    measuresAcquisition.aggregateFrameMeasures(frameMeasures);
-}
-
 function launchAnalyse() {
-    let now = Date.now();
-
-    // To avoid parallel analyse , force 1 secondes between analysis
-    if (now - lastAnalyseStartingTime < 1000) {
-        debug(() => 'Ignore click');
-        return;
-    }
-    lastAnalyseStartingTime = now;
-    currentRulesChecker = rulesManager.getNewRulesChecker();
-    measuresAcquisition = new MeasuresAcquisition(currentRulesChecker);
+    const measuresAcquisition = new MeasuresAcquisition(rulesManager.getNewRulesChecker());
     measuresAcquisition.initializeMeasures();
     measuresAcquisition.aggregateFrameMeasures(start_analyse_core());
     measuresAcquisition.startMeasuring();
@@ -54,7 +32,6 @@ function launchAnalyse() {
 function MeasuresAcquisition(rules) {
     let measures;
     let localRulesChecker = rules;
-    let nbGetHarTry = 0;
 
     this.initializeMeasures = () => {
         measures = {
@@ -65,6 +42,7 @@ function MeasuresAcquisition(rules) {
             responsesSizeUncompress: 0,
             pluginsNumber: 0,
             printStyleSheetsNumber: 0,
+            styleSheetsNumber: 0,
             inlineStyleSheetsNumber: 0,
             emptySrcTagNumber: 0,
             inlineJsScriptsNumber: 0,
@@ -81,7 +59,7 @@ function MeasuresAcquisition(rules) {
 
     this.startMeasuring = function () {
         getNetworkMeasure();
-        if (analyseBestPractices) getResourcesMeasure();
+        getResourcesMeasure();
     };
 
     this.getMeasures = () => measures;
@@ -98,35 +76,33 @@ function MeasuresAcquisition(rules) {
     this.aggregateFrameMeasures = function (frameMeasures) {
         measures.domSize += frameMeasures.domSize;
 
-        if (analyseBestPractices) {
-            measures.pluginsNumber += frameMeasures.pluginsNumber;
+        measures.pluginsNumber += frameMeasures.pluginsNumber;
 
-            measures.printStyleSheetsNumber += frameMeasures.printStyleSheetsNumber;
-            if (measures.inlineStyleSheetsNumber < frameMeasures.inlineStyleSheetsNumber)
-                measures.inlineStyleSheetsNumber = frameMeasures.inlineStyleSheetsNumber;
-            measures.emptySrcTagNumber += frameMeasures.emptySrcTagNumber;
-            if (frameMeasures.inlineJsScript.length > 0) {
-                const resourceContent = {
-                    url: 'inline js',
-                    type: 'script',
-                    content: frameMeasures.inlineJsScript,
-                };
-                localRulesChecker.sendEvent('resourceContentReceived', measures, resourceContent);
-            }
-            if (measures.inlineJsScriptsNumber < frameMeasures.inlineJsScriptsNumber)
-                measures.inlineJsScriptsNumber = frameMeasures.inlineJsScriptsNumber;
-
-            measures.imagesResizedInBrowser = frameMeasures.imagesResizedInBrowser;
-
-            measures.autoplayMediaCount += frameMeasures.autoplayMediaCount || 0;
-            measures.lazyLoadStats = frameMeasures.lazyLoadStats || { total: 0, lazy: 0 };
-            measures.preloadCount += frameMeasures.preloadCount || 0;
-            measures.renderBlockingScriptsCount += frameMeasures.renderBlockingScriptsCount || 0;
-            measures.externalIframesCount += frameMeasures.externalIframesCount || 0;
-            if (frameMeasures.a11y) measures.a11y = frameMeasures.a11y;
-
-            localRulesChecker.sendEvent('frameMeasuresReceived', measures);
+        measures.printStyleSheetsNumber += frameMeasures.printStyleSheetsNumber;
+        if (measures.inlineStyleSheetsNumber < frameMeasures.inlineStyleSheetsNumber)
+            measures.inlineStyleSheetsNumber = frameMeasures.inlineStyleSheetsNumber;
+        measures.emptySrcTagNumber += frameMeasures.emptySrcTagNumber;
+        if (frameMeasures.inlineJsScript.length > 0) {
+            const resourceContent = {
+                url: 'inline js',
+                type: 'script',
+                content: frameMeasures.inlineJsScript,
+            };
+            localRulesChecker.sendEvent('resourceContentReceived', measures, resourceContent);
         }
+        if (measures.inlineJsScriptsNumber < frameMeasures.inlineJsScriptsNumber)
+            measures.inlineJsScriptsNumber = frameMeasures.inlineJsScriptsNumber;
+
+        measures.imagesResizedInBrowser = frameMeasures.imagesResizedInBrowser;
+
+        measures.autoplayMediaCount += frameMeasures.autoplayMediaCount || 0;
+        measures.lazyLoadStats = frameMeasures.lazyLoadStats || { total: 0, lazy: 0 };
+        measures.preloadCount += frameMeasures.preloadCount || 0;
+        measures.renderBlockingScriptsCount += frameMeasures.renderBlockingScriptsCount || 0;
+        measures.externalIframesCount += frameMeasures.externalIframesCount || 0;
+        if (frameMeasures.a11y) measures.a11y = frameMeasures.a11y;
+
+        localRulesChecker.sendEvent('frameMeasuresReceived', measures);
     };
 
     const getNetworkMeasure = () => {
@@ -136,20 +112,14 @@ function MeasuresAcquisition(rules) {
 
         // Get the "mother" url
         if (entries.length > 0) measures.url = entries[0].request.url;
-        else {
-            // Bug with firefox  when we first get har.entries when starting the plugin , we need to ask again to have it
-            if (nbGetHarTry < 1) {
-                debug(() => 'No entries, try again to get HAR in 1s');
-                nbGetHarTry++;
-                setTimeout(getNetworkMeasure, 1000);
-            }
-        }
 
         measures.entries = entries;
         measures.dataEntries = har.entries.filter((entry) => isDataResource(entry)); // embeded data urls
 
         if (entries.length) {
             measures.nbRequest = entries.length;
+            const isCss = (entry) => css.some((type) => type.test(getResponseHeaderFromResource(entry, 'content-type')));
+            measures.styleSheetsNumber = new Set(entries.filter(isCss).map((entry) => entry.request.url)).size;
             entries.forEach((entry) => {
                 // If chromium :
                 // _transferSize represent the real data volume transfert
@@ -162,7 +132,7 @@ function MeasuresAcquisition(rules) {
                     measures.responsesSize += entry.response.content.size;
                 }
             });
-            if (analyseBestPractices) localRulesChecker.sendEvent('harReceived', measures);
+            localRulesChecker.sendEvent('harReceived', measures);
         }
     };
 

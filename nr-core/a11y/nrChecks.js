@@ -91,22 +91,26 @@ function checkConsentBanner() {
     ];
     const detected = signatures.filter((s) => document.querySelector(s.selector));
     if (detected.length === 0) {
+        if (getThirdPartyDomains().size === 0) return { complianceLevel: 'A', comment: 'aucun domaine tiers', detailComment: '', examples: [] };
         return { complianceLevel: 'C', comment: 'aucun bandeau de consentement detecte', detailComment: '', examples: [] };
     }
     return { complianceLevel: 'A', comment: detected.map((d) => d.name).join(', '), detailComment: '', examples: [] };
 }
 
-function checkThirdPartyCookies() {
+function getThirdPartyDomains() {
     const host = location.hostname.replace(/^www\./, '');
-    const entries = performance.getEntriesByType('resource');
-    const thirdPartyDomains = new Set();
-    entries.forEach((e) => {
+    const domains = new Set();
+    performance.getEntriesByType('resource').forEach((e) => {
         try {
-            const h = new URL(e.name).hostname;
-            const base = h.replace(/^www\./, '');
-            if (base !== host && !base.endsWith('.' + host)) thirdPartyDomains.add(base);
+            const base = new URL(e.name).hostname.replace(/^www\./, '');
+            if (base && base !== host && !base.endsWith('.' + host)) domains.add(base);
         } catch (_) {}
     });
+    return domains;
+}
+
+function checkThirdPartyCookies() {
+    const thirdPartyDomains = getThirdPartyDomains();
     if (thirdPartyDomains.size === 0) {
         return { complianceLevel: 'A', comment: 'aucun domaine tiers', detailComment: '', examples: [] };
     }

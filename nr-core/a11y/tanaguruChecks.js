@@ -99,7 +99,7 @@ function checkHeadingStructure() {
         last = lvl;
     });
     const ok = h1Count === 1 && levelJumps === 0;
-    const warn = h1Count !== 1 || levelJumps <= 2;
+    const warn = levelJumps <= 2;
     return {
         complianceLevel: ok ? 'A' : (warn ? 'B' : 'C'),
         comment: `${headings.length} h, h1=${h1Count}, sauts=${levelJumps}`,
@@ -126,11 +126,17 @@ function checkFormLabel() {
     };
 }
 
+// Text of the elements named by aria-labelledby
+function labelledByText(el) {
+    const ids = (el.getAttribute('aria-labelledby') || '').split(/\s+/);
+    return ids.map((id) => document.getElementById(id)?.textContent || '').join(' ').trim();
+}
+
 function checkLinkText() {
     const links = document.querySelectorAll('a[href]');
     const bad = Array.from(links).filter((a) => {
         const text = (a.textContent || '').trim();
-        const aria = a.getAttribute('aria-label') || a.getAttribute('title');
+        const aria = labelledByText(a) || a.getAttribute('aria-label') || a.getAttribute('title');
         const hasAccessibleName = text.length >= 2 || (aria && aria.trim().length >= 2)
             || a.querySelector('img[alt]:not([alt=""])');
         if (!hasAccessibleName) return true;
@@ -149,8 +155,10 @@ function checkButtonName() {
     const buttons = document.querySelectorAll('button, input[type="submit"], input[type="button"], [role="button"]');
     const bad = Array.from(buttons).filter((b) => {
         const text = (b.textContent || b.value || '').trim();
-        const aria = b.getAttribute('aria-label') || b.getAttribute('title');
-        return !(text.length >= 1 || (aria && aria.trim().length >= 1));
+        const aria = labelledByText(b) || b.getAttribute('aria-label') || b.getAttribute('title');
+        // The browser writes the text of a submit button without a value
+        const named = b.matches('input[type="submit"]:not([value])') || b.querySelector('img[alt]:not([alt=""]), [aria-label]:not([aria-label=""])');
+        return !(text.length >= 1 || (aria && aria.trim().length >= 1) || named);
     });
     return {
         complianceLevel: bad.length === 0 ? 'A' : (bad.length <= 1 ? 'B' : 'C'),
@@ -198,8 +206,8 @@ function checkColorContrast() {
         const cs = window.getComputedStyle(el);
         const fg = parseColor(cs.color);
         const bg = findBackground(el);
-        if (!fg || !bg) return;
-        const ratio = contrastRatio(fg, bg);
+        if (!fg || fg.a === 0 || !bg) return;
+        const ratio = contrastRatio(blend(fg, bg), bg);
         const fontSize = parseFloat(cs.fontSize) || 14;
         const bold = parseInt(cs.fontWeight, 10) >= 700;
         const large = fontSize >= 24 || (bold && fontSize >= 18.66);
@@ -224,20 +232,25 @@ function parseColor(str) {
     if (!m) return null;
     const parts = m[1].split(',').map((s) => parseFloat(s.trim()));
     if (parts.length < 3) return null;
-    const a = parts.length === 4 ? parts[3] : 1;
-    if (a < 0.1) return null;
-    return { r: parts[0], g: parts[1], b: parts[2] };
+    return { r: parts[0], g: parts[1], b: parts[2], a: parts.length === 4 ? parts[3] : 1 };
 }
 
+function blend(top, under) {
+    const mix = (key) => top[key] * top.a + under[key] * (1 - top.a);
+    return { r: mix('r'), g: mix('g'), b: mix('b') };
+}
+
+// Null when the colour behind the text is unknown: an image, a gradient or a colour space we do not read
 function findBackground(el) {
-    let cur = el;
-    while (cur && cur.nodeType === 1) {
+    const layers = [];
+    for (let cur = el; cur; cur = cur.parentElement) {
         const cs = window.getComputedStyle(cur);
-        const c = parseColor(cs.backgroundColor);
-        if (c) return c;
-        cur = cur.parentElement;
+        const color = parseColor(cs.backgroundColor);
+        if (cs.backgroundImage !== 'none' || !color) return null;
+        layers.unshift(color);
+        if (color.a === 1) break;
     }
-    return { r: 255, g: 255, b: 255 };
+    return layers.reduce((under, top) => blend(top, under), { r: 255, g: 255, b: 255 });
 }
 
 function relLuminance({ r, g, b }) {

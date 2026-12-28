@@ -508,7 +508,7 @@ nr analyse [url_input_file] [report_output_file] [options]
 | `--recursive`         |       | Recursive crawl of internal links (requires `--url`)                      | `false`   |
 | `--depth`             |       | Maximum crawl depth                                                       | `5`       |
 | `--max_pages`         |       | Maximum number of pages to crawl and analyze                              | `200`     |
-| `--country`           |       | Visitor/device country — ISO 3166-1 alpha-3 (`FRA`, `USA`, `DEU`…). Drives the device segment's carbon intensity in SWDM v4 | `FRA` |
+| `--country`           |       | Visitor/device country — ISO 3166-1, three letters (`FRA`, `USA`, `DEU`…) or two (`FR`). An unknown code stops the tool. Drives the device segment's carbon intensity in SWDM v4 | `FRA` |
 | `--dc_country`        |       | Datacenter/origin country — ISO 3166-1 alpha-3. Auto-detected via `x-amz-cf-pop`, `cf-ray`, then IP geolocation (ipapi.co) if omitted | auto |
 | `--grid_device_gco2`  |       | Override device carbon intensity in gCO₂/kWh (plug in an up-to-date Electricity Maps value). Takes priority over `--country` |           |
 | `--grid_dc_gco2`      |       | Override datacenter carbon intensity in gCO₂/kWh                          |           |
@@ -731,8 +731,8 @@ The environment axis also produces a per-category WSG score (`Web Development`,
 | Optimize bitmap images | `OptimizeBitmapImages` | Weight of PNG, JPEG, GIF, BMP and TIFF files relative to their size in pixels, CSS backgrounds and `srcset` included | see below |
 | Optimize SVG images | `OptimizeSvg` | Compression and cleanup of SVG files | internal threshold |
 | Use modern formats | `ModernImageFormats` | Share of bitmap images served as AVIF / WebP / JPEG XL | 100% |
-| Lazy-load images & iframes | `LazyLoadImages` | `loading="lazy"` on off-viewport `<img>` and `<iframe>` elements | ≥ 80% |
-| Responsive images (`srcset`) | `ResponsiveImages` | `srcset` / `sizes` attribute, or a parent `<picture><source>` | ≥ 50% |
+| Lazy-load images & iframes | `LazyLoadImages` | `loading="lazy"` on `<img>` and `<iframe>` elements that are below the first screen or hidden | ≥ 80% |
+| Responsive images (`srcset`) | `ResponsiveImages` | `srcset` / `sizes` attribute, or a parent `<picture><source>`, for images of 100 px or more | 100% |
 
 `OptimizeBitmapImages` accepts an image under 10 KB (50 KB for a PNG or a GIF).
 Above that, it compares the weight in bytes with the number of pixels divided by
@@ -747,7 +747,7 @@ memory: it then reports only files over 500 KB.
 | ---- | -- | ------------------ | ----------------|
 | Standard typefaces | `UseStandardTypefaces` | No more than N custom font files | internal threshold |
 | Optimize font loading | `OptimizeFonts` | File count ≤ 2 and total weight ≤ 100 KB | both |
-| Subsetting (unicode-range) | `FontSubsetting` | Use of `unicode-range` in `@font-face` | at least 1 |
+| Subsetting (unicode-range) | `FontSubsetting` | Use of `unicode-range` in `@font-face` | 100% |
 
 #### 1.5 Rendering performance
 
@@ -786,13 +786,13 @@ memory: it then reports only files over 500 KB.
 | Text alternatives | `ImgAlt` | Every non-decorative `<img>` has an `alt` attribute |
 | Document language | `DocumentLanguage` | `<html lang="...">` present and valid |
 | Page title | `PageTitle` | `<title>` non-empty, distinct across pages |
-| Heading structure | `HeadingStructure` | A single `<h1>`, h1-h6 hierarchy with no skipped levels |
+| Heading structure | `HeadingStructure` | A single `<h1>`, h1-h6 hierarchy with no skipped levels; fails from three skips |
 | Form labels | `FormLabel` | Every field has a `<label>` or `aria-label` |
 | Link text | `LinkText` | No "click here" or "read more" used alone |
-| Button names | `ButtonName` | Visible text or `aria-label` on every `<button>` |
+| Button names | `ButtonName` | Text, `aria-label`, `aria-labelledby`, `title` or an image with `alt` on every `<button>` |
 | ARIA landmarks | `Landmarks` | `<main>`, `<nav>`, `<header>`, `<footer>` or equivalent roles |
 | Table headers | `TableHeaders` | `<th>` in data tables |
-| Color contrast | `ColorContrast` | Ratio ≥ 4.5:1 (normal text) / 3:1 (large text) |
+| Color contrast | `ColorContrast` | Ratio ≥ 4.5:1 (normal text) / 3:1 (large text). The check skips text over an image or a gradient |
 | Iframe titles | `IframeTitle` | `title` attribute on every `<iframe>` |
 | Tab order | `TabIndex` | No `tabindex` greater than 0 |
 
@@ -803,8 +803,8 @@ memory: it then reports only files over 500 KB.
 | `font-display: swap` | `FontDisplaySwap` | Avoids FOIT (invisible text while loading) |
 | Critical font preload | `FontPreload` | `<link rel="preload" as="font">` for `font-display: swap` fonts |
 | Font subsetting | `FontSubset` | Presence of `unicode-range` |
-| Consent banner | `ConsentBanner` | GDPR banner detected before cookies are set |
-| Third-party cookies | `ThirdPartyCookies` | Cookies set by third-party domains before consent |
+| Consent banner | `ConsentBanner` | A known consent banner, if the page calls a third-party domain |
+| Third-party domains | `ThirdPartyCookies` | Number of third-party domains called: none (A), one to three (B), more (C). The check does not read cookies |
 
 ---
 
@@ -812,7 +812,7 @@ memory: it then reports only files over 500 KB.
 
 | Check | ID | What it verifies | Severity |
 | ----- | -- | ------------------- | -------- |
-| TLS version | `Tls` | TLS 1.2 or 1.3 only | Critical |
+| TLS version | `Tls` | TLS 1.2 or 1.3 and a valid certificate | Critical |
 | HSTS | `Hsts` | `Strict-Transport-Security` header, ≥ 6 months | Important |
 | CSP | `Csp` | `Content-Security-Policy` header present | Important |
 | X-Content-Type-Options | `XContentTypeOptions` | `nosniff` | Important |
@@ -821,7 +821,7 @@ memory: it then reports only files over 500 KB.
 | Permissions-Policy | `PermissionsPolicy` | Restricts sensitive APIs (camera, microphone…) | Recommended |
 | Cookie flags | `CookieFlags` | `Secure`, `HttpOnly`, `SameSite` on every `Set-Cookie` | Critical |
 | Server fingerprint leak | `ServerLeak` | `Server` header doesn't reveal the version | Recommended |
-| security.txt | `SecurityTxt` | `/.well-known/security.txt` compliant with RFC 9116 | Recommended |
+| security.txt | `SecurityTxt` | `/.well-known/security.txt` present, in plain text (RFC 9116) | Recommended |
 | HTTP→HTTPS redirect | `HttpToHttpsRedirect` | 301 redirect from `http://` to `https://` | Critical |
 | Cross-Origin Isolation | `CrossOriginIsolation` | COOP + CORP (Spectre mitigation) | Recommended |
 | DNSSEC | `Dnssec` | DNS zone is signed | Recommended |

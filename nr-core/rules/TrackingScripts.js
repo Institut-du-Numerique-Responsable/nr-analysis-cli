@@ -2,16 +2,16 @@ var NR_TRACKING_DOMAINS = [
     // Google
     'google-analytics.com', 'googletagmanager.com', 'doubleclick.net',
     // Meta (Facebook/Instagram)
-    'connect.facebook.net', 'facebook.net',
+    'facebook.net',
     // Hotjar
-    'hotjar.com', 'static.hotjar.com',
+    'hotjar.com',
     // Segment / CDP
     'segment.io', 'segment.com',
     // Product analytics
     'mixpanel.com', 'amplitude.com',
     // Customer support / chat
-    'intercom.io', 'intercom.com', 'widget.intercom.io',
-    'crisp.chat', 'client.crisp.chat',
+    'intercom.io', 'intercom.com',
+    'crisp.chat',
     'tawk.to',
     // HubSpot
     'hs-analytics.net', 'hubspot.com', 'js.hs-scripts.com',
@@ -51,9 +51,9 @@ rulesManager.registerRule({
 
         if (measures.entries && measures.entries.length) {
             measures.entries.forEach(function(entry) {
-                var url = entry.request.url || '';
+                var host = new URL(entry.request.url).hostname;
                 NR_TRACKING_DOMAINS.forEach(function(domain) {
-                    if (!detected.has(domain) && url.includes(domain)) {
+                    if (!detected.has(domain) && (host === domain || host.endsWith('.' + domain))) {
                         detected.add(domain);
                         this.detailComment += chrome.i18n.getMessage('rule_TrackingScripts_DetailComment', domain) + '<br>';
                     }

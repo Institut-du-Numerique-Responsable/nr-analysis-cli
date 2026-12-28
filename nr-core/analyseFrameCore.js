@@ -17,20 +17,9 @@
  */
 
 function start_analyse_core() {
-    const analyseStartingTime = Date.now();
     const domSize = document.getElementsByTagName('*').length;
 
-    if (!analyseBestPractices) {
-        return {
-            analyseStartingTime,
-            url: document.URL,
-            domSize,
-        };
-    }
-
     return {
-        analyseStartingTime,
-        url: document.URL,
         domSize,
         pluginsNumber: getPluginsNumber(),
         printStyleSheetsNumber: getPrintStyleSheetsNumber(),
@@ -100,15 +89,14 @@ function getAutoplayMediaCount() {
     return document.querySelectorAll('video[autoplay], audio[autoplay]').length;
 }
 
+// Images and iframes below the first screen, or hidden. Those of the first screen must load at once.
 function getLazyLoadStats() {
-    const images = document.querySelectorAll('img');
-    const iframes = document.querySelectorAll('iframe[src]');
-    const lazyImages = document.querySelectorAll('img[loading="lazy"]');
-    const lazyIframes = document.querySelectorAll('iframe[src][loading="lazy"]');
-    return {
-        total: images.length + iframes.length,
-        lazy: lazyImages.length + lazyIframes.length,
-    };
+    const offscreen = [...document.querySelectorAll('img, iframe[src]')].filter((el) => {
+        const { top, left, width, height } = el.getBoundingClientRect();
+        if (width === 0 && height === 0 && el.getClientRects().length === 0) return true;
+        return top + window.scrollY >= window.innerHeight || left + window.scrollX >= window.innerWidth;
+    });
+    return { total: offscreen.length, lazy: offscreen.filter((el) => el.loading === 'lazy').length };
 }
 
 function getPreloadCount() {
