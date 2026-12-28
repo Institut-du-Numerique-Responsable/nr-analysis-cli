@@ -25,9 +25,9 @@ const DESCRIPTIONS = {
     HttpVersion: "HTTP/2 et HTTP/3 multiplexent les requêtes sur une seule connexion, suppriment les handshakes redondants et accélèrent l'affichage.",
     CacheControl: "Les en-têtes Cache-Control / ETag évitent de retélécharger les ressources statiques à chaque visite — gain énergétique majeur pour les visiteurs récurrents.",
     DnsIpv6: "Un enregistrement AAAA permet la connexion IPv6, évite le double-stack NAT et prépare la fin de l'IPv4 publique (raréfaction des ressources).",
-    DnsRedundancy: "Plusieurs IPs DNS garantissent la disponibilité si un point de présence tombe — résilience sans serveur dédié.",
+    DnsRedundancy: "Plusieurs adresses dans une même famille (IPv4 ou IPv6) gardent le site disponible si un serveur tombe. Une adresse unique peut cacher un répartiteur : le contrôle ne le voit pas.",
     TlsResumption: "Le session ticket TLS permet de reprendre une session chiffrée sans relancer un handshake complet — économie CPU et latence.",
-    Cdn: "Un CDN sert les contenus depuis le point de présence le plus proche : moins de distance parcourue par les paquets = moins d'énergie réseau.",
+    Cdn: "Un CDN sert les contenus depuis le point de présence le plus proche : moins de distance parcourue par les paquets = moins d'énergie réseau. Utile pour un public dispersé ; ce contrôle ne compte pas dans la note.",
 
     // ----- Accessibility (Tanaguru) -----
     ImgAlt: "L'attribut alt décrit l'image aux lecteurs d'écran et s'affiche si l'image ne charge pas. RGAA 1.1 / WCAG 1.1.1.",
@@ -70,9 +70,9 @@ const DESCRIPTIONS_EN = {
     HttpVersion: "HTTP/2 and HTTP/3 send many requests over one connection, remove redundant handshakes and speed up display.",
     CacheControl: "The Cache-Control and ETag headers avoid downloading static resources again on each visit: a major energy gain for returning visitors.",
     DnsIpv6: "An AAAA record allows IPv6 connections, avoids NAT and prepares for the end of public IPv4 addresses.",
-    DnsRedundancy: "Several DNS IPs keep the site available when a point of presence fails.",
+    DnsRedundancy: "Several addresses in one family (IPv4 or IPv6) keep the site available when a server fails. A single address may hide a load balancer: the check cannot see it.",
     TlsResumption: "A TLS session ticket resumes an encrypted session without a full handshake: less CPU and latency.",
-    Cdn: "A CDN serves content from the nearest point of presence: packets travel less, so the network uses less energy.",
+    Cdn: "A CDN serves content from the nearest point of presence: packets travel less, so the network uses less energy. Useful for a scattered audience; this check does not count in the score.",
     ImgAlt: "The alt attribute describes the image to screen readers and shows when the image does not load. RGAA 1.1 / WCAG 1.1.1.",
     DocumentLanguage: "The lang attribute on <html> gives screen readers the right pronunciation and improves multilingual SEO.",
     PageTitle: "The <title> is the first thing a screen reader reads. It identifies the tab and helps navigation.",

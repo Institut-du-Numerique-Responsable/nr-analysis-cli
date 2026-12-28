@@ -28,7 +28,7 @@ const SERVER_WEIGHTS = {
     DnsIpv6: 3,
     DnsRedundancy: 3,
     TlsResumption: 2,
-    Cdn: 2,
+    Cdn: 0, // shown for information: a site read in one country needs no CDN
 };
 
 const SCORE_BY_LEVEL = { A: 1.0, B: 0.5, C: 0.0 };
@@ -40,7 +40,7 @@ function score(checks, weights) {
     const summary = emptySummary();
     const issues = [];
     for (const [id, r] of Object.entries(checks)) {
-        const w = weights[id] || 1;
+        const w = weights[id] ?? 1;
         const lvl = (r && r.complianceLevel) || 'C';
         weighted += (SCORE_BY_LEVEL[lvl] || 0) * w;
         total += w;

@@ -105,7 +105,9 @@ function getPreloadCount() {
 
 function getRenderBlockingScriptsCount() {
     if (!document.head) return 0;
-    return document.head.querySelectorAll('script:not([async]):not([defer]):not([type="module"])').length;
+    // Only a classic script fetched from the head holds the rendering: JSON-LD is data, inline code costs no request
+    return Array.from(document.head.querySelectorAll('script[src]:not([async]):not([defer])'))
+        .filter((script) => !script.type || /javascript|ecmascript/i.test(script.type)).length;
 }
 
 function getExternalIframesCount() {

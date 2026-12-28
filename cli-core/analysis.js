@@ -344,9 +344,22 @@ async function recordNetwork(page) {
     const client = await page.createCDPSession();
     const recorder = { client, pageEvents: [], networkEvents: [], stop: () => client.detach() };
     for (const method of PAGE_EVENTS) client.on(method, (params) => recorder.pageEvents.push({ method, params }));
-    for (const method of NETWORK_EVENTS) client.on(method, (params) => recorder.networkEvents.push({ method, params }));
+    // An iframe from another site runs in its own process and reports its requests on its own session.
+    // It waits for us before it starts, so the recording misses none of them.
+    const autoAttach = { autoAttach: true, waitForDebuggerOnStart: true, flatten: true, filter: [{ type: 'iframe' }] };
+    const record = async (session) => {
+        for (const method of NETWORK_EVENTS) session.on(method, (params) => recorder.networkEvents.push({ method, params }));
+        session.on('sessionattached', (child) =>
+            record(child)
+                .catch(() => {})
+                .then(() => child.send('Runtime.runIfWaitingForDebugger'))
+                .catch(() => {})
+        );
+        await session.send('Network.enable');
+        await session.send('Target.setAutoAttach', autoAttach);
+    };
     await client.send('Page.enable');
-    await client.send('Network.enable');
+    await record(client);
     return recorder;
 }
 

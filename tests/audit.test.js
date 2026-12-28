@@ -42,6 +42,7 @@ test('a real audit reads external files, scores defaults and keeps headers on th
     const seen = { site: new Set(), thirdParty: [] };
     const thirdParty = await listen((req, res) => {
         seen.thirdParty.push(req.headers['x-token']);
+        if (req.url === '/frame.html') return res.writeHead(200, { 'content-type': 'text/html' }).end('<img src="/in-frame.gif">');
         res.end();
     });
     const site = await listen((req, res) => {
@@ -55,6 +56,7 @@ test('a real audit reads external files, scores defaults and keeps headers on th
         res.writeHead(200, { 'content-type': 'text/html', 'x-content-type-options': 'nosniff' });
         res.end(`<!doctype html><title>Page</title><link rel="stylesheet" href="/a.css"><a href="#x">x</a><a href="#y">y</a>
             <img src="/a.svg"><img src="/a.jpg"><img src="/hop"><img src="http://localhost:${thirdParty.address().port}/t.gif">
+            <iframe src="http://localhost:${thirdParty.address().port}/frame.html"></iframe>
             <script>var ok = 1;</script><script src="/a.js"></script>`);
     });
     t.after(() => { site.close(); thirdParty.close(); });
@@ -83,6 +85,9 @@ test('a real audit reads external files, scores defaults and keeps headers on th
     for (const id of ['MinifiedJs', 'MinifiedCss', 'FontSubsetting', 'OptimizeBitmapImages']) assert.equal(levels[id], 'C', id);
     assert.equal(levels.OptimizeSvg, 'B');
     assert.equal(result.security.XContentTypeOptions.complianceLevel, 'A', 'the server audit follows the redirect');
+
+    const requested = result.pages[0].actions[0].entries.map((entry) => entry.request.url);
+    assert.ok(requested.some((url) => url.endsWith('/in-frame.gif')), 'requests made inside a frame of another site are counted');
 
     assert.ok(seen.site.has('/') && seen.site.has('/a.js'));
     assert.ok(seen.thirdParty.length > 1, 'direct and redirected requests');

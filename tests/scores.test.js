@@ -78,6 +78,7 @@ test('accessibility checks read names, backgrounds and headings as a browser doe
         await page.setContent(`<!doctype html><html lang="fr"><title>Page</title>${body}`);
         return page.evaluate(new Function('id', `${source}; return runTanaguruChecks().checks[id].complianceLevel;`), id);
     };
+    const srOnly = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
     const cases = [
         ['ButtonName', '<button><img alt="Search" src="data:,"></button>', 'A'],
         ['ButtonName', '<b id="l">Menu</b><button aria-labelledby="l"><svg></svg></button>', 'A'],
@@ -91,6 +92,10 @@ test('accessibility checks read names, backgrounds and headings as a browser doe
         ['ColorContrast', '<div style="background-image:linear-gradient(#000,#000)"><p style="color:#fff">Text</p></div>', 'A'],
         ['ColorContrast', '<p style="background:oklch(0.2 0 0);color:#fff">Text</p>', 'A'],
         ['ColorContrast', '<p style="color:#ccc">Text</p>', 'B'],
+        ['ColorContrast', '<p><strong style="color:#ccc">Text</strong></p>', 'B'],
+        ['ColorContrast', `<span style="${srOnly};color:#fff">Hidden</span>`, 'A'],
+        ['ColorContrast', `<span style="${srOnly}"><span style="color:#fff">Hidden</span></span>`, 'A'],
+        ['ColorContrast', `<a href="/a" style="color:#fff"><img alt="" src="data:,"><span style="${srOnly}">Play the video</span></a>`, 'A'],
         ['HeadingStructure', '<h1>a</h1><h2>b</h2>', 'A'],
         ['HeadingStructure', '<h1>a</h1><h1>b</h1>', 'B'],
         ['HeadingStructure', `<h1>a</h1><h1>b</h1>${'<h2>c</h2><h4>d</h4>'.repeat(3)}`, 'C'],
@@ -98,6 +103,10 @@ test('accessibility checks read names, backgrounds and headings as a browser doe
         ['ConsentBanner', '<h1>a</h1>', 'A'],
     ];
     for (const [id, body, expected] of cases) assert.equal(await level(id, body), expected, `${id} ${body}`);
+
+    const blocking = fs.readFileSync(path.join(root, 'nr-core/analyseFrameCore.js'), 'utf8').match(/function getRenderBlockingScriptsCount[\s\S]*?\n}/)[0];
+    await page.setContent('<head><script type="application/ld+json">{}</script><script>var a = 1</script><script type="module" src="data:text/javascript,"></script><script defer src="data:text/javascript,"></script><script src="data:text/javascript,"></script></head>');
+    assert.equal(await page.evaluate(new Function(`${blocking}; return getRenderBlockingScriptsCount();`)), 1, 'only the classic script with src blocks');
 });
 
 test('a real page: lazy loading, consent and number of CSS files', async (t) => {
