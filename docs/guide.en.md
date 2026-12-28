@@ -759,7 +759,7 @@ memory: it then reports only files over 500 KB.
 
 | Rule | ID | What it measures | Pass criterion |
 | ---- | -- | ------------------ | ----------------|
-| Avoid render-blocking resources | `NoRenderBlockingResources` | `<script>` in `<head>` without `async` / `defer` / `module` | 0 |
+| Avoid render-blocking resources | `NoRenderBlockingResources` | Classic `<script src>` in `<head>` without `async` / `defer` / `module`. Data blocks (`application/ld+json`) and inline scripts do not count | 0 |
 | Don't overuse preload/prefetch | `NoExcessivePreload` | Number of `<link rel="preload"|prefetch">` | ≤ 5 |
 | No autoplay video/audio | `NoAutoplayVideo` | Presence of `autoplay` attributes | 0 |
 | No browser plugins | `Plugins` | `<object>`, `<embed>` (Flash, Java, Silverlight) | 0 |
@@ -798,7 +798,7 @@ memory: it then reports only files over 500 KB.
 | Button names | `ButtonName` | Text, `aria-label`, `aria-labelledby`, `title` or an image with `alt` on every `<button>` |
 | ARIA landmarks | `Landmarks` | `<main>`, `<nav>`, `<header>`, `<footer>` or equivalent roles |
 | Table headers | `TableHeaders` | `<th>` in data tables |
-| Color contrast | `ColorContrast` | Ratio ≥ 4.5:1 (normal text) / 3:1 (large text). The check skips text over an image or a gradient |
+| Color contrast | `ColorContrast` | Ratio ≥ 4.5:1 (normal text) / 3:1 (large text). The check skips text over an image or a gradient, and text kept for screen readers |
 | Iframe titles | `IframeTitle` | `title` attribute on every `<iframe>` |
 | Tab order | `TabIndex` | No `tabindex` greater than 0 |
 
@@ -831,7 +831,7 @@ memory: it then reports only files over 500 KB.
 | HTTP→HTTPS redirect | `HttpToHttpsRedirect` | 301 redirect from `http://` to `https://` | Critical |
 | Cross-Origin Isolation | `CrossOriginIsolation` | COOP + CORP (Spectre mitigation) | Recommended |
 | DNSSEC | `Dnssec` | DNS zone is signed | Recommended |
-| OCSP Stapling | `OcspStapling` | Short TLS handshake, pre-signed revocation | Recommended |
+| OCSP Stapling | `OcspStapling` | Short TLS handshake, pre-signed revocation. Passes when the certificate gives no OCSP address (Let's Encrypt) | Recommended |
 
 ---
 
@@ -840,12 +840,12 @@ memory: it then reports only files over 500 KB.
 | Check | ID | What it verifies | Severity |
 | ----- | -- | ------------------- | -------- |
 | HTTP version | `HttpVersion` | HTTP/2 or HTTP/3 (multiplexing) | Important |
-| Cache-Control | `CacheControl` | Explicit cache policy | Important |
+| Cache-Control | `CacheControl` | Page kept ≥ 24 h, or revalidated with `ETag` / `Last-Modified` | Important |
 | Compression | `Compression` | gzip or Brotli enabled (Brotli recommended) | Important |
 | IPv6 DNS | `DnsIpv6` | At least one AAAA record | Recommended |
-| DNS redundancy | `DnsRedundancy` | ≥ 2 distinct IPs in A/AAAA | Recommended |
+| DNS redundancy | `DnsRedundancy` | ≥ 2 addresses in one family (A or AAAA) | Recommended |
 | TLS Resumption | `TlsResumption` | Session tickets or session IDs active | Recommended |
-| CDN | `Cdn` | CDN signature detected (Cloudflare, Fastly, OVH CDN…) | Informative |
+| CDN | `Cdn` | CDN signature detected (Cloudflare, Fastly, OVH CDN…). Not scored | Informative |
 
 ---
 

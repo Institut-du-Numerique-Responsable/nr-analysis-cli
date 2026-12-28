@@ -760,7 +760,7 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 
 | Règle | ID | Ce qu'elle mesure | Critère de réussite |
 | ----- | -- | ----------------- | ------------------- |
-| Éviter les ressources bloquantes | `NoRenderBlockingResources` | `<script>` dans `<head>` sans `async` / `defer` / `module` | 0 |
+| Éviter les ressources bloquantes | `NoRenderBlockingResources` | `<script src>` classique dans `<head>` sans `async` / `defer` / `module`. Les données (`application/ld+json`) et les scripts en ligne ne comptent pas | 0 |
 | Ne pas abuser des preload/prefetch | `NoExcessivePreload` | Nombre de `<link rel="preload"\|prefetch">` | ≤ 5 |
 | Pas d'autoplay vidéo/audio | `NoAutoplayVideo` | Présence d'attributs `autoplay` | 0 |
 | Pas de plugins navigateur | `Plugins` | `<object>`, `<embed>` (Flash, Java, Silverlight) | 0 |
@@ -799,7 +799,7 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 | Nom des boutons | `ButtonName` | Texte, `aria-label`, `aria-labelledby`, `title` ou image avec `alt` sur tout `<button>` |
 | Landmarks ARIA | `Landmarks` | `<main>`, `<nav>`, `<header>`, `<footer>` ou rôles équivalents |
 | En-têtes de tableau | `TableHeaders` | `<th>` dans les tableaux de données |
-| Contraste des couleurs | `ColorContrast` | Ratio ≥ 4.5:1 (texte normal) / 3:1 (grand texte). Le contrôle ignore les textes posés sur une image ou un dégradé |
+| Contraste des couleurs | `ColorContrast` | Ratio ≥ 4.5:1 (texte normal) / 3:1 (grand texte). Le contrôle ignore les textes posés sur une image ou un dégradé, et ceux réservés aux lecteurs d'écran |
 | Titre des iframes | `IframeTitle` | Attribut `title` sur chaque `<iframe>` |
 | Ordre de tabulation | `TabIndex` | Pas de `tabindex` > 0 |
 
@@ -832,7 +832,7 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 | Redirection HTTP→HTTPS | `HttpToHttpsRedirect` | Redirection 301 du `http://` vers `https://` | Critique |
 | Cross-Origin Isolation | `CrossOriginIsolation` | COOP + CORP (protection Spectre) | Recommandé |
 | DNSSEC | `Dnssec` | Zone DNS signée | Recommandé |
-| OCSP Stapling | `OcspStapling` | TLS handshake court, révocation pré-signée | Recommandé |
+| OCSP Stapling | `OcspStapling` | TLS handshake court, révocation pré-signée. Validé si le certificat ne donne aucune adresse OCSP (Let's Encrypt) | Recommandé |
 
 ---
 
@@ -841,12 +841,12 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 | Contrôle | ID | Ce qu'il vérifie | Sévérité |
 | -------- | -- | ---------------- | -------- |
 | Version HTTP | `HttpVersion` | HTTP/2 ou HTTP/3 (multiplexage) | Important |
-| Cache-Control | `CacheControl` | Politique de cache explicite | Important |
+| Cache-Control | `CacheControl` | Page gardée ≥ 24 h, ou revalidée par `ETag` / `Last-Modified` | Important |
 | Compression | `Compression` | gzip ou Brotli activés (Brotli recommandé) | Important |
 | IPv6 DNS | `DnsIpv6` | Au moins 1 enregistrement AAAA | Recommandé |
-| Redondance DNS | `DnsRedundancy` | ≥ 2 IPs distinctes en A/AAAA | Recommandé |
+| Redondance DNS | `DnsRedundancy` | ≥ 2 adresses dans une même famille (A ou AAAA) | Recommandé |
 | TLS Resumption | `TlsResumption` | Session tickets ou session ID actifs | Recommandé |
-| CDN | `Cdn` | Signature CDN détectée (Cloudflare, Fastly, OVH CDN…) | Informatif |
+| CDN | `Cdn` | Signature CDN détectée (Cloudflare, Fastly, OVH CDN…). Hors note | Informatif |
 
 ---
 

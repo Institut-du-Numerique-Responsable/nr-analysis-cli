@@ -5,6 +5,40 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Attention
+
+- Des notes changent sans que le site ait changé. Sécurité, serveur et
+  accessibilité montent. L'environnement monte aussi, sauf sur les pages qui
+  intègrent une iframe d'un autre site. Refaites un audit de référence avant de
+  comparer.
+
+### Corrigé
+
+- Poids et requêtes : l'outil compte ce qu'une iframe d'un autre site
+  télécharge (vidéo, carte, widget). Il ne voyait que la page elle-même : un
+  comparateur tiers de 677 Ko comptait pour zéro. Les pages qui intègrent un
+  tel contenu perdent des points.
+- Contraste : l'outil ignore les textes réservés aux lecteurs d'écran et juge
+  chaque texte sur l'élément qui le porte. Il signalait un contraste de 1,00
+  sur des textes que personne ne voit.
+- Ressources bloquantes : seuls comptent les scripts classiques chargés par
+  `src` dans `<head>`. Les données `application/ld+json` et les scripts en
+  ligne ne comptent plus.
+- Cache du serveur : une page en `no-cache` avec `ETag` ou `Last-Modified` est
+  validée. Le navigateur demande au serveur si elle a changé et reçoit une
+  réponse 304 sans contenu.
+- OCSP : le contrôle est validé quand le certificat ne donne aucune adresse
+  OCSP, comme ceux de Let's Encrypt. Le serveur n'a rien à agrafer.
+- Fuite serveur : `Server: nginx` sans numéro de version ne compte plus comme
+  une fuite.
+- Redondance : une adresse IPv4 et une adresse IPv6 ne comptent plus pour deux
+  serveurs. Il faut deux adresses dans la même famille.
+
+### Modifié
+
+- CDN : le contrôle reste affiché, mais ne compte plus dans la note du
+  serveur. Un site lu dans un seul pays n'en a pas besoin.
+
 ## [2.1.1] - 2026-12-28
 
 ### Corrigé

@@ -197,9 +197,13 @@ function checkTableHeaders() {
 
 function checkColorContrast() {
     // Heuristic only: sample text nodes, parse rgb, compute WCAG contrast ratio
-    const samples = Array.from(document.querySelectorAll('p, span, a, li, h1, h2, h3, h4, h5, h6, td, button'))
-        .filter((el) => el.offsetParent !== null && (el.textContent || '').trim().length >= 2)
-        .slice(0, 200);
+    // Judge a text on the element that holds it: a link around an image and a hidden label has no colour to check
+    const samples = [];
+    for (const el of document.querySelectorAll('p, span, a, li, h1, h2, h3, h4, h5, h6, td, button, strong, b, em, i, small')) {
+        if (samples.length === 200) break;
+        const ownText = Array.from(el.childNodes).some((node) => node.nodeType === 3 && node.textContent.trim().length >= 2);
+        if (ownText && el.offsetParent !== null && !isVisuallyHidden(el)) samples.push(el);
+    }
     let lowContrast = 0;
     const bad = [];
     samples.forEach((el) => {
@@ -224,6 +228,18 @@ function checkColorContrast() {
         detailComment: lowContrast ? `${lowContrast} éléments avec contraste insuffisant (échantillon)` : '',
         examples: bad,
     };
+}
+
+// Text kept for screen readers (clipped or shrunk to a pixel) is seen by nobody
+function isVisuallyHidden(el) {
+    for (let cur = el; cur && cur !== document.body; cur = cur.parentElement) {
+        const cs = window.getComputedStyle(cur);
+        if (cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return true;
+        if (/inset\(50%/.test(cs.clipPath) || /^rect\(0(px)?[, ]/.test(cs.clip)) return true;
+        const box = cur.getBoundingClientRect();
+        if (cs.overflow !== 'visible' && (box.width <= 1 || box.height <= 1)) return true;
+    }
+    return false;
 }
 
 function parseColor(str) {

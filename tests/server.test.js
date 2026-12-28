@@ -11,8 +11,9 @@ const filename = path.resolve(__dirname, '../cli-core/serverAudit.js');
 const mod = new Module(filename, module);
 mod.filename = filename;
 mod.paths = module.paths;
-mod._compile(fs.readFileSync(filename, 'utf8') + '\nmodule.exports = {probeTls, probeRequest, checkHttpVersion};', filename);
-const { probeTls, probeRequest, checkHttpVersion } = mod.exports;
+mod._compile(fs.readFileSync(filename, 'utf8') + '\nmodule.exports = {probeTls, probeRequest, checkHttpVersion, checkCacheControl, checkServerLeak, checkOcspStapling, checkDnsRedundancy};', filename);
+const { probeTls, probeRequest, checkHttpVersion, checkCacheControl, checkServerLeak, checkOcspStapling, checkDnsRedundancy } = mod.exports;
+const { computeServerScore } = require('../cli-core/auditScoring');
 
 test('TLS probe negotiates HTTP/2 with a real server', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nr-tls-'));
@@ -41,4 +42,26 @@ test('HTTP probe offers zstd and counts the compressed response bytes', async ()
         assert.equal(response.headers['content-encoding'], 'zstd');
         assert.equal(response.bodyLength, 7);
     } finally { if (server.listening) await new Promise(resolve => server.close(resolve)); }
+});
+
+test('server checks accept revalidation, a bare product name and a certificate without OCSP', () => {
+    const cases = [
+        [checkCacheControl({ 'cache-control': 'no-cache', etag: '"a"' }), 'A'],
+        [checkCacheControl({ 'last-modified': 'Mon, 28 Dec 2026 01:07:17 GMT' }), 'A'],
+        [checkCacheControl({ 'cache-control': 'max-age=31536000' }), 'A'],
+        [checkCacheControl({ 'cache-control': 'no-cache' }), 'B'],
+        [checkCacheControl({ 'cache-control': 'no-store', etag: '"a"' }), 'B'],
+        [checkCacheControl({ 'cache-control': 'max-age=60' }), 'B'],
+        [checkCacheControl({}), 'C'],
+        [checkServerLeak({ server: 'nginx' }), 'A'],
+        [checkServerLeak({ server: 'nginx/1.24.0' }), 'B'],
+        [checkServerLeak({ 'x-powered-by': 'PHP' }), 'B'],
+        [checkOcspStapling({ ocspStapled: false, hasOcspUrl: false }, true), 'A'],
+        [checkOcspStapling({ ocspStapled: false, hasOcspUrl: true }, true), 'B'],
+        [checkOcspStapling({ ocspStapled: true, hasOcspUrl: true }, true), 'A'],
+        [checkDnsRedundancy({ a: ['192.0.2.1'], aaaa: ['2001:db8::1'] }), 'B'],
+        [checkDnsRedundancy({ a: ['192.0.2.1', '192.0.2.2'], aaaa: [] }), 'A'],
+    ];
+    for (const [result, expected] of cases) assert.equal(result.complianceLevel, expected, result.comment);
+    assert.equal(computeServerScore({ HttpVersion: { complianceLevel: 'A' }, Cdn: { complianceLevel: 'B' } }).score, 100, 'the CDN check is shown, not scored');
 });

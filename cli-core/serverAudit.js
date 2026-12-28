@@ -83,7 +83,7 @@ function probeTls(host, port) {
                 const cert = socket.getPeerCertificate();
                 const session = socket.getSession();
                 socket.end();
-                resolve({ protocol: proto, cipher, certIssuer: cert && cert.issuer, validTo: cert && cert.valid_to, certError: socket.authorized ? null : String(socket.authorizationError), hasSession: !!session, ocspStapled, alpnProtocol: socket.alpnProtocol });
+                resolve({ protocol: proto, cipher, certIssuer: cert && cert.issuer, validTo: cert && cert.valid_to, certError: socket.authorized ? null : String(socket.authorizationError), hasSession: !!session, ocspStapled, hasOcspUrl: !!(cert && cert.infoAccess && cert.infoAccess['OCSP - URI']), alpnProtocol: socket.alpnProtocol });
             }
         );
         socket.on('OCSPResponse', (data) => { if (data && data.length > 0) ocspStapled = true; });
@@ -231,7 +231,8 @@ function checkCookieFlags(h) {
 
 function checkServerLeak(h) {
     const leaks = [];
-    if (h['server']) leaks.push(`Server: ${h['server']}`);
+    // A product name alone ("nginx") points to no known flaw: a version number does
+    if (/\d/.test(h['server'] || '')) leaks.push(`Server: ${h['server']}`);
     if (h['x-powered-by']) leaks.push(`X-Powered-By: ${h['x-powered-by']}`);
     if (h['x-aspnet-version']) leaks.push(`X-AspNet-Version: ${h['x-aspnet-version']}`);
     if (leaks.length === 0) return passL('aucune fuite de version');
@@ -290,15 +291,16 @@ function checkHttpVersion(res, tlsInfo) {
 function checkCacheControl(h) {
     const cc = h['cache-control'];
     const expires = h['expires'];
-    const etag = h['etag'];
-    if (!cc && !expires && !etag) return failL('aucun en-tete de cache');
-    if (cc && /no-store|no-cache/i.test(cc) && !etag) return warnL(`cache-control: ${cc} (sans ETag)`);
-    if (cc && /max-age=(\d+)/i.test(cc)) {
-        const age = parseInt(/max-age=(\d+)/i.exec(cc)[1], 10);
-        if (age >= 86400) return passL(`max-age=${age}`);
-        return warnL(`max-age=${age} (< 24h)`);
-    }
-    return warnL(cc || expires || etag);
+    const validator = h['etag'] ? 'ETag' : h['last-modified'] ? 'Last-Modified' : null;
+    if (!cc && !expires && !validator) return failL('aucun en-tete de cache');
+    if (/no-store/i.test(cc || '')) return warnL(`cache-control: ${cc}`);
+    const age = /max-age=(\d+)/i.test(cc || '') ? parseInt(/max-age=(\d+)/i.exec(cc)[1], 10) : null;
+    if (age >= 86400) return passL(`max-age=${age}`);
+    // This is the page itself: asking the server whether it changed costs a 304 without a body
+    if (validator) return passL(`revalidation (${validator})`);
+    if (/no-cache/i.test(cc || '')) return warnL(`cache-control: ${cc} (sans ETag)`);
+    if (age !== null) return warnL(`max-age=${age} (< 24h)`);
+    return warnL(cc || expires);
 }
 
 function checkIpv6(d) {
@@ -309,9 +311,10 @@ function checkIpv6(d) {
 
 function checkDnsRedundancy(d) {
     if (!d) return warnL('DNS non resolu');
-    const total = (d.a || []).length + (d.aaaa || []).length;
+    // An IPv4 and an IPv6 address are often the same machine: count inside one family
+    const total = Math.max((d.a || []).length, (d.aaaa || []).length);
     if (total >= 2) return passL(`${total} IPs`);
-    return warnL(`${total} IP — pas de redondance`);
+    return warnL('une seule adresse par famille IP, redondance non visible');
 }
 
 function checkTlsResumption(t) {
@@ -322,7 +325,9 @@ function checkTlsResumption(t) {
 function checkOcspStapling(t, isHttps) {
     if (!isHttps) return failL('HTTPS absent');
     if (!t) return warnL('TLS non teste');
-    return t.ocspStapled ? passL('OCSP staple recu') : warnL('OCSP stapling absent');
+    if (t.ocspStapled) return passL('OCSP staple recu');
+    // Some authorities (Let's Encrypt) no longer run OCSP: the server has nothing to staple
+    return t.hasOcspUrl ? warnL('OCSP stapling absent') : passL('certificat sans OCSP, rien a agrafer');
 }
 
 function checkDnssec(d) {
