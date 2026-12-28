@@ -202,6 +202,10 @@ Pour passer de la version 1.x à la 2.0.0 :
 3. Refaites un audit de référence. La note de la règle `OptimizeBitmapImages` peut
    baisser : ne comparez pas vos nouveaux résultats aux anciens.
 
+Pour passer à la 2.1.0, refaites aussi un audit de référence. Des notes changent
+dans les deux sens, sans que votre site ait changé. L'outil refuse maintenant un
+code pays ou un `--format` inconnu.
+
 #### Résolution des problèmes courants
 
 | Problème | Solution |
@@ -510,7 +514,7 @@ nr analyse [url_input_file] [report_output_file] [options]
 | `--depth`             |       | Profondeur maximale du crawl                                              | `5`       |
 | `--max_pages`         |       | Nombre maximum de pages à crawler et analyser                             | `200`     |
 | `--country`           |       | Pays du visiteur/terminal — ISO 3166-1, trois lettres (`FRA`, `USA`, `DEU`…) ou deux (`FR`). Un code inconnu arrête l'outil. Drive l'intensité carbone du segment device dans SWDM v4 | `FRA` |
-| `--dc_country`        |       | Pays du datacenter/origine — ISO 3166-1 alpha-3. Auto-détecté via `x-amz-cf-pop`, `cf-ray` puis IP geolocation (ipapi.co) si omis | auto |
+| `--dc_country`        |       | Pays du datacenter/origine : ISO 3166-1, trois lettres (`FRA`) ou deux (`FR`). Un code inconnu arrête l'outil. Auto-détecté via `x-amz-cf-pop`, `cf-ray` puis IP geolocation (ipapi.co) si omis | auto |
 | `--grid_device_gco2`  |       | Override intensité carbone terminal en gCO₂/kWh (plug une valeur Electricity Maps à jour). Prioritaire sur `--country`                       |           |
 | `--grid_dc_gco2`      |       | Override intensité carbone datacenter en gCO₂/kWh                         |           |
 | `--grid_network_gco2` |       | Override intensité carbone réseau en gCO₂/kWh                             |           |
@@ -700,7 +704,7 @@ L'axe environnement produit aussi un score par catégorie WSG (`Web Development`
 
 | Règle | ID | Ce qu'elle mesure | Critère de réussite |
 | ----- | -- | ----------------- | ------------------- |
-| Limiter le nombre de domaines | `DomainsNumber` | Nombre de domaines tiers contactés | < 3 |
+| Limiter le nombre de domaines | `DomainsNumber` | Nombre de domaines contactés, celui du site compris | < 3 |
 | Limiter le nombre de requêtes HTTP | `HttpRequests` | Nombre total de requêtes | < 27 |
 | Compresser les ressources | `CompressHttp` | Taux de ressources servies en gzip/brotli | ≥ 95 % |
 | Ajouter des en-têtes de cache | `AddExpiresOrCacheControlHeaders` | `Expires` ou `Cache-Control` sur les ressources statiques | ≥ 95 % |
@@ -746,7 +750,7 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 
 | Règle | ID | Ce qu'elle mesure | Critère de réussite |
 | ----- | -- | ----------------- | ------------------- |
-| Polices standards | `UseStandardTypefaces` | Pas plus de N fichiers de polices personnalisées | seuil interne |
+| Polices standards | `UseStandardTypefaces` | Poids des polices téléchargées | 0 |
 | Optimiser le chargement des polices | `OptimizeFonts` | Nombre de fichiers ≤ 2 **et** poids total ≤ 100 Ko | les deux |
 | Sous-ensemble (unicode-range) | `FontSubsetting` | Utilisation de `unicode-range` dans `@font-face` | 100 % |
 
@@ -764,14 +768,14 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 | Règle | ID | Ce qu'elle mesure | Critère de réussite |
 | ----- | -- | ----------------- | ------------------- |
 | Limiter les scripts de tracking | `TrackingScripts` | Domaines connus (Google, Meta, TikTok, Snap, Pinterest, Reddit, OneTrust, Cookiebot…) | 0 |
-| Limiter les iframes tierces | `NoExternalIframes` | iframes vers des domaines tiers | seuil interne |
+| Limiter les iframes tierces | `NoExternalIframes` | iframes vers des domaines tiers | 0 |
 | Pas de widgets sociaux officiels | `SocialNetworkButton` | Présence X/Twitter, LinkedIn badges, Facebook Like, etc. | 0 |
 
 #### 1.7 Adaptation à l'utilisateur
 
 | Règle | ID | Ce qu'elle mesure | Critère de réussite |
 | ----- | -- | ----------------- | ------------------- |
-| Print CSS | `PrintStyleSheet` | `@media print` ou stylesheet `media="print"` | présent |
+| Print CSS | `PrintStyleSheet` | Feuille de style avec l'attribut `media="print"`. Le contrôle ne lit pas `@media print` dans le CSS | présent |
 | Respect `prefers-reduced-motion` | `ReducedMotion` | `@media (prefers-reduced-motion)` dans le CSS | présent |
 | Support du mode sombre | `DarkModeSupport` | `<meta name="color-scheme">` **ou** `color-scheme` CSS sur `:root` | présent |
 | Sous-titres vidéo | `VideoSubtitles` | `<track kind="captions\|subtitles">` sur chaque `<video>` | tous |

@@ -202,6 +202,10 @@ To move from version 1.x to 2.0.0:
 3. Run a new reference audit. The score of the `OptimizeBitmapImages` rule can drop:
    do not compare your new results with the old ones.
 
+To move to 2.1.0, run a new reference audit too. Some scores change, up or down,
+even if your site did not. The tool now refuses an unknown country code or
+`--format`.
+
 #### Common troubleshooting
 
 | Problem | Solution |
@@ -509,7 +513,7 @@ nr analyse [url_input_file] [report_output_file] [options]
 | `--depth`             |       | Maximum crawl depth                                                       | `5`       |
 | `--max_pages`         |       | Maximum number of pages to crawl and analyze                              | `200`     |
 | `--country`           |       | Visitor/device country — ISO 3166-1, three letters (`FRA`, `USA`, `DEU`…) or two (`FR`). An unknown code stops the tool. Drives the device segment's carbon intensity in SWDM v4 | `FRA` |
-| `--dc_country`        |       | Datacenter/origin country — ISO 3166-1 alpha-3. Auto-detected via `x-amz-cf-pop`, `cf-ray`, then IP geolocation (ipapi.co) if omitted | auto |
+| `--dc_country`        |       | Datacenter/origin country: ISO 3166-1, three letters (`FRA`) or two (`FR`). An unknown code stops the tool. Auto-detected via `x-amz-cf-pop`, `cf-ray`, then IP geolocation (ipapi.co) if omitted | auto |
 | `--grid_device_gco2`  |       | Override device carbon intensity in gCO₂/kWh (plug in an up-to-date Electricity Maps value). Takes priority over `--country` |           |
 | `--grid_dc_gco2`      |       | Override datacenter carbon intensity in gCO₂/kWh                          |           |
 | `--grid_network_gco2` |       | Override network carbon intensity in gCO₂/kWh                             |           |
@@ -700,7 +704,7 @@ The environment axis also produces a per-category WSG score (`Web Development`,
 
 | Rule | ID | What it measures | Pass criterion |
 | ---- | -- | ------------------ | ---------------|
-| Limit the number of domains | `DomainsNumber` | Number of third-party domains contacted | < 3 |
+| Limit the number of domains | `DomainsNumber` | Number of domains contacted, including the site's own | < 3 |
 | Limit the number of HTTP requests | `HttpRequests` | Total number of requests | < 27 |
 | Compress resources | `CompressHttp` | Share of resources served with gzip/brotli | ≥ 95% |
 | Add cache headers | `AddExpiresOrCacheControlHeaders` | `Expires` or `Cache-Control` on static resources | ≥ 95% |
@@ -745,7 +749,7 @@ memory: it then reports only files over 500 KB.
 
 | Rule | ID | What it measures | Pass criterion |
 | ---- | -- | ------------------ | ----------------|
-| Standard typefaces | `UseStandardTypefaces` | No more than N custom font files | internal threshold |
+| Standard typefaces | `UseStandardTypefaces` | Weight of the downloaded fonts | 0 |
 | Optimize font loading | `OptimizeFonts` | File count ≤ 2 and total weight ≤ 100 KB | both |
 | Subsetting (unicode-range) | `FontSubsetting` | Use of `unicode-range` in `@font-face` | 100% |
 
@@ -763,14 +767,14 @@ memory: it then reports only files over 500 KB.
 | Rule | ID | What it measures | Pass criterion |
 | ---- | -- | ------------------ | ----------------|
 | Limit tracking scripts | `TrackingScripts` | Known domains (Google, Meta, TikTok, Snap, Pinterest, Reddit, OneTrust, Cookiebot…) | 0 |
-| Limit third-party iframes | `NoExternalIframes` | Iframes pointing to third-party domains | internal threshold |
+| Limit third-party iframes | `NoExternalIframes` | Iframes pointing to third-party domains | 0 |
 | No official social widgets | `SocialNetworkButton` | Presence of X/Twitter, LinkedIn badges, Facebook Like, etc. | 0 |
 
 #### 1.7 User adaptation
 
 | Rule | ID | What it measures | Pass criterion |
 | ---- | -- | ------------------ | ----------------|
-| Print CSS | `PrintStyleSheet` | `@media print` or a `media="print"` stylesheet | present |
+| Print CSS | `PrintStyleSheet` | A stylesheet with the `media="print"` attribute. The check does not read `@media print` in the CSS | present |
 | Respect `prefers-reduced-motion` | `ReducedMotion` | `@media (prefers-reduced-motion)` in the CSS | present |
 | Dark mode support | `DarkModeSupport` | `<meta name="color-scheme">` or a `color-scheme` CSS property on `:root` | present |
 | Video subtitles | `VideoSubtitles` | `<track kind="captions|subtitles">` on every `<video>` | all |
