@@ -9,23 +9,25 @@ const dns = require('dns').promises;
 const https = require('https');
 const http = require('http');
 const { URL } = require('url');
+const { once } = require('./utils');
 
 const TIMEOUT_MS = 8000;
 
 // `session` (request headers, cookies set at login) only goes to the audited page, never to the plain HTTP probe.
-async function auditServer(rawUrl, session = {}) {
+// `cache` keeps the answers that every page of a site shares.
+async function auditServer(rawUrl, session = {}, cache = new Map()) {
     const url = new URL(rawUrl);
     const host = url.hostname;
     const port = url.port ? parseInt(url.port, 10) : (url.protocol === 'https:' ? 443 : 80);
     const isHttps = url.protocol === 'https:';
 
     const [dnsInfo, tlsInfo, getRes, plainRes, securityTxt, dnssecInfo] = await Promise.all([
-        probeDns(host),
-        isHttps ? probeTls(host, port) : Promise.resolve(null),
+        once(cache, `dns ${host}`, () => probeDns(host)),
+        isHttps ? once(cache, `tls ${url.host}`, () => probeTls(host, port)) : Promise.resolve(null),
         probeRequest(rawUrl, { method: 'GET', acceptEncoding: 'br, zstd, gzip, deflate', headers: session.headers }),
         isHttps ? probeRequest(`http://${host}${url.pathname}`, { method: 'GET' }) : Promise.resolve(null),
-        probeRequest(`${url.protocol}//${host}/.well-known/security.txt`, { method: 'GET' }).catch(() => null),
-        probeDnssec(host),
+        once(cache, `security.txt ${url.origin}`, () => probeRequest(`${url.origin}/.well-known/security.txt`, { method: 'GET' })),
+        once(cache, `dnssec ${host}`, () => probeDnssec(host)),
     ]);
 
     // No answer: the site was not tested, which is not the same as missing headers.
@@ -81,7 +83,7 @@ function probeTls(host, port) {
                 const cert = socket.getPeerCertificate();
                 const session = socket.getSession();
                 socket.end();
-                resolve({ protocol: proto, cipher, certIssuer: cert && cert.issuer, validTo: cert && cert.valid_to, hasSession: !!session, ocspStapled, alpnProtocol: socket.alpnProtocol });
+                resolve({ protocol: proto, cipher, certIssuer: cert && cert.issuer, validTo: cert && cert.valid_to, certError: socket.authorized ? null : String(socket.authorizationError), hasSession: !!session, ocspStapled, alpnProtocol: socket.alpnProtocol });
             }
         );
         socket.on('OCSPResponse', (data) => { if (data && data.length > 0) ocspStapled = true; });
@@ -165,6 +167,9 @@ function probeRequest(rawUrl, options = {}) {
 function checkTlsVersion(t, isHttps) {
     if (!isHttps) return failL('Site servi en HTTP non chiffré');
     if (!t) return failL('Handshake TLS impossible');
+    // Browsers can fetch a missing intermediate certificate, Node cannot: only warn
+    if (/^UNABLE_TO_(VERIFY_LEAF_SIGNATURE|GET_ISSUER_CERT)/.test(t.certError)) return warnL('chaîne de certificats non vérifiable');
+    if (t.certError) return failL(`certificat invalide : ${t.certError}`);
     const p = t.protocol || '';
     if (p === 'TLSv1.3') return passL(p);
     if (p === 'TLSv1.2') return warnL(`${p} (TLS 1.3 recommande)`);
@@ -234,7 +239,8 @@ function checkServerLeak(h) {
 }
 
 function checkSecurityTxt(res) {
-    if (res && res.statusCode === 200) return passL('present');
+    // Many sites answer any address with their home page
+    if (res && res.statusCode === 200 && /^text\/plain/i.test(res.headers['content-type'])) return passL('present');
     return warnL('absent — RFC 9116');
 }
 

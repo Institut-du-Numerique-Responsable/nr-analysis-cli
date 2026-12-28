@@ -18,27 +18,16 @@
 rulesManager = new RulesManager();
 
 function RulesManager() {
-    let rulesId = [];
     let rulesChecker = new Map();
     let eventListeners = new Map();
-    let notCompatibleRules = [];
     eventListeners.set('harReceived', []);
     eventListeners.set('frameMeasuresReceived', []);
     eventListeners.set('resourceContentReceived', []);
 
     this.registerRule = function (ruleChecker, eventListener) {
-        rulesId.push(ruleChecker.id);
         rulesChecker.set(ruleChecker.id, ruleChecker);
         let event = eventListeners.get(eventListener);
         if (event) event.push(ruleChecker.id);
-    };
-
-    this.getRulesId = function () {
-        return rulesId;
-    };
-
-    this.getRulesNotCompatibleWithCurrentBrowser = function () {
-        return notCompatibleRules;
     };
 
     this.getNewRulesChecker = function () {

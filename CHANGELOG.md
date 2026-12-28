@@ -5,6 +5,43 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.1.0] - 2026-12-28
+
+### Attention
+
+- Des notes changent, dans les deux sens, sans que le site ait changé. Refaites
+  un audit de référence avant de comparer.
+
+### Corrigé
+
+- Les règles de cache, d'ETag, de cookies et de polices contrôlent aussi WebP,
+  AVIF, JPEG XL, WOFF, TTF et OTF. Un `Expires` futur suffit pour la règle de
+  cache.
+- L'outil reconnaît un traceur à son nom de domaine. Il prenait `microsoft.com`
+  pour `t.co` et comptait Facebook deux fois.
+- Accessibilité : un bouton nommé par une image ou par `aria-labelledby` est
+  accepté, le contraste tient compte des fonds transparents et ignore les
+  images, et trois sauts de titre donnent toujours C.
+- Un certificat invalide donne C au contrôle TLS. Il donnait A.
+- `--country FR` vaut `FRA`, et un code inconnu arrête l'outil. Le calcul
+  prenait la moyenne mondiale.
+- Une page sans domaine tiers n'a plus besoin de bandeau de consentement.
+- `LazyLoadImages` ignore les images du premier écran et demande 80 % des
+  autres, comme le guide l'annonce.
+- `security.txt` doit être un fichier texte, et l'outil le cherche sur le bon
+  port.
+- Le résumé des bonnes pratiques montre la note B. Il l'affichait en vert.
+- Excel : le nombre de fichiers CSS est juste, et une page en échec n'affiche
+  plus `NaN`.
+- `NoRedirect` compte les redirections 308.
+- `--format` refuse une valeur inconnue. Un fichier YAML vide, absent ou sans
+  `url` donne un message clair, et un mot de passe numérique est accepté.
+
+### Modifié
+
+- L'outil interroge une seule fois par site le DNS, le certificat, la
+  géolocalisation et l'hébergement vert.
+
 ## [2.0.2] - 2026-12-28
 
 ### Corrigé
@@ -247,7 +284,8 @@ Le dépôt reprend l'historique de GreenIT-Analysis-cli, dont la première versi
 remonte à mars 2021. Les évolutions antérieures à la refonte INR d'avril 2026
 sont consultables dans l'historique Git.
 
-[Non publié]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.0.2...main
+[Non publié]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.1.0...main
+[2.1.0]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.0.2...v2.1.0
 [2.0.2]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v1.3.1...v2.0.0

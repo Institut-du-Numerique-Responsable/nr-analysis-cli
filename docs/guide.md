@@ -509,7 +509,7 @@ nr analyse [url_input_file] [report_output_file] [options]
 | `--recursive`         |       | Crawl récursif des liens internes (nécessite `--url`)                     | `false`   |
 | `--depth`             |       | Profondeur maximale du crawl                                              | `5`       |
 | `--max_pages`         |       | Nombre maximum de pages à crawler et analyser                             | `200`     |
-| `--country`           |       | Pays du visiteur/terminal — ISO 3166-1 alpha-3 (`FRA`, `USA`, `DEU`…). Drive l'intensité carbone du segment device dans SWDM v4 | `FRA` |
+| `--country`           |       | Pays du visiteur/terminal — ISO 3166-1, trois lettres (`FRA`, `USA`, `DEU`…) ou deux (`FR`). Un code inconnu arrête l'outil. Drive l'intensité carbone du segment device dans SWDM v4 | `FRA` |
 | `--dc_country`        |       | Pays du datacenter/origine — ISO 3166-1 alpha-3. Auto-détecté via `x-amz-cf-pop`, `cf-ray` puis IP geolocation (ipapi.co) si omis | auto |
 | `--grid_device_gco2`  |       | Override intensité carbone terminal en gCO₂/kWh (plug une valeur Electricity Maps à jour). Prioritaire sur `--country`                       |           |
 | `--grid_dc_gco2`      |       | Override intensité carbone datacenter en gCO₂/kWh                         |           |
@@ -731,8 +731,8 @@ L'axe environnement produit aussi un score par catégorie WSG (`Web Development`
 | Optimiser les images bitmap | `OptimizeBitmapImages` | Poids des PNG, JPEG, GIF, BMP et TIFF rapporté à leur taille en pixels, y compris les fonds CSS et `srcset` | voir ci-dessous |
 | Optimiser les images SVG | `OptimizeSvg` | Compression et nettoyage des SVG | seuil interne |
 | Utiliser des formats modernes | `ModernImageFormats` | Taux d'images bitmap servies en **AVIF / WebP / JPEG XL** | 100 % |
-| Lazy-loading images & iframes | `LazyLoadImages` | `loading="lazy"` sur les `<img>` et `<iframe>` hors viewport | ≥ 80 % |
-| Images responsives (`srcset`) | `ResponsiveImages` | Attribut `srcset` / `sizes` ou `<picture><source>` parent | ≥ 50 % |
+| Lazy-loading images & iframes | `LazyLoadImages` | `loading="lazy"` sur les `<img>` et `<iframe>` situés sous le premier écran ou masqués | ≥ 80 % |
+| Images responsives (`srcset`) | `ResponsiveImages` | Attribut `srcset` / `sizes` ou `<picture><source>` parent, pour les images de 100 px ou plus | 100 % |
 
 `OptimizeBitmapImages` accepte une image de moins de 10 Ko (50 Ko pour un PNG ou
 un GIF). Au-delà, elle compare le poids en octets au nombre de pixels divisé
@@ -748,7 +748,7 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 | ----- | -- | ----------------- | ------------------- |
 | Polices standards | `UseStandardTypefaces` | Pas plus de N fichiers de polices personnalisées | seuil interne |
 | Optimiser le chargement des polices | `OptimizeFonts` | Nombre de fichiers ≤ 2 **et** poids total ≤ 100 Ko | les deux |
-| Sous-ensemble (unicode-range) | `FontSubsetting` | Utilisation de `unicode-range` dans `@font-face` | au moins 1 |
+| Sous-ensemble (unicode-range) | `FontSubsetting` | Utilisation de `unicode-range` dans `@font-face` | 100 % |
 
 #### 1.5 Performances de rendu
 
@@ -787,13 +787,13 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 | Alternatives textuelles | `ImgAlt` | Toutes les `<img>` non décoratives portent un attribut `alt` |
 | Langue du document | `DocumentLanguage` | `<html lang="...">` présent et valide |
 | Titre de page | `PageTitle` | `<title>` non vide, distinct entre pages |
-| Structure des titres | `HeadingStructure` | Un seul `<h1>`, hiérarchie h1-h6 sans saut |
+| Structure des titres | `HeadingStructure` | Un seul `<h1>`, hiérarchie h1-h6 sans saut ; en échec à partir de trois sauts |
 | Étiquettes de formulaire | `FormLabel` | Chaque champ a un `<label>` ou `aria-label` |
 | Intitulés de liens | `LinkText` | Pas de « cliquez ici », « en savoir plus » seuls |
-| Nom des boutons | `ButtonName` | Texte visible ou `aria-label` sur tout `<button>` |
+| Nom des boutons | `ButtonName` | Texte, `aria-label`, `aria-labelledby`, `title` ou image avec `alt` sur tout `<button>` |
 | Landmarks ARIA | `Landmarks` | `<main>`, `<nav>`, `<header>`, `<footer>` ou rôles équivalents |
 | En-têtes de tableau | `TableHeaders` | `<th>` dans les tableaux de données |
-| Contraste des couleurs | `ColorContrast` | Ratio ≥ 4.5:1 (texte normal) / 3:1 (grand texte) |
+| Contraste des couleurs | `ColorContrast` | Ratio ≥ 4.5:1 (texte normal) / 3:1 (grand texte). Le contrôle ignore les textes posés sur une image ou un dégradé |
 | Titre des iframes | `IframeTitle` | Attribut `title` sur chaque `<iframe>` |
 | Ordre de tabulation | `TabIndex` | Pas de `tabindex` > 0 |
 
@@ -804,8 +804,8 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 | `font-display: swap` | `FontDisplaySwap` | Évite le FOIT (texte invisible pendant le chargement) |
 | Preload des polices critiques | `FontPreload` | `<link rel="preload" as="font">` pour polices `font-display: swap` |
 | Sous-ensemble de polices | `FontSubset` | Présence d'`unicode-range` |
-| Bandeau consentement | `ConsentBanner` | Bandeau RGPD détecté avant le dépôt de cookies |
-| Cookies tiers | `ThirdPartyCookies` | Cookies déposés par des domaines tiers avant consentement |
+| Bandeau consentement | `ConsentBanner` | Bandeau de consentement connu, si la page appelle un domaine tiers |
+| Domaines tiers | `ThirdPartyCookies` | Nombre de domaines tiers appelés : aucun (A), un à trois (B), plus (C). Le contrôle ne lit pas les cookies |
 
 ---
 
@@ -813,7 +813,7 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 
 | Contrôle | ID | Ce qu'il vérifie | Sévérité |
 | -------- | -- | ---------------- | -------- |
-| Version TLS | `Tls` | TLS 1.2 ou 1.3 uniquement | Critique |
+| Version TLS | `Tls` | TLS 1.2 ou 1.3 et certificat valide | Critique |
 | HSTS | `Hsts` | En-tête `Strict-Transport-Security` ≥ 6 mois | Important |
 | CSP | `Csp` | En-tête `Content-Security-Policy` présent | Important |
 | X-Content-Type-Options | `XContentTypeOptions` | `nosniff` | Important |
@@ -822,7 +822,7 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 | Permissions-Policy | `PermissionsPolicy` | Restriction des APIs sensibles (caméra, micro…) | Recommandé |
 | Drapeaux cookies | `CookieFlags` | `Secure`, `HttpOnly`, `SameSite` sur tous les `Set-Cookie` | Critique |
 | Fuite serveur | `ServerLeak` | En-tête `Server` ne révèle pas la version | Recommandé |
-| security.txt | `SecurityTxt` | `/.well-known/security.txt` conforme RFC 9116 | Recommandé |
+| security.txt | `SecurityTxt` | `/.well-known/security.txt` présent, en texte brut (RFC 9116) | Recommandé |
 | Redirection HTTP→HTTPS | `HttpToHttpsRedirect` | Redirection 301 du `http://` vers `https://` | Critique |
 | Cross-Origin Isolation | `CrossOriginIsolation` | COOP + CORP (protection Spectre) | Recommandé |
 | DNSSEC | `Dnssec` | Zone DNS signée | Recommandé |

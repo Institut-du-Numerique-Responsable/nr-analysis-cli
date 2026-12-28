@@ -31,6 +31,8 @@
 
     "Site servi en HTTP non chiffré": "Site served over unencrypted HTTP",
     "Handshake TLS impossible": "TLS handshake failed",
+    "chaîne de certificats non vérifiable": "certificate chain not verifiable",
+    "certificat invalide : {}": "invalid certificate: {}",
     "{} (TLS 1.3 recommande)": "{} (TLS 1.3 recommended)",
     "inconnu — protocole obsolete": "unknown: outdated protocol",
     "{} — protocole obsolete": "{}: outdated protocol",

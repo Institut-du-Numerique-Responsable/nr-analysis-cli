@@ -397,20 +397,10 @@ function constructBestPracticesGlobal(allReportsVariables, translator) {
     const bestPractices = extractBestPractices(translator);
 
     bestPractices.forEach((bestPractice) => {
-        let note = 'checkmark-success';
-        let errors = [];
-        let success = true;
-
-        allReportsVariables.forEach((scenario) => {
-            if (!scenario.pages) return;
-            scenario.pages.forEach((page) => {
-                const best = page.bestPractices.find((bp) => bp.key === bestPractice.key);
-                if (success && best.note === 'close-error') {
-                    success = false;
-                    note = 'close-error';
-                }
-            });
-        });
+        const notes = allReportsVariables
+            .flatMap((scenario) => scenario.pages)
+            .map((page) => page.bestPractices.find((bp) => bp.key === bestPractice.key).note);
+        const note = ['close-error', 'close-warning'].find((worst) => notes.includes(worst)) || 'checkmark-success';
 
         const bestPracticeGlobal = {
             id: bestPractice.id,
@@ -418,7 +408,6 @@ function constructBestPracticesGlobal(allReportsVariables, translator) {
             name: bestPractice.name,
             comment: bestPractice.comment,
             note: note,
-            errors: errors,
             priority: bestPractice.priority,
             impact: bestPractice.impact,
             effort: bestPractice.effort,

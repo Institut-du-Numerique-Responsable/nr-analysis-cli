@@ -89,7 +89,7 @@ async function create_XLSX_report(reportObject, options, translator) {
                         [translator.translate('nbPlugins'), page.actions[page.actions.length - 1].pluginsNumber],
                         [
                             translator.translate('nbCssFiles'),
-                            page.actions[page.actions.length - 1].printStyleSheetsNumber,
+                            page.actions[page.actions.length - 1].styleSheetsNumber,
                         ],
                         [
                             translator.translate('nbInlineCss'),
@@ -124,23 +124,10 @@ async function create_XLSX_report(reportObject, options, translator) {
                 };
             });
         } else {
-            // Prepare data
+            // The audit of this page failed: there is nothing else to show
             const sheet_data = [
                 [translator.translate('url'), obj.pageInformations.url],
-                [translator.translate('grade'), obj.sustainabilityGrade || 'G'],
-                [translator.translate('sustainabilityScore'), obj.sustainabilityScore],
-                [translator.translate('co2PerVisit'), obj.co2PerVisit],
-                [translator.translate('domSize'), obj.domSize],
-                [
-                    translator.translate('pageSize'),
-                    `${Math.round(obj.responsesSize / 1000)} (${Math.round(obj.responsesSizeUncompress / 1000)})`,
-                ],
-                [translator.translate('nbRequests'), obj.nbRequest],
-                [translator.translate('nbPlugins'), obj.pluginsNumber],
-                [translator.translate('nbCssFiles'), obj.printStyleSheetsNumber],
-                [translator.translate('nbInlineCss'), obj.inlineStyleSheetsNumber],
-                [translator.translate('nbEmptySrc'), obj.emptySrcTagNumber],
-                [translator.translate('nbInlineJs'), obj.inlineJsScriptsNumber],
+                [translator.translate('grade'), 'G'],
             ];
             //Create sheet
             let sheet = wb.addWorksheet(sheet_name);

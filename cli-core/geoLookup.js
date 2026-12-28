@@ -1,4 +1,5 @@
 const https = require('https');
+const { averageIntensity } = require('@tgwf/co2');
 
 // ISO 3166-1 alpha-2 → alpha-3 (subset covering all common CDN PoPs / hosting countries).
 const ISO2_TO_ISO3 = {
@@ -72,4 +73,12 @@ async function detectDatacenterCountry({ headers, ips, override }) {
     return null;
 }
 
-module.exports = { detectDatacenterCountry, ISO2_TO_ISO3, IATA_TO_ISO3 };
+// The CO2 model silently uses a world average for a country it does not know.
+function toCountryCode(code, option) {
+    const upper = String(code).toUpperCase();
+    const iso3 = ISO2_TO_ISO3[upper] || upper;
+    if (!Object.hasOwn(averageIntensity.data, iso3)) throw `${option} : unknown country "${code}". Use a three-letter ISO 3166-1 code, such as FRA.`;
+    return iso3;
+}
+
+module.exports = { toCountryCode, detectDatacenterCountry, ISO2_TO_ISO3, IATA_TO_ISO3 };

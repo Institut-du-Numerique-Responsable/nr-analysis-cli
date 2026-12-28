@@ -16,7 +16,6 @@
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-const DEBUG = true;
 const compressibleImage = [
     /^image\/bmp(;|$)/i,
     /^image\/svg\+xml(;|$)/i,
@@ -24,7 +23,7 @@ const compressibleImage = [
     /^image\/x-icon(;|$)/i,
 ];
 
-const image = [/^image\/gif(;|$)/i, /^image\/jpeg(;|$)/i, /^image\/png(;|$)/i, /^image\/tiff(;|$)/i].concat(
+const image = [/^image\/gif(;|$)/i, /^image\/jpeg(;|$)/i, /^image\/png(;|$)/i, /^image\/tiff(;|$)/i, /^image\/(webp|avif|jxl)(;|$)/i].concat(
     compressibleImage
 );
 
@@ -42,7 +41,7 @@ const font = [
     /^application\/font-woff2(;|$)/i,
     /^application\/vnd.ms-fontobject(;|$)/i,
     /^application\/font-sfnt(;|$)/i,
-    /^font\/woff2(;|$)/i,
+    /^font\/(woff2?|ttf|otf|sfnt)(;|$)/i,
 ].concat(compressibleFont);
 
 const manifest = [
@@ -103,7 +102,7 @@ const staticResources = [].concat(image, javascript, font, css, audio, video, ma
 
 const httpCompressionTokens = ['zstd', 'br', 'compress', 'deflate', 'gzip', 'pack200-gzip'];
 
-const httpRedirectCodes = [301, 302, 303, 307];
+const httpRedirectCodes = [301, 302, 303, 307, 308];
 
 // utils for cache rule
 function isStaticRessource(resource) {
@@ -144,34 +143,15 @@ function getCookiesLength(resource) {
     else return 0;
 }
 
+// Cache-Control wins over Expires when it gives a duration or forbids the cache.
 function hasValidCacheHeaders(resource) {
-    const headers = resource.response.headers;
-    let cache = {};
-    let isValid = false;
-
-    headers.forEach((header) => {
-        if (header.name.toLowerCase() === 'cache-control') cache.CacheControl = header.value;
-        if (header.name.toLowerCase() === 'expires') cache.Expires = header.value;
-        if (header.name.toLowerCase() === 'date') cache.Date = header.value;
-    });
-
-    // debug(() => `Cache headers gathered: ${JSON.stringify(cache)}`);
-
-    if (cache.CacheControl) {
-        if (!/(no-cache)|(no-store)|(max-age\s*=\s*0)/i.test(cache.CacheControl)) isValid = true;
-    }
-
-    if (cache.Expires) {
-        let now = cache.Date ? new Date(cache.Date) : new Date();
-        let expires = new Date(cache.Expires);
-        // Expires is in the past
-        if (expires < now) {
-            //debug(() => `Expires header is in the past ! ${now.toString()} < ${expires.toString()}`);
-            isValid = false;
-        }
-    }
-
-    return isValid;
+    const cacheControl = getResponseHeaderFromResource(resource, 'cache-control');
+    if (/no-cache|no-store|max-age\s*=\s*0/i.test(cacheControl)) return false;
+    if (/max-age/i.test(cacheControl)) return true;
+    const expires = getResponseHeaderFromResource(resource, 'expires');
+    if (!expires) return cacheControl !== '';
+    const date = getResponseHeaderFromResource(resource, 'date');
+    return new Date(expires) > (date ? new Date(date) : new Date());
 }
 
 // utils for compress rule
@@ -302,10 +282,4 @@ function getOfficialSocialButtonFormUrl(url) {
     if (url.includes('s7.addthis.com/js/300/addthis_widget.js')) return 'AddThis';
     if (url.includes('static.addtoany.com/menu/page.js')) return 'AddToAny';
     return '';
-}
-
-function debug(lazyString) {
-    if (!DEBUG) return;
-    const message = typeof lazyString === 'function' ? lazyString() : lazyString;
-    console.log(`GreenIT-Analysis [DEBUG] ${message}\n`);
 }

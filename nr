@@ -41,7 +41,9 @@ yargs(hideBin(process.argv))
                 .option('format', {
                     alias: 'f',
                     type: 'string',
-                    description: 'Report format : Possible choices : xlsx (excel), html, influxdb',
+                    description: 'Report format',
+                    choices: ['xlsx', 'html', 'influxdb', 'influxdbhtml'],
+                    coerce: (format) => format?.toLowerCase(),
                 })
                 .option('headers', {
                     alias: 'h',

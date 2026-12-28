@@ -47,7 +47,7 @@ const DESCRIPTIONS = {
     FontDisplaySwap: "font-display: swap affiche d'abord la police système puis remplace : évite la FOIT (texte invisible) et améliore la perception de vitesse.",
     FontPreload: "Précharger les polices critiques évite un flash de texte non stylé et accélère le rendu visuel.",
     FontSubset: "Un subset unicode-range ne charge que les caractères réellement utilisés — fichier divisé par 10 sur certaines langues.",
-    ConsentBanner: "Le RGPD impose un consentement explicite avant tout cookie/tracker non essentiel. L'absence de bandeau = non-conformité légale.",
+    ConsentBanner: "Le RGPD impose un consentement explicite avant tout cookie ou traceur non essentiel. Cette page appelle des domaines tiers : vérifiez qu'ils n'en déposent pas sans accord.",
     ThirdPartyCookies: "Chaque domaine tiers représente une fuite potentielle de données personnelles et un point de défaillance (performance + privacy).",
 };
 
@@ -88,7 +88,7 @@ const DESCRIPTIONS_EN = {
     FontDisplaySwap: "font-display: swap shows the system font first, then replaces it. It avoids invisible text (FOIT) and feels faster.",
     FontPreload: "Preloading critical fonts avoids a flash of unstyled text and speeds up rendering.",
     FontSubset: "A unicode-range subset loads only the characters in use. The file can be 10 times smaller in some languages.",
-    ConsentBanner: "The GDPR requires explicit consent before any non-essential cookie or tracker. A missing banner breaks the law.",
+    ConsentBanner: "The GDPR requires explicit consent before any non-essential cookie or tracker. This page calls third-party domains: check that they set none without consent.",
     ThirdPartyCookies: "Each third-party domain can leak personal data and is a point of failure (performance and privacy).",
 };
 

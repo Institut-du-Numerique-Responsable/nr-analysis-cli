@@ -33,7 +33,19 @@ function scoreToGrade(score) {
     return 'G';
 }
 
+// Run `fn` once per key and share its answer. A null answer (no reply) is not kept.
+function once(cache, key, fn) {
+    if (!cache.has(key)) {
+        cache.set(key, fn().then((result) => {
+            if (result === null) cache.delete(key);
+            return result;
+        }));
+    }
+    return cache.get(key);
+}
+
 module.exports = {
+    once,
     createProgressBar,
     scoreToGrade,
 };
