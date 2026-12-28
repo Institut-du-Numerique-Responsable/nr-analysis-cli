@@ -471,7 +471,9 @@ nr analyse --url https://www.example.com --recursive --depth 3 --max_pages 50
 | `--max_pages` | Nombre maximum de pages à analyser                        | 200    |
 
 Si l'URL de départ redirige vers le même site (avec ou sans `www`, ou de HTTP
-vers HTTPS), le crawl continue à l'adresse d'arrivée.
+vers HTTPS), le crawl continue à l'adresse d'arrivée. S'il s'agit d'un autre site,
+le crawl s'arrête à cette page et affiche l'adresse à relancer : vos en-têtes ne
+doivent pas partir vers un autre domaine.
 
 Avec `--login`, le crawl ignore les liens dont l'adresse ou le texte annonce une
 déconnexion ou une suppression, en français ou en anglais, et en affiche la

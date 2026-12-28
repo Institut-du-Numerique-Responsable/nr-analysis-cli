@@ -5,6 +5,11 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Corrigé
+
+- `--recursive` avertit quand l'adresse de départ redirige vers un autre site,
+  et donne l'adresse à relancer. L'audit s'arrêtait à une page sans explication.
+
 ## [2.1.0] - 2026-12-28
 
 ### Attention

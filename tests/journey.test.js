@@ -50,7 +50,9 @@ test('the crawl follows a start URL redirected to www, but never to another site
     });
     const crawl = async (start) => (await crawlUrls(browser, start, 2, 10, {})).map(({ url }) => url);
     assert.deepEqual(await crawl(`http://localhost:${port}/`), [`http://localhost:${port}/`, `http://www.localhost:${port}/a`, `http://www.localhost:${port}/b`]);
+    const warn = t.mock.method(console, 'warn', () => {});
     assert.deepEqual(await crawl(`http://localhost:${port}/away`), [`http://localhost:${port}/away`]);
+    assert.match(warn.mock.calls[0]?.arguments[0] ?? '', /redirige vers un autre site.*--url http/, 'the user must know why the crawl stopped');
 });
 
 test('the crawl drops the links of a page that leaves the site while it is read', async () => {
