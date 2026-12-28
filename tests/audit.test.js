@@ -461,3 +461,26 @@ test('the Excel report accepts any step name', async (t) => {
     await create_XLSX_report({ reports, globalReport }, { report_output_file: output, ci: true }, translator);
     assert.ok(fs.statSync(output).size > 0);
 });
+
+test('the CLI creates the report folder and exits even if a child of Chrome survives', async (t) => {
+    const site = await listen((req, res) => res.writeHead(200, { 'content-type': 'text/html' }).end('<title>Page</title><h1>x</h1>'));
+    t.after(() => site.close());
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nr-exit-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    // The background process inherits the pipes of Chrome and keeps them open
+    const chrome = process.env.CHROME_BIN || (await require('puppeteer').executablePath());
+    const wrapper = path.join(dir, 'chrome.sh');
+    fs.writeFileSync(wrapper, `#!/bin/sh\n(set -m; sleep 60 & echo $! > "${dir}/pid")\nexec "${chrome}" "$@"\n`, { mode: 0o755 });
+    t.after(() => {
+        try { process.kill(Number(fs.readFileSync(`${dir}/pid`, 'utf8'))); } catch { /* already gone */ }
+    });
+    const report = path.join(dir, 'new', 'folder', 'report.html');
+    const { status, signal } = await new Promise((resolve) => {
+        const args = [path.join(__dirname, '../nr'), 'analyse', '--url', `http://127.0.0.1:${site.address().port}/`, '--output', report, '--ci'];
+        require('node:child_process').execFile(process.execPath, args, { timeout: 40000, env: { ...process.env, PUPPETEER_EXECUTABLE_PATH: wrapper } }, (error) =>
+            resolve({ status: error ? error.code : 0, signal: error?.signal })
+        );
+    });
+    assert.deepEqual({ status, signal }, { status: 0, signal: undefined });
+    assert.ok(fs.existsSync(report));
+});

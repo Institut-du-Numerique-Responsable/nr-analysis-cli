@@ -148,7 +148,6 @@ async function analyse_core(options) {
         if (!options.output && (options.url_input_file.endsWith('.txt') || options.url_input_file.endsWith('.list'))) {
             const repoRoot = path.resolve(__dirname, '..');
             const dir = path.join(repoRoot, 'resultat');
-            if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
             const firstHost = parseUrl(pagesInformations[0].url).hostname.replace(/^www\./, '');
             const prefix = `${datePrefix()}_${slugifyHost(firstHost)}`;
             options.reportPrefix = prefix;
@@ -179,6 +178,9 @@ async function analyse_core(options) {
         throw 'Format not supported. Use --format option or report file extension to define a supported extension.';
     }
 
+    // Before the audit, so that a wrong path does not waste it
+    if (reportFormat !== 'influxdb') fs.mkdirSync(path.dirname(path.resolve(options.report_output_file)), { recursive: true });
+
     const browser = await puppeteer.launch({
         headless: options.headless !== false,
         args: browserArgs,
@@ -202,6 +204,8 @@ async function analyse_core(options) {
         reports = await createJsonReports(browser, pagesInformations, options, proxy, headers, translator);
     } finally {
         await browser.close();
+        // A process started by Chrome can outlive it and hold these pipes: Node would wait for it
+        for (const stream of browser.process()?.stdio ?? []) stream?.destroy();
     }
 
     const reportObj = await create_global_report(reports, { ...options, proxy }, translator);
