@@ -4,7 +4,7 @@
 
 In this example, you audit three pages of [institutnr.org](https://institutnr.org/),
 the website of the Institut du Numérique Responsable. The images come from a real
-audit run on 28 December 2026.
+audit run on 28 December 2026 with version 2.1.0.
 
 <video controls preload="none" width="1280" height="720" style="max-width:100%;height:auto" poster="demo.jpg" src="demo.mp4">Demo video, with French captions.</video>
 
@@ -30,7 +30,7 @@ You can find this list in [`docs/demo-pages.txt`](./demo-pages.txt).
 nr analyse pages.txt --language en
 ```
 
-The audit in the video took 10 seconds. The time depends on the site and on your
+The audit in the video took 6 seconds. The time depends on the site and on your
 connection.
 
 **3. Open the report.** The tool writes it to the `resultat/` folder of the project.
@@ -40,12 +40,12 @@ The file that ends with `_index.html` sums up the audit.
 
 | Step in the video | What you see | What you do with it |
 | ----------------- | ------------ | ------------------- |
-| Four scores out of 100 | 68 for environment, 66 for accessibility, 75 for security, 63 for server performance | Find the weakest axis |
-| Page ranking | The home page has the lowest environmental score: 65 | Start with this page |
+| Four scores out of 100 | 69 for environment, 81 for accessibility, 75 for security, 63 for server performance | Find the weakest axis |
+| Page ranking | The home page has the lowest environmental score: 66 | Start with this page |
 | Footprint | 1.56 g of CO₂e per visit, about 1,556 kg for one million visits | Follow the trend from one audit to the next |
 | Home page details | 32 requests, 1,045 KB, 467 DOM elements | Compare before and after a change |
 | Recommendations | Convert the images to AVIF or WebP | Plan the fix |
-| Accessibility findings | The links, buttons and texts at fault, taken from the page | Check, then fix each element |
+| Accessibility findings | The links and texts at fault, taken from the page | Check, then fix each element |
 | Best practices | The priority, effort and impact of each rule | Choose the order of the fixes |
 
 The footprint is an estimate from a model. Automated checks do not replace a full
