@@ -3,7 +3,7 @@ const os = require('os');
 const path = require('path');
 const YAML = require('yaml');
 const puppeteer = require('puppeteer');
-const { createJsonReports, login, preparePage } = require('../cli-core/analysis.js');
+const { createJsonReports, isSameSite, login, preparePage } = require('../cli-core/analysis.js');
 const { create_global_report } = require('../cli-core/reportGlobal.js');
 const { create_XLSX_report } = require('../cli-core/reportExcel.js');
 const { create_html_report } = require('../cli-core/reportHtml.js');
@@ -27,11 +27,12 @@ function parseYamlFile(filepath, optionLabel) {
     }
 }
 
+// A # inside a URL is not a comment: it can be a route (#/cart)
 function parseFlatUrlFile(filepath) {
     const raw = fs.readFileSync(filepath, 'utf-8');
     const urls = raw
         .split(/\r?\n/)
-        .map((line) => line.replace(/#.*$/, '').trim())
+        .map((line) => line.replace(/(^|\s)#.*$/, '').trim())
         .filter((line) => line.length > 0);
     if (urls.length === 0) {
         throw `url_input_file : "${filepath}" ne contient aucune URL.`;
@@ -47,18 +48,27 @@ function readUrlInputFile(filepath) {
     return parseYamlFile(filepath, 'url_input_file');
 }
 
-async function extractInternalLinks(browser, url, origin, proxy, headers) {
+// shortcut: recognises French and English names only, add a list to the login file if a site uses others
+const UNSAFE_LINK = /(?<!\p{L})(log[-_ ]?(out|off)|sign[-_ ]?(out|off)|(se )?d[ée]connecter|d[ée]connexion|delete|remove|supprimer|suppression|unsubscribe|d[ée]sinscri(re|ption))(?!\p{L})/iu;
+
+// Read the links of a page that stay on its own site, after redirects.
+async function extractInternalLinks(browser, url, proxy, headers) {
     const page = await browser.newPage();
     try {
         await preparePage(page, url, proxy, headers);
         await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
-        return await page.evaluate(
-            (origin) =>
-                [...document.querySelectorAll('a[href]')]
-                    .filter((a) => a.origin === origin)
+        if (!isSameSite(page.url(), url)) return [];
+        return await page.evaluate(() =>
+            [...document.querySelectorAll('a[href]')]
+                .filter((a) => a.origin === location.origin)
+                .map((a) => ({
                     // An anchor is the same page, except #/ and #! which are routes
-                    .map((a) => (/#[!/]/.test(a.href) ? a.href : a.href.split('#')[0])),
-            origin
+                    url: /#[!/]/.test(a.href) ? a.href : a.href.split('#')[0],
+                    label: [a, ...a.querySelectorAll('[aria-label], [title], [alt]')]
+                        .flatMap((el) => [el.getAttribute('aria-label'), el.getAttribute('title'), el.getAttribute('alt')])
+                        .concat(a.textContent)
+                        .join(' '),
+                }))
         );
     } catch {
         return [];
@@ -67,8 +77,13 @@ async function extractInternalLinks(browser, url, origin, proxy, headers) {
     }
 }
 
-async function crawlUrls(browser, startUrl, maxDepth, maxPages, proxy, headers) {
-    const origin = new URL(startUrl).origin;
+async function crawlUrls(browser, startUrl, maxDepth, maxPages, proxy, headers, signedIn = false) {
+    // Opening these links with a session would end it or change data
+    const isUnsafe = ({ url, label }) => {
+        const { pathname, search, hash } = new URL(url);
+        return UNSAFE_LINK.test(`${pathname}${search}${hash} ${label}`);
+    };
+    const skipped = new Set();
     const visited = new Set();
     const queue = [{ url: new URL(startUrl).href, depth: 0 }];
     const result = [];
@@ -80,16 +95,16 @@ async function crawlUrls(browser, startUrl, maxDepth, maxPages, proxy, headers) 
         result.push({ url });
 
         if (depth < maxDepth && result.length < maxPages) {
-            const links = await extractInternalLinks(browser, url, origin, proxy, headers);
+            const links = await extractInternalLinks(browser, url, proxy, headers);
             for (const link of links) {
-                if (!visited.has(link)) {
-                    queue.push({ url: link, depth: depth + 1 });
-                }
+                if (signedIn && isUnsafe(link)) skipped.add(new URL(link.url).pathname + new URL(link.url).hash);
+                else if (!visited.has(link.url)) queue.push({ url: link.url, depth: depth + 1 });
             }
         }
     }
 
     console.log(`Crawl terminé : ${result.length} page(s) trouvée(s).`);
+    if (skipped.size) console.log(`Liens de déconnexion ou de suppression ignorés : ${[...skipped].join(', ')}`);
     return result;
 }
 
@@ -199,7 +214,7 @@ async function analyse_core(options) {
             await login(browser, loginInfos, options, proxy);
         }
         if (options.recursive) {
-            pagesInformations = await crawlUrls(browser, options.url, options.depth, options.max_pages, proxy, headers);
+            pagesInformations = await crawlUrls(browser, options.url, options.depth, options.max_pages, proxy, headers, Boolean(options.login));
         }
         reports = await createJsonReports(browser, pagesInformations, options, proxy, headers, translator);
     } finally {
@@ -275,3 +290,5 @@ function analyse(options) {
 
 module.exports = analyse;
 module.exports.listReportFileName = listReportFileName;
+module.exports.crawlUrls = crawlUrls;
+module.exports.parseFlatUrlFile = parseFlatUrlFile;

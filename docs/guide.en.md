@@ -253,7 +253,7 @@ https://www.example.com/contact
 
 Rules:
 - one URL per line, no quotes or separators
-- lines starting with `#` are ignored (comments)
+- a `#` at the start of a line or after a space opens a comment; inside a URL it belongs to the address (`https://www.example.com/#/cart`)
 - empty lines are ignored
 - URLs must include the protocol (`https://`)
 
@@ -466,6 +466,13 @@ nr analyse --url https://www.example.com --recursive --depth 3 --max_pages 50
 | `--depth`     | Maximum crawl depth                                     | 5       |
 | `--max_pages` | Maximum number of pages to crawl and analyze            | 200     |
 
+If the start URL redirects to the same site (with or without `www`, or from HTTP
+to HTTPS), the crawl continues from the final address.
+
+With `--login`, the crawl skips links whose address or text announces a sign-out
+or a deletion, in French or English, and prints the list. It does not recognise
+other wordings: use a test account that cannot delete anything.
+
 #### Full command reference
 
 ```
@@ -552,6 +559,9 @@ fields:
 loginButtonSelector: '#btn-login'
 waitForTimeout: 2000
 ```
+
+The tool waits for the form to disappear, for ten seconds at most after the delay
+you chose. If the form is still displayed, it stops with exit code 1.
 
 **Example `proxy.yaml`:**
 

@@ -334,18 +334,11 @@ function readGlobalReport(path, allReportsVariables, co2Total, grafanaLinkPresen
     });
     const enrichRanking = (arr) => (arr || []).map((p) => ({ ...p, detailFile: filenameByNb.get(p.nb) || '' }));
 
-    let worstScores = '';
-    (globalReport_data.worstPages || []).forEach((worstPage) => {
-        const separator = worstScores === '' ? '' : '/';
-        worstScores = `${worstScores} ${separator} ${worstPage.score} <span class="grade big-grade ${worstPage.grade}">${worstPage.grade}</span>`;
-    });
-
     const globalReportVariables = {
         date: globalReport_data.date,
         hostname: globalReport_data.hostname,
         device: globalReport_data.device,
         connection: globalReport_data.connection,
-        sustainabilityScore: worstScores,
         avgEnvScore: globalReport_data.sustainabilityScore || 0,
         avgEnvGrade: globalReport_data.grade || 'G',
         avgSocialScore: globalReport_data.socialScore || 0,

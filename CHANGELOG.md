@@ -5,6 +5,21 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Corrigé
+
+- Avec `--login`, le crawl n'ouvre plus les liens de déconnexion ou de
+  suppression qu'il reconnaît. Il fermait la session et auditait ensuite les
+  pages publiques.
+- Le crawl suit une URL de départ redirigée vers le même site, par exemple vers
+  `www`. Il s'arrêtait à une page.
+- Une liste d'URL garde les routes `#/`. L'outil auditait l'accueil à leur place.
+- `waitForNavigation` fonctionne sur une URL, une action et un login. L'attente
+  commençait après le chargement et finissait en erreur.
+- L'outil s'arrête avec le code 1 si le formulaire de login reste affiché. Il
+  auditait les pages publiques sans le dire.
+- Les « Pages prioritaires » du rapport Excel sont les moins bien notées. Le
+  tableau montrait les meilleures.
+
 ## [2.0.1] - 2026-12-28
 
 ### Corrigé
