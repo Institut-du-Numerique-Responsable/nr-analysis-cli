@@ -53,19 +53,34 @@ test('the crawl follows a start URL redirected to www, but never to another site
     assert.deepEqual(await crawl(`http://localhost:${port}/away`), [`http://localhost:${port}/away`]);
 });
 
+test('the crawl drops the links of a page that leaves the site while it is read', async () => {
+    const page = {
+        goto: async () => {},
+        url: () => 'https://example.com/', // checked just before the page moves to evil.example
+        evaluate: async () => [{ url: 'https://evil.example/a', label: 'a' }, { url: 'https://example.com/b', label: 'b' }],
+        close: async () => {},
+    };
+    const pages = await crawlUrls({ newPage: async () => page }, 'https://example.com/', 1, 10, {});
+    assert.deepEqual(pages.map(({ url }) => url), ['https://example.com/', 'https://example.com/b']);
+});
+
 test('the crawl of a private site opens no link that signs out or deletes', async (t) => {
     const browser = await launch(t);
     const opened = [];
     const port = await serve(t, (req, res) => {
         opened.push(req.url);
-        html(res, `<a href="/logout">x</a><a href="/#/logout">x</a><a href="/exit"><svg aria-label="Se déconnecter"></svg></a><a href="/quit" title="Sign out">x</a>
+        html(res, `<a href="/logout">x</a><a href="/#/logout?token=hunter2">x</a><a href="/d%C3%A9connexion">x</a><a href="/doLogout">x</a><a href="/logout%">x</a><a href="/exit"><svg aria-label="Se déconnecter"></svg></a><a href="/quit" title="Sign out">x</a>
             <a href="/post?action=delete&id=3">x</a><a href="/item/3">Supprimer</a>
             <a href="/blog-outils">Outils</a><a href="/account">Mon compte</a>`);
     });
+    const log = t.mock.method(console, 'log', () => {});
     const crawl = async (signedIn) => (await crawlUrls(browser, `http://localhost:${port}/`, 1, 20, {}, undefined, signedIn)).map(({ url }) => new URL(url).pathname);
     assert.deepEqual(await crawl(true), ['/', '/blog-outils', '/account']);
-    assert.ok(!opened.some((url) => /logout|exit|quit|delete|item/.test(url)));
-    assert.equal((await crawl(false)).length, 9, 'a public crawl follows every link');
+    assert.ok(!opened.some((url) => /logout|exit|quit|delete|item|connexion/i.test(url)));
+    const printed = log.mock.calls.flatMap(({ arguments: args }) => args).join('\n');
+    assert.match(printed, /\/logout/);
+    assert.doesNotMatch(printed, /hunter2/, 'the fragment can hold a token');
+    assert.equal((await crawl(false)).length, 12, 'a public crawl follows every link');
 });
 
 test('waitForNavigation works on a URL and on an action', async (t) => {

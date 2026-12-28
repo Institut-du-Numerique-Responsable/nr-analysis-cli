@@ -80,8 +80,15 @@ async function extractInternalLinks(browser, url, proxy, headers) {
 async function crawlUrls(browser, startUrl, maxDepth, maxPages, proxy, headers, signedIn = false) {
     // Opening these links with a session would end it or change data
     const isUnsafe = ({ url, label }) => {
-        const { pathname, search, hash } = new URL(url);
-        return UNSAFE_LINK.test(`${pathname}${search}${hash} ${label}`);
+        let address;
+        try {
+            address = decodeURIComponent(url.slice(new URL(url).origin.length));
+        } catch {
+            return true; // unreadable address: do not take the risk
+        }
+        // doLogout reads as do-Logout
+        address = address.replace(/(\p{Ll})(\p{Lu})/gu, '$1-$2');
+        return UNSAFE_LINK.test(`${address} ${label}`.normalize('NFC'));
     };
     const skipped = new Set();
     const visited = new Set();
@@ -97,7 +104,12 @@ async function crawlUrls(browser, startUrl, maxDepth, maxPages, proxy, headers, 
         if (depth < maxDepth && result.length < maxPages) {
             const links = await extractInternalLinks(browser, url, proxy, headers);
             for (const link of links) {
-                if (signedIn && isUnsafe(link)) skipped.add(new URL(link.url).pathname + new URL(link.url).hash);
+                // The page can move to another site while we read it: our headers must not follow
+                if (!isSameSite(link.url, startUrl)) continue;
+                if (signedIn && isUnsafe(link)) {
+                    const { pathname, hash } = new URL(link.url);
+                    skipped.add(pathname + hash.split(/[?&=]/)[0]); // the rest can hold a token
+                }
                 else if (!visited.has(link.url)) queue.push({ url: link.url, depth: depth + 1 });
             }
         }
