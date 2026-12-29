@@ -5,6 +5,8 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [2.3.0] - 2026-12-29
+
 ### Retiré
 
 - Règle `DarkModeSupport` (mode sombre). Elle demandait une déclaration
@@ -340,7 +342,8 @@ Le dépôt reprend l'historique de GreenIT-Analysis-cli, dont la première versi
 remonte à mars 2021. Les évolutions antérieures à la refonte INR d'avril 2026
 sont consultables dans l'historique Git.
 
-[Non publié]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.2.0...main
+[Non publié]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.3.0...main
+[2.3.0]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/Institut-du-Numerique-Responsable/nr-analysis-cli/compare/v2.0.2...v2.1.0
