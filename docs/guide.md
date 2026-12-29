@@ -667,7 +667,7 @@ Chaque page auditée est notée sur 4 axes indépendants. Le grade global va de 
 
 | Axe | Score | Source des règles |
 | --- | ----- | ----------------- |
-| **Environnement** | 0–100 | 37 règles d'éco-conception (RGESN, GR491, WSG) exécutées dans la page |
+| **Environnement** | 0–100 | 36 règles d'éco-conception (RGESN, GR491, WSG) exécutées dans la page |
 | **Social (a11y)** | 0–100 | 12 contrôles Tanaguru/RGAA + 5 contrôles complémentaires NR |
 | **Sécurité (cyber)** | 0–100 | 14 contrôles serveur (TLS, en-têtes HTTP, cookies, DNSSEC…) |
 | **Performance serveur** | 0–100 | 7 contrôles d'infrastructure (HTTP/2, compression, cache, CDN…) |
@@ -700,7 +700,7 @@ L'axe environnement produit aussi un score par catégorie WSG (`Web Development`
 
 ---
 
-### 1. Environnement — règles d'éco-conception (37)
+### 1. Environnement — règles d'éco-conception (36)
 
 #### 1.1 Optimisation du transfert (poids et requêtes)
 
@@ -779,7 +779,6 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 | ----- | -- | ----------------- | ------------------- |
 | Print CSS | `PrintStyleSheet` | Feuille de style avec l'attribut `media="print"`, ou règle `@media print` dans le CSS. Le contrôle ne lit pas les règles d'une feuille d'un autre domaine | présent |
 | Respect `prefers-reduced-motion` | `ReducedMotion` | `@media (prefers-reduced-motion)` dans le CSS | présent |
-| Support du mode sombre | `DarkModeSupport` | `<meta name="color-scheme">` **ou** `color-scheme` CSS sur `:root` | présent |
 | Sous-titres vidéo | `VideoSubtitles` | `<track kind="captions\|subtitles">` sur chaque `<video>` | tous |
 
 ---

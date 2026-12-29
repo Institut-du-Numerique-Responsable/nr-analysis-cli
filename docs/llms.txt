@@ -20,7 +20,7 @@
 
 ## Perimetre
 
-37 regles d'ecoconception (RGESN, GR491, WSG), 17 controles d'accessibilite
+36 regles d'ecoconception (RGESN, GR491, WSG), 17 controles d'accessibilite
 (12 Tanaguru/RGAA et 5 complementaires), 14 controles de securite serveur,
 7 controles de performance serveur. Estimation CO2, eau et energie par visite
 avec Sustainable Web Design v4, EcoIndex, et un score de synthese combinant les

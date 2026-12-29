@@ -33,7 +33,6 @@ const rules = [
     { bestPractice: 'NoRenderBlockingResources', priority: 4, effort: 3, impact: 4, wsgCategory: 'Web Development', wsgId: 'WD16' },
     // WSG rules
     { bestPractice: 'ReducedMotion', priority: 4, effort: 2, impact: 5, wsgCategory: 'UX Design', wsgId: 'UX16' },
-    { bestPractice: 'DarkModeSupport', priority: 3, effort: 3, impact: 5, wsgCategory: 'UX Design', wsgId: 'UX06' },
     { bestPractice: 'VideoSubtitles', priority: 3, effort: 4, impact: 3, wsgCategory: 'UX Design', wsgId: 'UX15' },
     { bestPractice: 'ResponsiveImages', priority: 4, effort: 3, impact: 7, wsgCategory: 'Web Development', wsgId: 'WD14' },
     { bestPractice: 'FontSubsetting', priority: 3, effort: 3, impact: 4, wsgCategory: 'Web Development', wsgId: 'WD11' },

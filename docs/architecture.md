@@ -106,7 +106,7 @@ et `influxdbhtml` (`getReportFormat` dans `commands/analyse.js`).
 | `ecoIndex.js` | calcul de l'EcoIndex à partir du DOM, des requêtes et du poids |
 | `utils.js` | utilitaires navigateur partagés par les règles |
 | `rules/*.js` | 32 règles d'éco-conception, une par fichier |
-| `rules/wsg/*.js` | 5 règles issues des Web Sustainability Guidelines |
+| `rules/wsg/*.js` | 4 règles issues des Web Sustainability Guidelines |
 | `a11y/tanaguruChecks.js` | 12 contrôles Tanaguru et RGAA |
 | `a11y/nrChecks.js` | 5 contrôles d'accessibilité complémentaires INR |
 

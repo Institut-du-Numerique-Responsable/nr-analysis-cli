@@ -5,6 +5,13 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Retiré
+
+- Règle `DarkModeSupport` (mode sombre). Elle demandait une déclaration
+  `color-scheme` sans mesurer un gain sur la page. L'axe environnement compte
+  36 règles. Les notes montent sur les sites sans thème sombre : refaites un
+  audit de référence avant de comparer.
+
 ### Corrigé
 
 - CSS d'impression : l'outil reconnaît une règle `@media print` placée dans une

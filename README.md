@@ -38,7 +38,7 @@ axes indépendants :
 
 | Axe | Ce qui est vérifié |
 | --- | ------------------ |
-| Environnement | 37 règles d'éco-conception (RGESN, GR491, Web Sustainability Guidelines) |
+| Environnement | 36 règles d'éco-conception (RGESN, GR491, Web Sustainability Guidelines) |
 | Accessibilité | 17 contrôles (12 Tanaguru / RGAA + 5 contrôles NR) |
 | Sécurité | 14 contrôles serveur : TLS, en-têtes HTTP, cookies, DNSSEC… |
 | Performance serveur | 7 contrôles : HTTP/2, compression, cache, CDN… |
