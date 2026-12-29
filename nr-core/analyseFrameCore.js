@@ -49,11 +49,22 @@ function getEmptySrcTagNumber() {
     );
 }
 
+// Style sheets for print: media="print", @import … print or a non-empty @media print rule
 function getPrintStyleSheetsNumber() {
-    return (
-        document.querySelectorAll('link[rel=stylesheet][media~=print]').length +
-        document.querySelectorAll('style[media~=print]').length
-    );
+    const targetsPrint = (media) => Array.from(media || []).some((query) => /^(only\s+)?print\b/i.test(query));
+    const hasPrintRules = (sheet) => {
+        try {
+            return Array.from(sheet.cssRules || []).some(
+                (rule) =>
+                    (rule instanceof CSSMediaRule && rule.cssRules.length > 0 && targetsPrint(rule.media)) ||
+                    (rule.styleSheet && (targetsPrint(rule.media) || hasPrintRules(rule.styleSheet))) ||
+                    hasPrintRules(rule)
+            );
+        } catch (err) {
+            return false; // Sheet from another origin: its rules cannot be read
+        }
+    };
+    return Array.from(document.styleSheets).filter((sheet) => targetsPrint(sheet.media) || hasPrintRules(sheet)).length;
 }
 
 function getInlineStyleSheetsNumber() {
