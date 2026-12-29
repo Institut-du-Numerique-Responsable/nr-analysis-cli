@@ -777,7 +777,7 @@ que Chrome n'a plus en mémoire : il ne signale alors que les fichiers de plus d
 
 | Règle | ID | Ce qu'elle mesure | Critère de réussite |
 | ----- | -- | ----------------- | ------------------- |
-| Print CSS | `PrintStyleSheet` | Feuille de style avec l'attribut `media="print"`. Le contrôle ne lit pas `@media print` dans le CSS | présent |
+| Print CSS | `PrintStyleSheet` | Feuille de style avec l'attribut `media="print"`, ou règle `@media print` dans le CSS. Le contrôle ne lit pas les règles d'une feuille d'un autre domaine | présent |
 | Respect `prefers-reduced-motion` | `ReducedMotion` | `@media (prefers-reduced-motion)` dans le CSS | présent |
 | Support du mode sombre | `DarkModeSupport` | `<meta name="color-scheme">` **ou** `color-scheme` CSS sur `:root` | présent |
 | Sous-titres vidéo | `VideoSubtitles` | `<track kind="captions\|subtitles">` sur chaque `<video>` | tous |

@@ -5,6 +5,12 @@ Le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Corrigé
+
+- CSS d'impression : l'outil reconnaît une règle `@media print` placée dans une
+  feuille de style. Il ne cherchait que l'attribut `media="print"` et
+  signalait à tort son absence. Les pages concernées gagnent des points.
+
 ## [2.2.0] - 2026-12-28
 
 ### Attention

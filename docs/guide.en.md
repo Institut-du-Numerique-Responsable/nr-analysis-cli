@@ -776,7 +776,7 @@ memory: it then reports only files over 500 KB.
 
 | Rule | ID | What it measures | Pass criterion |
 | ---- | -- | ------------------ | ----------------|
-| Print CSS | `PrintStyleSheet` | A stylesheet with the `media="print"` attribute. The check does not read `@media print` in the CSS | present |
+| Print CSS | `PrintStyleSheet` | A stylesheet with the `media="print"` attribute, or an `@media print` rule in the CSS. The check cannot read the rules of a stylesheet from another origin | present |
 | Respect `prefers-reduced-motion` | `ReducedMotion` | `@media (prefers-reduced-motion)` in the CSS | present |
 | Dark mode support | `DarkModeSupport` | `<meta name="color-scheme">` or a `color-scheme` CSS property on `:root` | present |
 | Video subtitles | `VideoSubtitles` | `<track kind="captions|subtitles">` on every `<video>` | all |

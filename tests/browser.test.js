@@ -66,3 +66,27 @@ test('ReducedMotion runs on pages without resource events and detects CSS motion
         }
     } finally { await browser.close(); }
 });
+
+test('PrintStyleSheet counts media="print" sheets and @media print rules', async () => {
+    const browser = await require('puppeteer').launch({ headless: true, executablePath: process.env.CHROME_BIN, args: process.env.CI ? ['--no-sandbox'] : [] });
+    try {
+        const page = await browser.newPage();
+        const core = fs.readFileSync(path.join(root, 'nr-core/analyseFrameCore.js'), 'utf8');
+        for (const [html, expected] of [
+            ['<h1>No style</h1>', 0],
+            ['<style>nav { color: red; }</style>', 0],
+            ['<style media="print">nav { display: none; }</style>', 1],
+            ['<style>@media print { nav { display: none; } }</style>', 1],
+            ['<style>@media screen, print { nav { color: red; } }</style>', 1],
+            ['<style>@supports (display: grid) { @media print { nav { display: none; } } }</style>', 1],
+            ['<style>@import url("data:text/css,nav{display:none}") print;</style>', 1],
+            ['<style>@media print { nav { display: none; } } @media print { a { color: #000; } }</style>', 1],
+            ['<style>@media print { }</style>', 0],
+            ['<style>@media not print { nav { color: red; } }</style>', 0],
+            ['<style>@media screen { nav { color: red; } }</style>', 0],
+        ]) {
+            await page.setContent(html);
+            assert.equal(await page.evaluate(new Function(core + '\nreturn getPrintStyleSheetsNumber();')), expected, html);
+        }
+    } finally { await browser.close(); }
+});
