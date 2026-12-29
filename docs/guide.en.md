@@ -667,7 +667,7 @@ Every audited page is scored on 4 independent axes. The overall grade runs from 
 
 | Axis | Score | Rule source |
 | ---- | ----- | ------------ |
-| Environment | 0–100 | 37 eco-design rules (RGESN, GR491, WSG) run in-page |
+| Environment | 0–100 | 36 eco-design rules (RGESN, GR491, WSG) run in-page |
 | Social (a11y) | 0–100 | 12 Tanaguru/RGAA checks + 5 additional checks |
 | Security (cyber) | 0–100 | 14 server checks (TLS, HTTP headers, cookies, DNSSEC…) |
 | Server performance | 0–100 | 7 infrastructure checks (HTTP/2, compression, cache, CDN…) |
@@ -700,7 +700,7 @@ The environment axis also produces a per-category WSG score (`Web Development`,
 
 ---
 
-### 1. Environment — eco-design rules (37)
+### 1. Environment — eco-design rules (36)
 
 #### 1.1 Transfer optimization (weight and requests)
 
@@ -778,7 +778,6 @@ memory: it then reports only files over 500 KB.
 | ---- | -- | ------------------ | ----------------|
 | Print CSS | `PrintStyleSheet` | A stylesheet with the `media="print"` attribute, or an `@media print` rule in the CSS. The check cannot read the rules of a stylesheet from another origin | present |
 | Respect `prefers-reduced-motion` | `ReducedMotion` | `@media (prefers-reduced-motion)` in the CSS | present |
-| Dark mode support | `DarkModeSupport` | `<meta name="color-scheme">` or a `color-scheme` CSS property on `:root` | present |
 | Video subtitles | `VideoSubtitles` | `<track kind="captions|subtitles">` on every `<video>` | all |
 
 ---

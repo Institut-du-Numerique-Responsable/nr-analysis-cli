@@ -73,7 +73,7 @@
 <section>
 <p>Auditing the eco-design of a site by hand, one page at a time, becomes unmanageable beyond three URLs. This CLI takes the rule engine of the Chrome extension <a href="https://github.com/cnumr/GreenIT-Analysis">GreenIT-Analysis</a> and runs it in the background, on as many pages as you want, in a real Chromium driven by Puppeteer.</p>
 
-<p>Give it a URL, a list of URLs, a sitemap or a user journey written in YAML. It opens each page with the cache and service workers turned off, then applies 37 eco-design rules (RGESN, GR491, WSG), 17 accessibility checks, 14 server security checks and 7 performance checks. It also estimates the CO₂, water and energy used per visit, with the Sustainable Web Design v4 model and an ARCEP/ADEME calibration for sites hosted or visited in France. You get the result as HTML or Excel, or send it to InfluxDB for continuous monitoring.</p>
+<p>Give it a URL, a list of URLs, a sitemap or a user journey written in YAML. It opens each page with the cache and service workers turned off, then applies 36 eco-design rules (RGESN, GR491, WSG), 17 accessibility checks, 14 server security checks and 7 performance checks. It also estimates the CO₂, water and energy used per visit, with the Sustainable Web Design v4 model and an ARCEP/ADEME calibration for sites hosted or visited in France. You get the result as HTML or Excel, or send it to InfluxDB for continuous monitoring.</p>
 
 <p>It suits teams that document an eco-design plan, agencies that audit client sites, and anyone who compares a site before and after a redesign.</p>
 </section>
@@ -120,7 +120,7 @@ nr analyse --url https://institutnr.org/ --language en</code></pre>
 <h2>Four axes, one score each</h2>
 <table>
 <tr><th>Axis</th><th>What the tool checks</th></tr>
-<tr><td>Environment</td><td>37 eco-design rules: weight, requests, images, fonts, tracking…</td></tr>
+<tr><td>Environment</td><td>36 eco-design rules: weight, requests, images, fonts, tracking…</td></tr>
 <tr><td>Accessibility</td><td>12 Tanaguru/RGAA checks + 5 additional checks</td></tr>
 <tr><td>Security</td><td>14 server checks: TLS, HTTP headers, cookies, DNSSEC</td></tr>
 <tr><td>Server performance</td><td>7 infrastructure checks: HTTP/2, compression, cache, CDN</td></tr>

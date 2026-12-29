@@ -73,7 +73,7 @@
 <section>
 <p>Auditer l'écoconception d'un site à la main, extension par extension, page par page, ne tient pas la route au-delà de trois URL. Ce CLI reprend le moteur de règles de l'extension Chrome <a href="https://github.com/cnumr/GreenIT-Analysis">GreenIT-Analysis</a> et l'exécute en tâche de fond, sur autant de pages qu'on veut, dans un vrai Chromium piloté par Puppeteer plutôt que dans une simulation.</p>
 
-<p>On lui donne une URL, une liste d'URL, un sitemap ou un parcours utilisateur décrit en YAML. Il ouvre chaque page avec le cache et les service workers désactivés pour ne pas fausser les mesures, applique 37 règles d'écoconception (RGESN, GR491, WSG), 17 contrôles d'accessibilité, 14 contrôles de sécurité serveur et 7 contrôles de performance. Il estime aussi le CO₂, l'eau et l'énergie consommés par visite, avec le modèle Sustainable Web Design v4 et un calibrage ARCEP/ADEME pour les sites hébergés ou visités en France. Le résultat sort en HTML, en Excel, ou part dans InfluxDB pour du suivi continu.</p>
+<p>On lui donne une URL, une liste d'URL, un sitemap ou un parcours utilisateur décrit en YAML. Il ouvre chaque page avec le cache et les service workers désactivés pour ne pas fausser les mesures, applique 36 règles d'écoconception (RGESN, GR491, WSG), 17 contrôles d'accessibilité, 14 contrôles de sécurité serveur et 7 contrôles de performance. Il estime aussi le CO₂, l'eau et l'énergie consommés par visite, avec le modèle Sustainable Web Design v4 et un calibrage ARCEP/ADEME pour les sites hébergés ou visités en France. Le résultat sort en HTML, en Excel, ou part dans InfluxDB pour du suivi continu.</p>
 
 <p>C'est pour les équipes qui doivent documenter un plan d'écoconception, les agences qui auditent des sites clients, ou pour qui veut comparer un site avant et après une refonte.</p>
 </section>
@@ -120,7 +120,7 @@ nr analyse --url https://institutnr.org/</code></pre>
 <h2>Quatre axes, un score chacun</h2>
 <table>
 <tr><th>Axe</th><th>Ce qui est vérifié</th></tr>
-<tr><td>Environnement</td><td>37 règles d'écoconception : poids, requêtes, images, polices, tracking…</td></tr>
+<tr><td>Environnement</td><td>36 règles d'écoconception : poids, requêtes, images, polices, tracking…</td></tr>
 <tr><td>Accessibilité</td><td>12 contrôles Tanaguru/RGAA + 5 contrôles complémentaires</td></tr>
 <tr><td>Sécurité</td><td>14 contrôles serveur : TLS, en-têtes HTTP, cookies, DNSSEC</td></tr>
 <tr><td>Performance serveur</td><td>7 contrôles d'infrastructure : HTTP/2, compression, cache, CDN</td></tr>

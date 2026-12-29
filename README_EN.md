@@ -38,7 +38,7 @@ independent axes:
 
 | Axis | What is checked |
 | ---- | --------------- |
-| Environment | 37 eco-design rules (RGESN, GR491, Web Sustainability Guidelines) |
+| Environment | 36 eco-design rules (RGESN, GR491, Web Sustainability Guidelines) |
 | Accessibility | 17 checks (12 Tanaguru / RGAA + 5 NR checks) |
 | Security | 14 server checks: TLS, HTTP headers, cookies, DNSSEC… |
 | Server performance | 7 checks: HTTP/2, compression, caching, CDN… |

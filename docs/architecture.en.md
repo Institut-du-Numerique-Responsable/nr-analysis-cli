@@ -106,7 +106,7 @@ extension. The four accepted values are `xlsx`, `html`, `influxdb` and
 | `ecoIndex.js` | EcoIndex computation from DOM, requests and payload |
 | `utils.js` | browser helpers shared by the rules |
 | `rules/*.js` | 32 eco-design rules, one per file |
-| `rules/wsg/*.js` | 5 rules from the Web Sustainability Guidelines |
+| `rules/wsg/*.js` | 4 rules from the Web Sustainability Guidelines |
 | `a11y/tanaguruChecks.js` | 12 Tanaguru and RGAA checks |
 | `a11y/nrChecks.js` | 5 additional INR accessibility checks |
 
